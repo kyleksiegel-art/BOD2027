@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { buildRadioCall, signature } from './radioCall'
-import { lastHeardHole, logCall, readCallLog, readRecentSignatures, removeLoggedCall, restoreLoggedCall, CALL_LOG_MAX } from './callLog'
+import { lastHeardHole, radioMemory, logCall, readCallLog, readRecentSignatures, removeLoggedCall, restoreLoggedCall, CALL_LOG_MAX } from './callLog'
 import { db as dexie } from '@/lib/db'
 import type { Db } from './compute'
 import { reportDb, weekDb, ROUND_ONE, ROUND_TWO } from '@/test/reportFixture'
+import type { FixturePlayer } from '@/test/reportFixture'
 import { buildFieldStory } from './fieldStory'
 import { buildRoundReport } from './report'
 import { pickVoice } from '@/lib/speech/speak'
@@ -378,5 +379,108 @@ describe('live updates lead with the news (2026-12-03)', () => {
     expect(lastHeardHole(calls, 3, 2)).toBeUndefined()
     // A round cleared since: the call covered more holes than are in now, so it doesn't count.
     expect(lastHeardHole(calls, 1, 3)).toBeUndefined()
+  })
+})
+
+describe('the analyst (2026-12-03)', () => {
+  it('puts a number on a head-to-head swing over the holes a call covers', () => {
+    // Holes 7-10: Chris 12 points, Kyle 5. Chris and Kyle are first and second.
+    const lines = buildRadioCall(live(10), '2027-02-04')!.compose(first, new Set(), { since: 6 }).lines
+    expect(lines).toContain("That's a seven-point swing between Chris and Kyle since the 6th.")
+  })
+
+  it("names someone's last shot of the round", () => {
+    // Kyle's strokes fall on the 1st, 2nd, 12th and 15th; Chris has the 16th still to come.
+    const lines = buildRadioCall(live(14), '2027-02-04')!.compose(first, new Set(), { since: 13 }).lines
+    expect(lines).toContain("Kyle and Chris get a shot there. It's Kyle's last shot of the round.")
+  })
+
+  const fill = (n: number) => Array(18).fill(n) as number[]
+  /** A four-round week, the last round live through 17. */
+  function lastDay(days: FixturePlayer[][]): Db {
+    const db = weekDb(days)
+    const r4 = db.rounds.find((r) => r.round_number === 4)!
+    db.rounds = db.rounds.map((r) => (r.id === r4.id ? { ...r, status: 'in_progress' as const } : r))
+    db.scores = db.scores.filter((x) => x.round_id !== r4.id || x.hole_number <= 17)
+    return db
+  }
+  const field = (jon: number[], kyle: number[]): FixturePlayer[] => [
+    { name: 'Jon Aronson', strokes: 0, pts: jon },
+    { name: 'Kyle Siegel', strokes: 4, pts: kyle },
+    { name: 'Adam Hersh', strokes: 0, pts: fill(1) },
+    { name: 'Chris Denove', strokes: 8, pts: fill(1) },
+  ]
+
+  it('walking to the last tee: what the man in second needs for the championship', () => {
+    const day = field(fill(2), fill(2))
+    const ahead = field([4, ...fill(2).slice(1)], fill(2))
+    const lines = buildRadioCall(lastDay([ahead, day, day, day]), '2027-02-07')!.script(first)
+    expect(lines).toContain('For the championship: Jon leads Kyle by 2, one hole to play. Kyle needs two on Jon to draw level, three to win it outright.')
+  })
+
+  it('level going to the last, nobody getting a shot: one hole, straight up', () => {
+    const day = field(fill(2), fill(2))
+    const lines = buildRadioCall(lastDay([day, day, day, day]), '2027-02-07')!.script(first)
+    expect(lines).toContain('Jon and Kyle are tied for the championship, and there\'s one hole left.')
+    // The 18th is stroke index 17: Kyle's four strokes don't reach it.
+    expect(lines).toContain('Neither gets a shot at the 18th. One hole, straight up, for the Board of Directors.')
+  })
+})
+
+describe('callbacks only to what was heard (2026-12-03)', () => {
+  // Jon leads Kyle by 4 after the 4th, takes four zeros, and Kyle leads by 4 after the 8th.
+  const JON = '00000000-0000-0000-0000-000000000000'
+  const players: FixturePlayer[] = [
+    { name: 'Jon Aronson', strokes: 0, pts: [3, 3, 2, 2, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] },
+    { name: 'Kyle Siegel', strokes: 4, pts: [2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] },
+    { name: 'Adam Hersh', strokes: 0, pts: Array(18).fill(1) },
+    { name: 'Chris Denove', strokes: 8, pts: Array(18).fill(1) },
+  ]
+  const at = (thru: number, status: 'in_progress' | 'final' = 'in_progress') => {
+    const db = reportDb(players, { status })
+    return { ...db, scores: db.scores.filter((x) => x.hole_number <= thru) }
+  }
+  const heardJon = [{ through: 4, leaderId: JON, gap: 4 }]
+
+  it('calls back to a lead the listener heard, once', () => {
+    const vm = buildRadioCall(at(8), '2027-02-04')!
+    const r = vm.compose(first, new Set(), { since: 4, heard: heardJon })
+    expect(r.lines).toContain("We had Jon four clear after the 4th. We'd like that one back.")
+    expect(r.spent).toEqual(['lost-lead:1:' + JON])
+    // Spent: never again this round.
+    expect(vm.compose(first, new Set(), { since: 4, heard: heardJon, spent: r.spent }).lines.join(' ')).not.toMatch(/Jon four clear/)
+  })
+
+  it('a corrected card, or a lead never heard, gets no callback', () => {
+    const vm = buildRadioCall(at(8), '2027-02-04')!
+    expect(vm.compose(first, new Set(), { since: 4, heard: [{ through: 4, leaderId: JON, gap: 5 }] }).lines.join(' ')).not.toMatch(/after the 4th/)
+    expect(vm.compose(first, new Set(), { since: 4 }).lines.join(' ')).not.toMatch(/after the 4th/)
+  })
+
+  it('reports the lead it stated, for a later call to call back to', () => {
+    const r = buildRadioCall(at(8), '2027-02-04')!.compose(first, new Set(), { since: 4 })
+    expect(r.lead).toEqual({ leaderId: '00000001-0000-0000-0000-000000000000', gap: 4 })
+  })
+
+  it('the wrap remembers the lead that got away', () => {
+    const lines = buildRadioCall(at(18, 'final'), '2027-02-04')!.compose(first, new Set(), { heard: heardJon }).lines
+    expect(lines).toContain('Jon led by four after the 4th and finished four points back. In between, we had a golf tournament.')
+  })
+
+  it('memory comes only from calls played today, this round', () => {
+    const now = Date.parse('2027-02-04T20:00:00Z')
+    const calls = [
+      { at: '2027-02-04T19:30:00Z', label: '', lines: [], round: 1, through: 8, lead: { leaderId: 'k', gap: 4 }, spent: ['a'] },
+      { at: '2027-02-04T19:00:00Z', label: '', lines: [], round: 1, through: 4, lead: { leaderId: 'j', gap: 4 } },
+      { at: '2027-02-04T18:00:00Z', label: '', lines: [], round: 2, through: 3, lead: { leaderId: 'x', gap: 9 } },
+      { at: '2026-12-01T19:00:00Z', label: '', lines: [], round: 1, through: 2, lead: { leaderId: 'old', gap: 6 }, spent: ['old'] },
+    ]
+    expect(radioMemory(calls, 1, 9, now)).toEqual({
+      since: 8,
+      heard: [{ through: 8, leaderId: 'k', gap: 4 }, { through: 4, leaderId: 'j', gap: 4 }],
+      spent: ['a'],
+    })
+    // The round was cleared back to the 3rd: later calls don't count.
+    expect(radioMemory(calls, 1, 3, now).since).toBeUndefined()
   })
 })

@@ -26,6 +26,32 @@ import { courseShortName, etDateString, formatTeeTime, ordinalOf } from '@/lib/f
 
 export type CallPhase = 'preview' | 'early' | 'front' | 'turn' | 'back' | 'closing' | 'final'
 
+/** A lead the listener actually heard called: who, by how much, after which hole. */
+export interface HeardLead {
+  through: number
+  leaderId: string
+  gap: number
+}
+
+/**
+ * What this phone's listener has already heard this round (from the call log, never from a call
+ * that wasn't played): the last hole covered, the leads called, and the callbacks already used.
+ */
+export interface CallMemory {
+  since?: number
+  heard?: readonly HeardLead[]
+  spent?: readonly string[]
+}
+
+export interface Composed {
+  lines: string[]
+  used: string[]
+  /** The sole lead this call stated, if it named the leader: what a later call may call back to. */
+  lead: { leaderId: string; gap: number } | null
+  /** Callback keys this call spent, so no later call repeats one. */
+  spent: string[]
+}
+
 export interface RadioCallVM {
   roundNumber: number
   phase: CallPhase
@@ -41,7 +67,7 @@ export interface RadioCallVM {
    * last hole of this round the listener already heard called (from the phone's call log), so a
    * live call covers what happened after it and not the same hole twice.
    */
-  compose: (rand?: () => number, avoid?: ReadonlySet<string>, since?: number) => { lines: string[]; used: string[] }
+  compose: (rand?: () => number, avoid?: ReadonlySet<string>, memory?: number | CallMemory) => Composed
 }
 
 type Hr = PlayerRoundVM['holeResults'][number]
@@ -148,6 +174,7 @@ function callFor(db: Db, focus: { roundNumber: number; preview: boolean }): Radi
     roundNumber: focus.roundNumber,
     course: courseRef(detail.course.name),
     courseFull: detail.course.name,
+    mem: { heard: [], spent: new Set(), fired: [] },
   }
   const isFinale = phase === 'final' && roundsAfter(ctx).length === 0
   // Same test as tournamentOpener: the first round of the trip, nothing final yet.
@@ -173,7 +200,16 @@ function callFor(db: Db, focus: { roundNumber: number; preview: boolean }): Radi
     compose,
   }
 
-  function compose(rand: () => number = Math.random, avoid: ReadonlySet<string> = new Set(), since?: number) {
+  function compose(rand: () => number = Math.random, avoid: ReadonlySet<string> = new Set(), memory?: number | CallMemory): Composed {
+    const mem: CallMemory = typeof memory === 'number' ? { since: memory } : (memory ?? {})
+    const since = mem.since !== undefined && mem.since <= complete ? mem.since : undefined
+    // A lead we heard only counts if the scores still say it: a corrected card kills the callback.
+    const heard = (mem.heard ?? []).filter((x) => {
+      if (x.through < 1 || x.through > complete) return false
+      const b = board(ctx, x.through)
+      return b.leaders.length === 1 && b.leaders[0].id === x.leaderId && b.gap === x.gap
+    })
+    ctx.mem = { since, heard, spent: new Set(mem.spent ?? []), fired: [] }
     const used: string[] = []
     // Prefer a line whose template hasn't been heard lately; when a whole pool has, any will do.
     const pick: Pick = (xs) => {
@@ -184,8 +220,13 @@ function callFor(db: Db, focus: { roundNumber: number; preview: boolean }): Radi
       if (xs.length > 1 && chosen) used.push(signature(chosen))
       return chosen
     }
-    const lines = phase === 'preview' ? previewCall(ctx, pick) : phase === 'final' ? finalCall(ctx, pick) : liveCall(ctx, phase, pick, since)
-    return { lines: lines.filter((l): l is string => !!l).map(forSpeech), used }
+    const lines = phase === 'preview' ? previewCall(ctx, pick) : phase === 'final' ? finalCall(ctx, pick) : liveCall(ctx, phase, pick)
+    const spoken = lines.filter((l): l is string => !!l).map(forSpeech)
+    const b = complete > 0 ? board(ctx, complete) : null
+    const leader = b && b.leaders.length === 1 && b.gap > 0 ? b.leaders[0] : null
+    const text = spoken.join(' ')
+    const lead = leader && phase !== 'preview' && new RegExp(`\\b${leader.first}\\b`).test(text) && saysLead(text) ? { leaderId: leader.id, gap: b!.gap } : null
+    return { lines: spoken, used, lead, spent: ctx.mem.fired }
   }
 }
 
@@ -214,6 +255,8 @@ interface Ctx {
   roundNumber: number
   course: string // "the Blue"
   courseFull: string // "Streamsong Blue"
+  /** What the listener has heard; set by each compose. */
+  mem: { since?: number; heard: HeardLead[]; spent: Set<string>; fired: string[] }
 }
 type Pick = (xs: string[]) => string
 
@@ -870,7 +913,6 @@ function colorNotes(c: Ctx, pick: Pick, max: number): string[] {
                 `And yes, ${p.first} still has a hole in one on the card, from the ${ordinalOf(q)}.`,
                 `Lest we forget: ${p.first}, a hole in one, the ${ordinalOf(q)}. Drinks are on ${p.first} tonight.`,
                 `${p.first}'s hole in one on the ${ordinalOf(q)} is still the only thing anybody wants to talk about.`,
-                `Somewhere back on the ${ordinalOf(q)}, there is a ball mark one foot from the hole and no ball. ${p.first} made a hole in one.`,
               ]),
         })
         break
@@ -1306,8 +1348,11 @@ function upNext(c: Ctx, hole: number, pick: Pick, intro = true, brief = false): 
   const two = getting.filter((p) => (p.holes.get(hole)?.strokesReceived ?? 0) >= 2)
   // A routine update only mentions the strokes when they split the group, and a par 3's pin.
   if (brief) {
+    // Someone's last shot of the round, on the back nine.
+    const lastShot = hole >= 10 && hole < c.n ? getting.filter((p) => ![...p.holes.values()].some((x) => x.holeNumber > hole && x.holeNumber <= c.n && (x.strokesReceived ?? 0) > 0)) : []
+    const lastNote = lastShot.length === 1 && getting.length > 1 ? ` It's ${lastShot[0].first}'s last shot of the round.` : lastShot.length === 1 ? ` The last one of the round.` : ''
     if (getting.length > 0 && getting.length < c.players.length)
-      lines.push(`${listOf(getting.map((p) => p.first))} ${getting.length === 1 ? 'gets' : 'get'} a shot there${two.length ? `, and ${listOf(two.map((p) => p.first))} ${two.length === 1 ? 'gets' : 'get'} two` : ''}.`)
+      lines.push(`${listOf(getting.map((p) => p.first))} ${getting.length === 1 ? 'gets' : 'get'} a shot there${two.length ? `, and ${listOf(two.map((p) => p.first))} ${two.length === 1 ? 'gets' : 'get'} two` : ''}.${lastNote}`)
     else if (getting.length > 0 && two.length > 0 && two.length < getting.length)
       lines.push(`Everybody gets a shot there, and ${listOf(two.map((p) => p.first))} ${two.length === 1 ? 'gets' : 'get'} two.`)
     if (info.par === 3) lines.push(pick(['Closest to the pin is up for grabs.', 'A closest to the pin there too.', 'And a closest to the pin to play for.']))
@@ -1327,7 +1372,6 @@ function upNext(c: Ctx, hole: number, pick: Pick, intro = true, brief = false): 
         'Par 3, and a closest to the pin up for grabs.',
         'A par 3. Get it close, get paid later.',
         'Par 3. One swing to be a hero.',
-        'Par 3. The flag is the target, the bunker is the backup plan.',
         'A par 3, and closest to the pin money on the side.',
         'Par 3. Somebody is going to stick one.',
       ]))
@@ -1407,7 +1451,8 @@ const saysLead = (line: string) => /\b(lead|leads|leader|level|tied|tie|share|al
  * (`since`), up to four, and calls at most two of them. A quiet stretch gets one line. No generic
  * welcome and no sign-off; the location rides on a short tag. The turn keeps its fuller shape.
  */
-function liveCall(c: Ctx, phase: CallPhase, pick: Pick, since?: number): string[] {
+function liveCall(c: Ctx, phase: CallPhase, pick: Pick): string[] {
+  const since = c.mem.since
   const lastRound = roundsAfter(c).length === 0
   const h = c.complete
   const next = h + 1
@@ -1453,12 +1498,20 @@ function liveCall(c: Ctx, phase: CallPhase, pick: Pick, since?: number): string[
   else out.push(tag, ...news)
   const partial = c.story?.entries.find((e) => e.kind === 'partial')
   if (partial) out.push(storyLine(partial))
+  // What the stretch did between the two at the top, when the news didn't already put a number on it.
+  const swing = swingLine(c, from, pick)
+  if (swing && (span.length > 1 || !news.some((l) => l.includes(swing.loser)))) out.push(swing.text)
+  // A lead we called earlier, gone now.
+  out.push(lostLeadCallback(c, pick) ?? '')
 
-  // On the last day the week is the championship, so it comes before the day's own race.
-  if (lastRound) out.push(...weekLine(c, pick, phase))
+  // On the last day the week is the championship, so it comes before the day's own race; in the
+  // last three holes it says exactly what it takes.
+  if (lastRound) out.push(...(left <= 3 ? championshipLine(c, pick, next) : weekLine(c, pick, phase)))
   // Who leads today, if the news didn't say. In the last few holes, the stakes say it with feeling.
   const said = news.some(saysLead)
   if (!said || (left <= 3 && chosen.length === 0)) out.push(roundStakes(c, pick)[0])
+  // Not the last day: in the last three holes, what the chaser needs to take the round.
+  if (!lastRound && left <= 3) out.push(roundNeedsLine(c, pick) ?? '')
   // The last nine, once a round: on the call that covers the 14th.
   if (from <= 14 && h >= 14 && top < 55) out.push(...stretchReview(c, 'back', pick).slice(0, 1))
   // Something brewing, on an otherwise quiet stretch. A hole in one is never old news.
@@ -1479,6 +1532,117 @@ function liveCall(c: Ctx, phase: CallPhase, pick: Pick, since?: number): string[
     if (lastRound) out.push(closeLine(phase, pick, lastRound))
   }
   return out
+}
+
+/**
+ * The swing between today's top two over the holes a call covers. Head to head, the same two
+ * players at both ends, so a change in who is second never reads as a swing. Three points or more.
+ */
+function swingLine(c: Ctx, from: number, pick: Pick): { text: string; loser: string } | null {
+  const start = from - 1
+  if (start < 1) return null
+  const now = board(c, c.complete)
+  const [a, b] = now.rows
+  if (!a || !b) return null
+  const swing = a.s - b.s - (pts(a.p, 1, start) - pts(b.p, 1, start))
+  if (Math.abs(swing) < 3) return null
+  const gainer = swing > 0 ? a.p : b.p
+  const loser = swing > 0 ? b.p : a.p
+  const k = words(Math.abs(swing))
+  const when = from === c.complete ? `on the ${ordinalOf(from)}` : `since the ${ordinalOf(start)}`
+  return {
+    loser: loser.first,
+    text: pick([
+      `That's a ${k}-point swing between ${gainer.first} and ${loser.first} ${when}.`,
+      `${gainer.first} has taken ${k} points out of ${loser.first} ${when}.`,
+      `Head to head, ${gainer.first} is ${k} better than ${loser.first} ${when}.`,
+    ]),
+  }
+}
+
+/**
+ * The listener heard us call a lead of four or more earlier this round, and it's gone. Once per
+ * round per leader, and only off a lead the scores still confirm (see compose).
+ */
+function lostLeadCallback(c: Ctx, pick: Pick): string | null {
+  const big = [...c.mem.heard].filter((x) => x.gap >= 4 && x.through < c.complete).sort((a, b) => b.gap - a.gap || a.through - b.through)[0]
+  if (!big) return null
+  const now = board(c, c.complete)
+  if (now.leaders.length === 1 && now.leaders[0].id === big.leaderId) return null
+  const key = `lost-lead:${c.roundNumber}:${big.leaderId}`
+  if (c.mem.spent.has(key) || c.mem.fired.includes(key)) return null
+  const L = c.players.find((p) => p.id === big.leaderId)
+  if (!L) return null
+  c.mem.fired.push(key)
+  const k = words(big.gap)
+  const on = ordinalOf(big.through)
+  return pick([
+    `We had ${L.first} ${k} clear after the ${on}. We'd like that one back.`,
+    `${L.first} led by ${k} after the ${on}. Not any more.`,
+    `Remember ${L.first}'s ${k}-point lead after the ${on}? So does ${L.first}.`,
+    `When we checked in after the ${on}, ${L.first} was ${k} clear. All of it is gone.`,
+  ])
+}
+
+/** Not the last day, three holes or fewer: what the man in second needs on the leader today. */
+function roundNeedsLine(c: Ctx, pick: Pick): string | null {
+  const b = board(c, c.complete)
+  const left = c.n - c.complete
+  const [a, s, third] = b.rows
+  if (b.leaders.length !== 1 || !s || b.gap > 4 || left < 1) return null
+  if (third && third.s === s.s) return null // two chasing: no head-to-head sum
+  return pick([
+    `${s.p.first} needs ${words(b.gap)} on ${a.p.first} to draw level, ${words(b.gap + 1)} to pass.`,
+    `For ${s.p.first}, it's ${words(b.gap)} to tie ${a.p.first} and ${words(b.gap + 1)} to take the round.`,
+  ])
+}
+
+/**
+ * The last day, three holes or fewer: the championship in plain arithmetic. Level → say so, and on
+ * the last tee whether the strokes favor anyone ("one hole, straight up"). Otherwise what second
+ * needs on first. Only when one man is second; a points tie goes to the tiebreak, so "draw level".
+ */
+function championshipLine(c: Ctx, pick: Pick, next: number): string[] {
+  const st = buildStandings(c.db)
+  if (!st.hasCountingRound || st.rows.length < 2) return []
+  const [a, b, third] = st.rows
+  const left = c.n - c.complete
+  const A = first(a.name)
+  const B = first(b.name)
+  const holesLeft = left === 1 ? 'one hole' : `${words(left)} holes`
+  const lines: string[] = []
+  const gap = a.total - b.total
+  if (third && third.total === b.total && gap > 0) {
+    lines.push(`${A} leads the championship by ${gap}, with ${listOf(st.rows.filter((r) => r.total === b.total).map((r) => first(r.name)))} level behind, ${holesLeft} to play.`)
+    return lines
+  }
+  if (gap === 0) {
+    const level = st.rows.filter((r) => r.total === a.total).map((r) => first(r.name))
+    lines.push(
+      left === 1
+        ? pick([`${listOf(level)} are tied for the championship, and there's one hole left.`, `Seventy-one holes, and nothing between ${listOf(level)}.`])
+        : `${listOf(level)} are level for the championship, ${holesLeft} to play.`,
+    )
+    if (left === 1 && level.length === 2) {
+      const sh = (id: string) => c.players.find((p) => p.id === id)?.holes.get(next)?.strokesReceived ?? 0
+      const [x, y] = [a, b].map((r) => ({ n: first(r.name), s: sh(r.playerId) }))
+      lines.push(
+        x.s === y.s
+          ? x.s === 0
+            ? `Neither gets a shot at the ${ordinalOf(next)}. One hole, straight up, for the Board of Directors.`
+            : `Both get a shot at the ${ordinalOf(next)}. One hole, straight up, for the Board of Directors.`
+          : `${x.s > y.s ? x.n : y.n} gets a shot at the ${ordinalOf(next)}, ${x.s > y.s ? y.n : x.n} doesn't. That could be the championship.`,
+      )
+    }
+    return lines
+  }
+  lines.push(
+    pick([
+      `For the championship: ${A} leads ${B} by ${gap}, ${holesLeft} to play. ${B} needs ${words(gap)} on ${A} to draw level, ${words(gap + 1)} to win it outright.`,
+      `${A} is ${gap} clear of ${B} for the championship with ${holesLeft} left. ${B} needs ${words(gap)} to tie and ${words(gap + 1)} to win.`,
+    ]),
+  )
+  return lines
 }
 
 /**
@@ -1835,6 +1999,25 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
     }
   }
 
+  // ── A callback: the biggest lead we called today, if the man who had it didn't win ──
+  const called = [...c.mem.heard].filter((x) => x.gap >= 4 && x.through < n && !ids.includes(x.leaderId)).sort((a, b) => b.gap - a.gap || a.through - b.through)[0]
+  const calledKey = `wrap-lead:${c.roundNumber}`
+  const L = called ? c.players.find((p) => p.id === called.leaderId) : undefined
+  if (called && L && !c.mem.spent.has(calledKey)) {
+    c.mem.fired.push(calledKey)
+    const d = top - pts(L, 1, n)
+    const k = words(called.gap)
+    const on = ordinalOf(called.through)
+    const end = d === 0 ? 'finished level and lost it on the countback' : `finished ${plural(d, 'point')} back`
+    out.push(
+      pick([
+        `${L.first} led by ${k} after the ${on} and ${end}. In between, we had a golf tournament.`,
+        `We had ${L.first} ${k} clear after the ${on}. ${L.first} ${end}.`,
+        `Remember ${L.first}, ${k} up after the ${on}? ${cap(end)}.`,
+      ]),
+    )
+  }
+
   // ── Play of the day, and an honorable mention ──
   interface Play { rank: number; p: Pl; hole: number; kind: string; othersZero: boolean }
   const plays: Play[] = []
@@ -2049,7 +2232,6 @@ function finalCall(c: Ctx, pick: Pick): string[] {
       `Live from ${c.course}, where round ${c.roundNumber} is in the books. Let's go to the highlights.`,
       `Round ${c.roundNumber} on ${c.course} is final, and we have highlights, lowlights, and a winner.`,
       `Welcome to the round ${c.roundNumber} post-game show, live from ${c.course}.`,
-      `The final putt has dropped on ${c.course}. This is your round ${c.roundNumber} wrap.`,
       `From ${c.course}, this is the round ${c.roundNumber} post-game show. Somebody played well. Not everybody.`,
       `Scorecards are signed on ${c.course}. Here's your round ${c.roundNumber} highlight show.`,
       `That's a final on ${c.course}. Round ${c.roundNumber}, the good, the bad, and the scorecard.`,
@@ -2115,7 +2297,6 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
       `And that, ladies and gentlemen, is the Board of Directors, twenty twenty-seven. ${totalHoles} holes, and it's over.`,
       `It's over. ${totalHoles} holes, and the Board of Directors, twenty twenty-seven, has a winner.`,
       `${totalHoles} holes later, the Board of Directors, twenty twenty-seven, is complete.`,
-      `The last putt has dropped. ${totalHoles} holes, and the Board of Directors, twenty twenty-seven, is over.`,
       `That's the final hole of the trip. ${totalHoles} holes, done.`,
       `And just like that, it's over. ${totalHoles} holes of the Board of Directors, twenty twenty-seven.`,
     ]),
