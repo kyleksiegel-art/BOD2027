@@ -75,6 +75,14 @@ supabase secrets set APP_PIN_ARGON2_HASH='$argon2id$v=19$...'
 supabase secrets set APP_PIN_BCRYPT_HASH='$2b$10$...'
 ```
 
+The radio call speaks in Kyle's cloned ElevenLabs voice through a second function,
+`radio-voice`. Without its secrets it answers 503 and the app uses the phone's own voice:
+
+```bash
+supabase secrets set ELEVENLABS_API_KEY='...' ELEVENLABS_VOICE_ID='...'
+supabase functions deploy radio-voice
+```
+
 Changing the PIN does **not** invalidate tokens already issued — call
 `rpc_revoke_all_sessions` (any valid session may) to do that.
 
@@ -262,7 +270,7 @@ own deploy preview; a phase merges to `main` after sign-off.
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Netlify site's build
 environment (they point at the **hosted** Supabase project, not localhost). The Edge
 Function and its secrets are deployed to Supabase separately (`supabase functions deploy
-pin-verify` and `supabase secrets set …`), not to Netlify.
+pin-verify`, `radio-voice` and `supabase secrets set …`), not to Netlify.
 
 **Install / update needs a real HTTPS origin** — service workers do not run on plain
 `localhost` over the network. Do the pre-trip check on the deploy preview or production:
