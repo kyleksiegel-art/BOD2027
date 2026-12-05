@@ -10,7 +10,8 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run --reporter=dot --passWithNoTests",
     "test:scoring": "vitest run src/lib/scoring --reporter=dot",
-    "test:sync": "vitest run src/lib/sync --reporter=dot"
+    "test:sync": "vitest run src/lib/sync --reporter=dot",
+    "radio:sim": "vite-node scripts/sim-radio-trip.ts --"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

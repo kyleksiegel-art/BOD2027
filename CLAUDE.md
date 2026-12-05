@@ -1145,6 +1145,13 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
 - iOS stops speech on lock/background. Better voice: Settings → Accessibility → Spoken Content →
   Voices → English → a Premium one (per phone, one time).
 - Tests: `radioCall.test.ts` (27). Full `vitest run --dir src` → **281**.
+- **Pretend-trip transcript** (2026-12-03, branch `radio-sim-trip`): `npm run radio:sim`
+  (`scripts/sim-radio-trip.ts`, run by `vite-node` for the `@/` alias) plays a seeded fake trip
+  on the real seed data (players, cards, yardages, tee times, purse, parsed out of the seed
+  migrations; everyone on the Black tees) and writes every call to `docs/radio-sim-trip.txt`:
+  opener, previews, a live call per hole (`--every N`), wraps, one finale after Finalize. Uses
+  the app's own `compose` + the 160-template memory. `--seed N` (default 55, a 1-point finish),
+  `--scan N` lists seeds by finishing margin. Rerun after a radio change and diff.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 
