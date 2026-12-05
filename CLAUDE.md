@@ -1145,6 +1145,29 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
 - iOS stops speech on lock/background. Better voice: Settings → Accessibility → Spoken Content →
   Voices → English → a Premium one (per phone, one time).
 - Tests: `radioCall.test.ts` (27). Full `vitest run --dir src` → **281**.
+- **Pretend-trip transcript** (2026-12-03, branch `radio-sim-trip`): `npm run radio:sim`
+  (`scripts/sim-radio-trip.ts`, run by `vite-node` for the `@/` alias) plays a seeded fake trip
+  on the real seed data (players, cards, yardages, tee times, purse, parsed out of the seed
+  migrations; everyone on the Black tees) and writes every call to `docs/radio-sim-trip.txt`:
+  opener, previews, a live call per hole (`--every N`), wraps, one finale after Finalize. Uses
+  the app's own `compose` + the 160-template memory. `--seed N` (default 55, a 1-point finish),
+  `--scan N` lists seeds by finishing margin. Rerun after a radio change and diff.
+- **Live updates lead with the news** (2026-12-03, branch `radio-headline-calls`; avg 54s → 20s
+  in the pretend trip). `liveCall` (not the turn) covers the holes since the last call heard
+  (`compose(rand, avoid, since)`; `since` = `lastHeardHole(calls, round, through)` off the call
+  log, which now stores `round`/`through`), up to four, ranks them with `holeRank` (mirrors
+  `holeAction`'s branch order: ace 100, true eagle 90, lead change 60, caught/tie broken 55,
+  leader's zero 45, blow-up 40, outright 3+ 30, gap move 25, zeros/CTP/hole 1 15) and calls the
+  top one, plus a second only at 40+. Big news (55+) goes before the location tag. Then: the
+  round's lead only if the news didn't say it (`saysLead`); last nine once, on the call covering
+  the 14th; one color note only on a quiet front/back stretch (a hole in one always); the week
+  only when its leader differs from today's or on the last day, where it comes first; the purse
+  at two to play; the next hole only when strokes split the group, it's a par 3, or it's the
+  hardest/last (`upNext(..., brief)`); a sign-off only in the last round's closing holes. No
+  generic opener. `recentAction` is gone. A recorded pick-up is said as one ("picks up"), never
+  "takes a zero". `forSpeech` singularises "one holes/points/rounds". **No "Back to you"
+  anywhere** (asserted); a filler cut removed 85 takes (coffee, hot dogs, excuses, sunscreen,
+  group chat, porta-potty…) and trimmed "Back to you" off 32. Tests: `radioCall.test.ts` (34).
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 

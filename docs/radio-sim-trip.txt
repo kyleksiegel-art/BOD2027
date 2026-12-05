@@ -1,0 +1,865 @@
+RADIO CALL — PRETEND TRIP
+Seed 55, a live call after every hole. Regenerate: npm run radio:sim -- --seed 55
+Scores are invented. Courses, players, handicaps (seed values), tee times and the purse are the real seed data;
+everyone plays the Black tees. Lines in [brackets] are context for you, not spoken. Times assume the phone's voice.
+
+Final standings: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106
+76 calls, 31 minutes of radio in all.
+
+──── 1. Trip opener, first tee  (168 words, ~65s) ────
+[Streamsong Red, 2027-02-04. Before the first tee shot.]
+
+From the sand dunes of central Florida, good afternoon, and welcome to the Board of Directors, twenty twenty-seven.
+Four rounds. Four courses. Four days. And four men who have been talking about this trip for months.
+Let's meet the field. Returning co-champions Jon Aronson and Chris Den-oh-vee, who have been splitting the bragging rights ever since. Kyle Siegel. Adam Hersh, who won the very first one, outright.
+On the schedule: the Red today, the Black on Friday, the Blue on Saturday and Bone Valley on Sunday.
+$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. Closest to the pin and shits get paid in cash, after the golf, over a drink.
+Tee time is 1:10 PM.
+Chris gets eight shots, Adam six and Kyle four, and Jon plays off scratch.
+Everybody is tied for first. Savor it.
+First up, the 1st: a 417-yard par 4.
+Kyle, Adam and Chris get a shot there.
+Swing easy, putt confidently, lie modestly.
+
+──── 2. Round 1 · live, through 1  (46 words, ~18s) ────
+[Hole 1 (par 4): Jon 3, Kyle 5 (1 shot), Adam 6 (1 shot), Chris 5 (1 shot)]
+[Today: Jon 3, Kyle 2, Chris 2, Adam 1]
+[Week: 1. Jon 3, 2. Kyle 2, 2. Chris 2, 4. Adam 1]
+
+The Red, after one.
+Jon is out of the gate first: a birdie on the 1st, and an early lead of 1.
+Next up, the 2nd: a 508-yard par 5, one of the hardest holes on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 3. Round 1 · live, through 2  (14 words, ~5s) ────
+[Hole 2 (par 5): Jon 5, Kyle 7 (1 shot), Adam 6 (1 shot), Chris 7 (1 shot)]
+[Today: Jon 5, Kyle 3, Adam 3, Chris 3]
+[Week: 1. Jon 5, 2. Kyle 3, 2. Adam 3, 2. Chris 3]
+
+The Red, through 2.
+Steady golf on the 2nd. Jon still leads by 2.
+
+──── 4. Round 1 · live, through 3  (19 words, ~7s) ────
+[Hole 3 (par 4): Jon 4, Kyle 3, Adam 4, Chris 4]
+[Today: Jon 7, Kyle 6, Adam 5, Chris 5]
+[Week: 1. Jon 7, 2. Kyle 6, 3. Adam 5, 3. Chris 5]
+
+Three down on the Red.
+Kyle wins the 3rd outright with a birdie. That cuts Jon's lead to 1.
+
+──── 5. Round 1 · live, through 4  (34 words, ~13s) ────
+[Hole 4 (par 4): Jon 4, Kyle picked up, Adam 6, Chris 5]
+[Today: Jon 9, Kyle 6, Chris 6, Adam 5]
+[Week: 1. Jon 9, 2. Kyle 6, 3. Chris 6, 4. Adam 5]
+
+Through 4 on the Red.
+Jon adds to the lead on the 4th. It was 1, and it's 3.
+Next stop, the 5th: a 344-yard par 4.
+Adam and Chris get a shot there.
+
+──── 6. Round 1 · live, through 5  (49 words, ~19s) ────
+[Hole 5 (par 4): Jon 4, Kyle 4, Adam 5 (1 shot), Chris 4 (1 shot)]
+[Today: Jon 11, Chris 9, Kyle 8, Adam 7]
+[Week: 1. Jon 11, 2. Chris 9, 3. Kyle 8, 4. Adam 7]
+
+The Red, five holes in.
+Chris takes the 5th with a net birdie. Nobody else could match it. That cuts Jon's lead to 2.
+The next test, the 6th: a 143-yard par 3, one of the easiest on the card.
+And a closest to the pin to play for.
+
+──── 7. Round 1 · live, through 6  (28 words, ~11s) ────
+[Hole 6 (par 3): Jon 4, Kyle 3, Adam 3, Chris 4 · CTP Adam]
+[Today: Jon 12, Kyle 10, Chris 10, Adam 9]
+[Week: 1. Jon 12, 2. Kyle 10, 2. Chris 10, 4. Adam 9]
+
+Six down on the Red.
+Adam sticks it closest on the 6th. That's the headline from a quiet hole.
+Jon leads by 2 over Kyle, twelve to play.
+
+──── 8. Round 1 · live, through 7  (31 words, ~12s) ────
+[Hole 7 (par 5): Jon 6, Kyle 8, Adam 5, Chris 6]
+[Today: Jon 13, Adam 11, Chris 11, Kyle 10]
+[Week: 1. Jon 13, 2. Adam 11, 2. Chris 11, 4. Kyle 10]
+
+Through 7 on the Red.
+Nothing on the 7th for Kyle. Jon leads by 2.
+Up next, the 8th: a 119-yard par 3.
+Closest to the pin is up for grabs.
+
+──── 9. Round 1 · live, through 8  (39 words, ~15s) ────
+[Hole 8 (par 3): Jon picked up, Kyle 3, Adam picked up, Chris 2 · CTP Chris]
+[Today: Chris 14, Jon 13, Kyle 12, Adam 11]
+[Week: 1. Chris 14, 2. Jon 13, 3. Kyle 12, 4. Adam 11]
+
+Chris has the lead, 1 clear. It happened on the 8th, at Jon's expense. And the pin money goes to Chris.
+The Red, through 8.
+Coming up next, the 9th: a 271-yard par 4.
+Chris gets a shot there.
+
+──── 10. Round 1 · the turn  (75 words, ~29s) ────
+[Hole 9 (par 4): Jon 4, Kyle 4, Adam 4, Chris 5 (1 shot)]
+[Today: Chris 16, Jon 15, Kyle 14, Adam 13]
+[Week: 1. Chris 16, 2. Jon 15, 3. Kyle 14, 4. Adam 13]
+
+Nine holes down on the Red. Let's run the front side back.
+On the front nine, Chris has been the class of the field with 16 points.
+Adam brought up the rear with 13.
+The board at the turn: Chris 16, Jon 15, Kyle 14, Adam 13.
+The front nine, graded. Chris gets a C. Jon, a D. Kyle, a D. Adam, a D. See me after class.
+Halfway done. The good part is next.
+
+──── 11. Round 1 · live, through 10  (40 words, ~15s) ────
+[Hole 10 (par 4): Jon 3, Kyle 5, Adam picked up, Chris 6]
+[Today: Jon 18, Chris 16, Kyle 15, Adam 13]
+[Week: 1. Jon 18, 2. Chris 16, 3. Kyle 15, 4. Adam 13]
+
+We have a new leader. Jon goes past Chris on the 10th with a birdie, and leads by 2.
+Ten down on the Red.
+Waiting for them, the 11th: a 408-yard par 4.
+Adam and Chris get a shot there.
+
+──── 12. Round 1 · live, through 11  (48 words, ~18s) ────
+[Hole 11 (par 4): Jon 5, Kyle 3, Adam 5 (1 shot), Chris 6 (1 shot)]
+[Today: Jon 19, Kyle 18, Chris 17, Adam 15]
+[Week: 1. Jon 19, 2. Kyle 18, 3. Chris 17, 4. Adam 15]
+
+Eleven down on the Red.
+A birdie for Kyle on the 11th, and that wins the hole. That cuts Jon's lead to 1.
+Waiting for them, the 12th: a 472-yard par 4, one of the hardest holes on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 13. Round 1 · live, through 12  (23 words, ~9s) ────
+[Hole 12 (par 4): Jon 5, Kyle picked up, Adam 5 (1 shot), Chris 5 (1 shot)]
+[Today: Jon 20, Chris 19, Kyle 18, Adam 17]
+[Week: 1. Jon 20, 2. Chris 19, 3. Kyle 18, 4. Adam 17]
+
+Through 12 on the Red.
+Kyle picks up at the 12th. Jon leads by 1.
+Kyle has picked up on two holes today.
+
+──── 14. Round 1 · live, through 13  (44 words, ~17s) ────
+[Hole 13 (par 5): Jon 5, Kyle picked up, Adam picked up, Chris 6]
+[Today: Jon 22, Chris 20, Kyle 18, Adam 17]
+[Week: 1. Jon 22, 2. Chris 20, 3. Kyle 18, 4. Adam 17]
+
+13 down on the Red.
+Nothing for Kyle and Adam on the 13th: ball in the pocket. Jon leads by 2.
+Two zeros in a row now for Kyle.
+Straight ahead, the 14th: a 166-yard par 3.
+A closest to the pin there too.
+
+──── 15. Round 1 · live, through 14  (77 words, ~30s) ────
+[Hole 14 (par 3): Jon 3, Kyle 4, Adam picked up, Chris 4 · CTP Jon]
+[Today: Jon 24, Chris 21, Kyle 19, Adam 17]
+[Week: 1. Jon 24, 2. Chris 21, 3. Kyle 19, 4. Adam 17]
+
+The Red, through 14.
+Adam picks up on the 14th. Jon leads by 3. Jon sticks it closest. That one gets paid later.
+Over the last nine holes, Jon has been dialed in, 13 points.
+That's two zeros in a row for Adam. The walk to the next tee has gone very quiet.
+Next on the card, the 15th: a 453-yard par 4, the hardest hole on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 16. Round 1 · live, through 15  (52 words, ~20s) ────
+[Hole 15 (par 4): Jon 5, Kyle 7 (1 shot), Adam 4 (1 shot), Chris 4 (1 shot)]
+[Today: Jon 25, Chris 24, Adam 20, Kyle 19]
+[Week: 1. Jon 25, 2. Chris 24, 3. Adam 20, 4. Kyle 19]
+
+Through 15 on the Red.
+Things tighten up on the 15th. Jon leads by 1, down from 3.
+Up ahead, the 16th: a 184-yard par 3.
+Chris gets a shot there.
+A closest to the pin there too.
+Then the 17th, a par 4 and the 18th, a par 5, to finish.
+
+──── 17. Round 1 · live, through 16  (47 words, ~18s) ────
+[Hole 16 (par 3): Jon 4, Kyle 5, Adam 2, Chris 3 (1 shot) · CTP Adam]
+[Today: Chris 27, Jon 26, Adam 23, Kyle 19]
+[Week: 1. Chris 27, 2. Jon 26, 3. Adam 23, 4. Kyle 19]
+
+The 16th flips it. Chris leads by 1, and Jon is doing the chasing now. And Adam takes closest to the pin.
+The Red, 16 holes in.
+There's $50 on this round, and Chris has a hand on it.
+Then the 18th, a par 5, to finish.
+
+──── 18. Round 1 · live, through 17  (45 words, ~17s) ────
+[Hole 17 (par 4): Jon 5, Kyle picked up, Adam 4, Chris 8]
+[Today: Jon 27, Chris 27, Adam 25, Kyle 19]
+[Week: 1. Jon 27, 2. Chris 27, 3. Adam 25, 4. Kyle 19]
+
+The lead is gone. Chris makes a zero on the 17th, and Jon pulls level. The 17th took 8 shots out of Chris. Moving on quickly.
+Through 17 on the Red.
+Next stop, the 18th: a 505-yard par 5, the last hole of the round.
+
+──── 19. Round 1 · round wrap  (165 words, ~63s) ────
+[Hole 18 (par 5): Jon 5, Kyle 6, Adam 5, Chris 6]
+[Today: Jon 29, Chris 28, Adam 27, Kyle 20]
+[Week: 1. Jon 29, 2. Chris 28, 3. Adam 27, 4. Kyle 20]
+
+That's round 1 done on the Red. Let's go back through it.
+Chris pushed it all the way. Jon wins round 1 by one point, 29 to 28.
+Here's how they finished: Jon 29, Chris 28, Adam 27, Kyle 20.
+Jon is $50 richer. First round tonight is on Jon.
+Jon waited until the 18th to win it. Dramatic, and unnecessary.
+Second place: Chris, 28 points. A quiet day at the office.
+Third place: Adam, 27 points. And two closest to the pins, which pays in its own way.
+And in last, Kyle, on 20. 14 going out, 6 coming home. The wheels came off at the turn.
+Not on the highlight reel. Chris made an 8 on the par-4 17th. An 8. We have the scorecard.
+Jon leads the week by 1 over Chris, three rounds still to come.
+If it ended right now, Jon takes home $600 and Chris $200.
+Next up: the Black, at 10:33 AM.
+That's the round. Go stretch something.
+
+──── 20. Round 2 · first-tee preview  (74 words, ~28s) ────
+[Streamsong Black, 2027-02-05. Before the first tee shot.]
+
+Good morning, and welcome to Streamsong for round 2, Streamsong Black.
+Tee time is 10:33 AM.
+Chris gets eight shots, Adam five and Kyle three, and Jon plays off scratch.
+Across the whole trip, Jon is 1 better than Chris, two rounds still to come.
+First up, the 1st: a 508-yard par 5.
+Nobody gets a stroke on this one.
+A par 5. Birdie chance, or disaster chance.
+May the bounces go your way.
+
+──── 21. Round 2 · live, through 1  (34 words, ~13s) ────
+[Hole 1 (par 5): Jon 6, Kyle 5, Adam 5, Chris 6]
+[Today: Kyle 2, Adam 2, Jon 1, Chris 1]
+[Week: 1. Jon 30, 2. Chris 29, 3. Adam 29, 4. Kyle 22]
+
+One hole in on the Black.
+The 1st separates nobody at the top: Kyle and Adam share it.
+Jon sits on top of the week, 1 clear of Chris, two rounds still to come.
+
+──── 22. Round 2 · live, through 2  (51 words, ~20s) ────
+[Hole 2 (par 4): Jon 6, Kyle 3, Adam 4, Chris 4]
+[Today: Kyle 5, Adam 4, Chris 3, Jon 1]
+[Week: 1. Chris 31, 2. Adam 31, 3. Jon 30, 4. Kyle 25]
+
+Kyle gets separation on the 2nd: a birdie, and a lead of 1.
+Two down on the Black.
+On the week, Chris and Adam are level on 31, and Chris is ahead on best single round.
+Next up, the 3rd: a 423-yard par 4.
+Adam and Chris get a shot there.
+
+──── 23. Round 2 · live, through 3  (62 words, ~24s) ────
+[Hole 3 (par 4): Jon 3, Kyle 4, Adam 5 (1 shot), Chris 5 (1 shot)]
+[Today: Kyle 7, Adam 6, Chris 5, Jon 4]
+[Week: 1. Jon 33, 2. Chris 33, 3. Adam 33, 4. Kyle 27]
+
+Three down on the Black.
+Jon picks the 3rd clean with a birdie. Kyle still leads by 1.
+On the week, Jon and Chris are level on 33, and Jon is ahead on best single round.
+Next on the card, the 4th: a 581-yard par 5, one of the hardest holes on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 24. Round 2 · live, through 4  (76 words, ~29s) ────
+[Hole 4 (par 5): Jon picked up, Kyle 7 (1 shot), Adam 10 (1 shot), Chris 5 (1 shot)]
+[Today: Kyle 8, Chris 8, Adam 6, Jon 4]
+[Week: 1. Chris 36, 2. Jon 33, 3. Adam 33, 4. Kyle 28]
+
+It's a tie at the top after the 4th. Kyle could not hold off Chris. Adam needed 10 on the par-5 4th. It felt like more.
+Through 4 on the Black.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 3, two rounds still to come.
+Up ahead, the 5th: a 177-yard par 3.
+Chris gets a shot there.
+And a closest to the pin to play for.
+
+──── 25. Round 2 · live, through 5  (66 words, ~25s) ────
+[Hole 5 (par 3): Jon 4, Kyle 3, Adam 4, Chris 5 (1 shot) · CTP Kyle]
+[Today: Kyle 10, Chris 9, Adam 7, Jon 5]
+[Week: 1. Chris 37, 2. Jon 34, 3. Adam 34, 4. Kyle 30]
+
+Kyle has the lead alone after a net par on the 5th. One in front. Closest to the pin: Kyle. Cash, settled later.
+The Black, through 5.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 3, two rounds still to come.
+Waiting for them, the 6th: a 321-yard par 4, one of the easiest on the card.
+
+──── 26. Round 2 · live, through 6  (68 words, ~26s) ────
+[Hole 6 (par 4): Jon 4, Kyle 8, Adam 8, Chris 5]
+[Today: Kyle 10, Chris 10, Jon 7, Adam 7]
+[Week: 1. Chris 38, 2. Jon 36, 3. Adam 34, 4. Kyle 30]
+
+Chris has caught Kyle on the 6th. All square at the top. Kyle is going to want to forget the 6th. An 8.
+The Black, six holes in.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 2, two rounds still to come.
+The next test, the 7th: a 158-yard par 3.
+Closest to the pin is up for grabs.
+
+──── 27. Round 2 · live, through 7  (74 words, ~28s) ────
+[Hole 7 (par 3): Jon 6, Kyle 3, Adam 4, Chris 3 · CTP Kyle]
+[Today: Kyle 12, Chris 12, Adam 8, Jon 7]
+[Week: 1. Chris 40, 2. Jon 36, 3. Adam 35, 4. Kyle 32]
+
+Through 7 on the Black.
+Jon takes a zero on the 7th. Kyle and Chris share the lead. Closest to the pin there belongs to Kyle.
+Kyle owns the par 3s today: two closest to the pins. Cash, please.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 4, two rounds still to come.
+Next, the 8th: a 408-yard par 4.
+Chris gets a shot there.
+
+──── 28. Round 2 · live, through 8  (17 words, ~7s) ────
+[Hole 8 (par 4): Jon 4, Kyle 5, Adam 4, Chris 5 (1 shot)]
+[Today: Chris 14, Kyle 13, Adam 10, Jon 9]
+[Week: 1. Chris 42, 2. Jon 38, 3. Adam 37, 4. Kyle 33]
+
+Somebody finally blinked. Chris takes the lead on the 8th, 1 clear.
+The Black, eight holes in.
+
+──── 29. Round 2 · the turn  (103 words, ~40s) ────
+[Hole 9 (par 4): Jon 6, Kyle 5, Adam 4, Chris 4]
+[Today: Chris 16, Kyle 14, Adam 12, Jon 9]
+[Week: 1. Chris 44, 2. Adam 39, 3. Jon 38, 4. Kyle 34]
+
+The front nine at the Black is done. Some of you played it. Some of you survived it.
+On the front nine, the pace-setter has been Chris, with 16 points.
+Jon brought up the rear with 9, including four zeros.
+Halfway home, it's Chris 16, Kyle 14, Adam 12, Jon 9.
+Midterm grades are in. Chris gets a C. Kyle, a D. Adam, a D. Jon, an F. The teacher is disappointed, not angry.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 5, two rounds still to come.
+Nine to go. Make them count.
+
+──── 30. Round 2 · live, through 10  (41 words, ~16s) ────
+[Hole 10 (par 5): Jon 5, Kyle 5, Adam 4, Chris 5]
+[Today: Chris 18, Kyle 16, Adam 15, Jon 11]
+[Week: 1. Chris 46, 2. Adam 42, 3. Jon 40, 4. Kyle 36]
+
+The Black, ten holes in.
+Adam picks the 10th clean with a birdie. Chris still leads by 2.
+Next, the 11th: a 395-yard par 4, one of the hardest holes on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 31. Round 2 · live, through 11  (46 words, ~18s) ────
+[Hole 11 (par 4): Jon 5, Kyle 6 (1 shot), Adam 5 (1 shot), Chris 8 (1 shot)]
+[Today: Chris 18, Kyle 17, Adam 17, Jon 12]
+[Week: 1. Chris 46, 2. Adam 44, 3. Jon 41, 4. Kyle 37]
+
+The Black, through 11.
+Trouble for the leader. Chris comes up empty on the 11th, and the gap is 1. An 8 for Chris on the 11th. That is not a typo.
+Waiting for them, the 12th: a 531-yard par 5.
+Chris gets a shot there.
+
+──── 32. Round 2 · live, through 12  (43 words, ~17s) ────
+[Hole 12 (par 5): Jon 6, Kyle 5, Adam picked up, Chris 7 (1 shot)]
+[Today: Kyle 19, Chris 19, Adam 17, Jon 13]
+[Week: 1. Chris 47, 2. Adam 44, 3. Jon 42, 4. Kyle 39]
+
+The lead is gone. Chris makes a net bogey on the 12th, and Kyle pulls level.
+The Black, through 12.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 3, two rounds still to come.
+
+──── 33. Round 2 · live, through 13  (55 words, ~21s) ────
+[Hole 13 (par 4): Jon 4, Kyle 5, Adam 5, Chris 5]
+[Today: Kyle 20, Chris 20, Adam 18, Jon 15]
+[Week: 1. Chris 48, 2. Adam 45, 3. Jon 44, 4. Kyle 40]
+
+13 down on the Black.
+The 13th changed nothing at the top. Kyle and Chris still share the lead.
+Since the 6th, Kyle has been on the board every hole. Seven straight.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 3, two rounds still to come.
+
+──── 34. Round 2 · live, through 14  (64 words, ~25s) ────
+[Hole 14 (par 4): Jon 4, Kyle 3, Adam 5, Chris 5]
+[Today: Kyle 23, Chris 21, Adam 19, Jon 17]
+[Week: 1. Chris 49, 2. Jon 46, 3. Adam 46, 4. Kyle 43]
+
+No more sharing. Kyle goes 2 clear on the 14th with a birdie.
+Through 14 on the Black.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 3, two rounds still to come.
+Coming up, the 15th: a 131-yard par 3, one of the easiest on the card.
+Closest to the pin is up for grabs.
+
+──── 35. Round 2 · live, through 15  (88 words, ~34s) ────
+[Hole 15 (par 3): Jon 2, Kyle 3, Adam 4, Chris 4 · CTP Jon]
+[Today: Kyle 25, Chris 22, Jon 20, Adam 20]
+[Week: 1. Chris 50, 2. Jon 49, 3. Adam 47, 4. Kyle 45]
+
+The Black, 15 holes in.
+Jon takes the 15th with a birdie. Nobody else could match it. Kyle still leads by 3. Jon wins closest to the pin there.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 1, two rounds still to come.
+Up next, the 16th: a 442-yard par 4, the hardest hole on the course.
+Kyle, Adam and Chris get a shot there.
+Then the 17th, a par 3 and the 18th, a par 5, to finish.
+
+──── 36. Round 2 · live, through 16  (73 words, ~28s) ────
+[Hole 16 (par 4): Jon picked up, Kyle 5 (1 shot), Adam picked up, Chris 6 (1 shot)]
+[Today: Kyle 27, Chris 23, Jon 20, Adam 20]
+[Week: 1. Chris 51, 2. Jon 49, 3. Kyle 47, 4. Adam 47]
+
+The Black, 16 holes in.
+Jon and Adam pick up on the 16th. Kyle leads by 4.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 2, two rounds still to come.
+The $50 round prize is Kyle's to lose.
+Coming up next, the 17th: a 189-yard par 3.
+Closest to the pin is up for grabs.
+Then the 18th, a par 5, to finish.
+
+──── 37. Round 2 · live, through 17  (63 words, ~24s) ────
+[Hole 17 (par 3): Jon 4, Kyle 4, Adam 4, Chris picked up]
+[Today: Kyle 28, Chris 23, Jon 21, Adam 21]
+[Week: 1. Chris 51, 2. Jon 50, 3. Kyle 48, 4. Adam 48]
+
+The Black, through 17.
+Nothing for Chris on the 17th: ball in the pocket. Kyle leads by 5.
+Big news on the week: Chris has taken the lead from Jon today, and now leads by 1, two rounds still to come.
+The next test, the 18th: a 530-yard par 5, the last hole of the round.
+Adam and Chris get a shot there.
+
+──── 38. Round 2 · round wrap  (188 words, ~72s) ────
+[Hole 18 (par 5): Jon 5, Kyle 4, Adam 9 (1 shot), Chris 7 (1 shot)]
+[Today: Kyle 31, Chris 24, Jon 23, Adam 21]
+[Week: 1. Jon 52, 2. Chris 52, 3. Kyle 51, 4. Adam 48]
+
+Round 2 is over on the Black. Here's how it unfolded.
+Kyle ran away with round 2. 31 points, and Chris the best of the rest, 7 back.
+Your final leaderboard: Kyle 31, Chris 24, Jon 23, Adam 21.
+$50 for Kyle. Easy money, apparently.
+Kyle took the lead for good on the 14th.
+First loser, as the saying goes: Chris, 24 points. 16 then 8. A round of two halves, and only one of them was good.
+Jon comes in third with 23. Five zeros on the card. That's the difference right there.
+At the back of the pack, Adam, with 21. Five zeros did the damage.
+Closest to the pin money goes to: Kyle, two. Jon, one.
+The lowlight of the day. The 4th beat Adam up and took 10 shots doing it.
+On the week, Jon and Chris are level on 52, and Jon is ahead on best single round.
+All square on the week. Nobody gets to brag. Yet.
+If it ended right now, Jon takes home $600 and Chris $200.
+Next up: the Blue, at 10:35 AM.
+That's the round. Well played, mostly.
+
+──── 39. Round 3 · first-tee preview  (70 words, ~27s) ────
+[Streamsong Blue, 2027-02-06. Before the first tee shot.]
+
+Good morning. Another day, another course. Round 3, Streamsong Blue.
+Tee time is 10:35 AM.
+Chris gets eight shots, Adam six and Kyle four, and Jon plays off scratch.
+On the week, Jon and Chris are level on 52, and Jon is ahead on best single round.
+First up, the 1st: a 330-yard par 4.
+Nobody gets help on this one. Play it as it lies.
+Fairways and greens, gentlemen.
+
+──── 40. Round 3 · live, through 1  (30 words, ~12s) ────
+[Hole 1 (par 4): Jon 5, Kyle 7, Adam 4, Chris 4]
+[Today: Adam 2, Chris 2, Jon 1, Kyle 0]
+[Week: 1. Chris 54, 2. Jon 53, 3. Kyle 51, 4. Adam 50]
+
+The Blue, after one.
+After one, Adam and Chris are level at the top.
+The week belongs to Chris for now, 1 up on Jon, one round still to come.
+
+──── 41. Round 3 · live, through 2  (49 words, ~19s) ────
+[Hole 2 (par 5): Jon 4, Kyle 4, Adam 6, Chris 5]
+[Today: Jon 4, Chris 4, Kyle 3, Adam 3]
+[Week: 1. Jon 56, 2. Chris 56, 3. Kyle 54, 4. Adam 51]
+
+The Blue, two holes in.
+No movement on the 2nd. Jon and Chris still share the lead.
+On the week, Jon and Chris are level on 56, and Jon is ahead on best single round.
+Waiting for them, the 3rd: a 370-yard par 4.
+Chris gets a shot there.
+
+──── 42. Round 3 · live, through 3  (51 words, ~20s) ────
+[Hole 3 (par 4): Jon 5, Kyle 4, Adam 6, Chris 6 (1 shot)]
+[Today: Jon 5, Kyle 5, Chris 5, Adam 3]
+[Week: 1. Jon 57, 2. Chris 57, 3. Kyle 56, 4. Adam 51]
+
+The Blue, through 3.
+A zero on the 3rd for Adam. Jon, Kyle and Chris share the lead.
+On the week, Jon and Chris are level on 57, and Jon is ahead on best single round.
+Next, the 4th: a 417-yard par 4.
+Kyle, Adam and Chris get a shot there.
+
+──── 43. Round 3 · live, through 4  (51 words, ~20s) ────
+[Hole 4 (par 4): Jon 4, Kyle 5 (1 shot), Adam 5 (1 shot), Chris 5 (1 shot)]
+[Today: Jon 7, Kyle 7, Chris 7, Adam 5]
+[Week: 1. Jon 59, 2. Chris 59, 3. Kyle 58, 4. Adam 53]
+
+The Blue, four holes in.
+Quiet on the 4th. Jon, Kyle and Chris still share the lead.
+On the week, Jon and Chris are level on 59, and Jon is ahead on best single round.
+Coming up next, the 5th: a 121-yard par 3.
+A closest to the pin there too.
+
+──── 44. Round 3 · live, through 5  (56 words, ~22s) ────
+[Hole 5 (par 3): Jon 3, Kyle 3, Adam 4, Chris 4 · CTP Kyle]
+[Today: Jon 9, Kyle 9, Chris 8, Adam 6]
+[Week: 1. Jon 61, 2. Kyle 60, 3. Chris 60, 4. Adam 54]
+
+The Blue, five holes in.
+The 5th: closest to the pin, Kyle. Nothing else to report.
+Jon and Kyle share the lead on 9, 13 to play.
+Jon is 1 ahead of Kyle on the week, one round still to come.
+Straight ahead, the 6th: a 317-yard par 4, one of the easiest on the card.
+
+──── 45. Round 3 · live, through 6  (60 words, ~23s) ────
+[Hole 6 (par 4): Jon picked up, Kyle 5, Adam 2, Chris 4]
+[Today: Kyle 10, Adam 10, Chris 10, Jon 9]
+[Week: 1. Chris 62, 2. Kyle 61, 3. Jon 61, 4. Adam 58]
+
+A true eagle on the 6th for Adam! That is not supposed to happen in this group. Kyle, Adam and Chris share the lead.
+Six down on the Blue.
+In the championship, Chris leads by 1 over Kyle, one round still to come.
+Next stop, the 7th: a 188-yard par 3.
+And a closest to the pin to play for.
+
+──── 46. Round 3 · live, through 7  (51 words, ~20s) ────
+[Hole 7 (par 3): Jon 4, Kyle 3, Adam 5, Chris picked up · CTP Kyle]
+[Today: Kyle 12, Jon 10, Adam 10, Chris 10]
+[Week: 1. Kyle 63, 2. Jon 62, 3. Chris 62, 4. Adam 58]
+
+No more sharing. Kyle goes 2 clear on the 7th with a net par. Kyle is closest to the pin on that one.
+The Blue, through 7.
+Up next, the 8th: a 414-yard par 4, one of the hardest holes on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 47. Round 3 · live, through 8  (32 words, ~12s) ────
+[Hole 8 (par 4): Jon 4, Kyle 5 (1 shot), Adam 6 (1 shot), Chris 5 (1 shot)]
+[Today: Kyle 14, Jon 12, Chris 12, Adam 11]
+[Week: 1. Kyle 65, 2. Jon 64, 3. Chris 64, 4. Adam 59]
+
+Through 8 on the Blue.
+The 8th changed nothing at the top. Kyle still leads by 2.
+Up ahead, the 9th: a 541-yard par 5.
+Adam and Chris get a shot there.
+
+──── 48. Round 3 · the turn  (126 words, ~48s) ────
+[Hole 9 (par 5): Jon 7, Kyle 6, Adam 7 (1 shot), Chris 6 (1 shot)]
+[Today: Kyle 15, Chris 14, Jon 12, Adam 12]
+[Week: 1. Kyle 66, 2. Chris 66, 3. Jon 64, 4. Adam 60]
+
+Front nine complete on the Blue. Before anybody reloads, here's what happened.
+On the front nine, Kyle has been making it look easy. 15 points.
+Adam brought up the rear with 12.
+Your halftime scores: Kyle 15, Chris 14, Jon 12, Adam 12. Some of those are better than others.
+Front nine play of the day: Adam, a true eagle on the par-4 6th.
+Halftime report cards. Kyle gets a D. Chris, a D. Jon, a D. Adam, a D. Parents will be notified.
+On the week, Kyle and Chris are level on 66, and Kyle is ahead on best single round.
+Coming up, the 10th: a 161-yard par 3.
+And a closest to the pin to play for.
+Nine more. Stretch the legs and go.
+
+──── 49. Round 3 · live, through 10  (60 words, ~23s) ────
+[Hole 10 (par 3): Jon 3, Kyle 4, Adam 4, Chris 3 · CTP Jon]
+[Today: Kyle 16, Chris 16, Jon 14, Adam 13]
+[Week: 1. Chris 68, 2. Kyle 67, 3. Jon 66, 4. Adam 61]
+
+Kyle's lead is history. All level after the 10th, with Chris alongside. Closest to the pin goes to Jon.
+The Blue, ten holes in.
+On the week, Chris leads Kyle by 1, one round still to come.
+Waiting for them, the 11th: a 454-yard par 4, the hardest hole on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 50. Round 3 · live, through 11  (22 words, ~8s) ────
+[Hole 11 (par 4): Jon 5, Kyle 5 (1 shot), Adam 6 (1 shot), Chris 6 (1 shot)]
+[Today: Kyle 18, Chris 17, Jon 15, Adam 14]
+[Week: 1. Kyle 69, 2. Chris 69, 3. Jon 67, 4. Adam 62]
+
+The tie is broken on the 11th, and Kyle is the one who broke it, 1 up.
+The Blue, eleven holes in.
+
+──── 51. Round 3 · live, through 12  (38 words, ~15s) ────
+[Hole 12 (par 4): Jon 4, Kyle picked up, Adam 4, Chris 4]
+[Today: Chris 19, Kyle 18, Jon 17, Adam 16]
+[Week: 1. Chris 71, 2. Kyle 69, 3. Jon 69, 4. Adam 64]
+
+Changing of the guard on the 12th: Chris in front by 1, Kyle looking for answers.
+Twelve down on the Blue.
+Next on the card, the 13th: a 293-yard par 4, one of the easiest on the card.
+
+──── 52. Round 3 · live, through 13  (38 words, ~15s) ────
+[Hole 13 (par 4): Jon 3, Kyle 5, Adam 4, Chris 5]
+[Today: Jon 20, Chris 20, Kyle 19, Adam 18]
+[Week: 1. Jon 72, 2. Chris 72, 3. Kyle 70, 4. Adam 66]
+
+It's a tie at the top after the 13th. Chris could not hold off Jon.
+Through 13 on the Blue.
+On the week, Jon and Chris are level on 72, and Jon is ahead on best single round.
+
+──── 53. Round 3 · live, through 14  (42 words, ~16s) ────
+[Hole 14 (par 5): Jon 5, Kyle 3, Adam 3, Chris picked up]
+[Today: Kyle 23, Jon 22, Adam 22, Chris 20]
+[Week: 1. Kyle 74, 2. Jon 74, 3. Chris 72, 4. Adam 70]
+
+Get the camera out. Kyle has just made a true eagle on the 14th! And with it, the lead: Kyle is 1 in front.
+14 down on the Blue.
+Straight ahead, the 15th: a 398-yard par 4.
+Chris gets a shot there.
+
+──── 54. Round 3 · live, through 15  (68 words, ~26s) ────
+[Hole 15 (par 4): Jon 4, Kyle 7, Adam 5, Chris 4 (1 shot)]
+[Today: Jon 24, Kyle 23, Adam 23, Chris 23]
+[Week: 1. Jon 76, 2. Chris 75, 3. Kyle 74, 4. Adam 71]
+
+There's a new name at the top. Jon takes the lead from Kyle on the 15th, 1 in front.
+15 down on the Blue.
+For the championship, it's Jon by 1 over Chris, one round still to come.
+The next test, the 16th: a 215-yard par 3.
+A closest to the pin there too.
+Then the 17th, a par 5 and the 18th, a par 4, to finish.
+
+──── 55. Round 3 · live, through 16  (72 words, ~28s) ────
+[Hole 16 (par 3): Jon 2, Kyle 6, Adam 3, Chris picked up · CTP Adam]
+[Today: Jon 27, Adam 25, Kyle 23, Chris 23]
+[Week: 1. Jon 79, 2. Chris 75, 3. Kyle 74, 4. Adam 73]
+
+The Blue, 16 holes in.
+Nice hole from Jon on the 16th: a birdie. The lead grows to 2. And the pin money goes to Adam.
+In the big race, Jon leads Chris by 4, one round still to come.
+Jon can almost feel that $50 in the wallet.
+On deck, the 17th: a 590-yard par 5.
+Adam and Chris get a shot there.
+Then the 18th, a par 4, to finish.
+
+──── 56. Round 3 · live, through 17  (65 words, ~25s) ────
+[Hole 17 (par 5): Jon 4, Kyle 4, Adam 6 (1 shot), Chris 6 (1 shot)]
+[Today: Jon 30, Adam 27, Kyle 26, Chris 25]
+[Week: 1. Jon 82, 2. Kyle 77, 3. Chris 77, 4. Adam 75]
+
+Through 17 on the Blue.
+The 17th came and went.
+Jon leads by 3. Adam is doing the math, and so is Jon.
+On the week, Jon is 5 up on Kyle, one round still to come. Don't order the trophy engraving yet.
+On deck, the 18th: a 453-yard par 4, the last hole of the round.
+Kyle, Adam and Chris get a shot there.
+
+──── 57. Round 3 · round wrap  (211 words, ~81s) ────
+[Hole 18 (par 4): Jon picked up, Kyle 6 (1 shot), Adam 4 (1 shot), Chris 6 (1 shot)]
+[Today: Jon 30, Adam 30, Kyle 27, Chris 26]
+[Week: 1. Jon 82, 2. Kyle 78, 3. Adam 78, 4. Chris 78]
+
+That's round 3 done on the Blue. Let's go back through it.
+30 apiece for Adam and Jon, and the tiebreak goes Adam's way. Cruel game.
+Final tally: Jon 30, Adam 30, Kyle 27, Chris 26.
+That is worth $50 to Adam, and at least an hour of gloating.
+Your play of the day. The par-4 6th. Adam makes a true eagle. Drinks are on whoever makes the eagle. That is the rule. That was a 3-point swing Adam's way.
+Do not forget Kyle, with a true eagle on the 14th. Worth a mention, and it got one.
+Jon takes second with 30. Jon took three zeros. You can't win with three zeros.
+Kyle: third, with 27. And two closest to the pins, which pays in its own way.
+Chris props up the board with 26. Chris took three zeros. You can't win with three zeros.
+And the moment nobody asked to relive. Three times Chris decided the hole had won. Fair enough.
+All square on the week this morning. Now it is Jon by 4 over Kyle.
+One round to play.
+If it ended right now, Jon takes home $600 and Kyle $200.
+Next up: Bone Valley, at 8:28 AM.
+That's the round. The stories will get better by dinner.
+
+──── 58. Round 4 · first-tee preview  (87 words, ~33s) ────
+[Bone Valley, 2027-02-07. Before the first tee shot.]
+
+Round 4, Bone Valley. Good morning, everybody.
+Tee time is 8:28 AM.
+It's the last round of the trip. Everything is on the line.
+Chris gets eight shots, Adam six and Kyle four, and Jon plays off scratch.
+Jon has the week by 4 over Kyle, with 18 holes left in the trip. Kyle has heard about it.
+If it ended right now, Jon takes home $600 and Kyle $200.
+First up, the 1st: a 390-yard par 4.
+Adam and Chris get a shot there.
+Fire away.
+
+──── 59. Round 4 · live, through 1  (55 words, ~21s) ────
+[Hole 1 (par 4): Jon 4, Kyle 5, Adam picked up, Chris 8 (1 shot)]
+[Today: Jon 2, Kyle 1, Adam 0, Chris 0]
+[Week: 1. Jon 84, 2. Kyle 79, 3. Adam 78, 4. Chris 78]
+
+One hole in on Bone Valley.
+Jon strikes first with a net par on the opening hole. Chris is going to want to forget the 1st. An 8.
+Jon is 1 up on Kyle with 17 to play. Plenty of golf left.
+Up ahead, the 2nd: a 410-yard par 4.
+Chris gets a shot there.
+
+──── 60. Round 4 · live, through 2  (47 words, ~18s) ────
+[Hole 2 (par 4): Jon 5, Kyle 4, Adam 5, Chris 6 (1 shot)]
+[Today: Jon 3, Kyle 3, Adam 1, Chris 1]
+[Week: 1. Jon 85, 2. Kyle 81, 3. Adam 79, 4. Chris 79]
+
+Jon's lead is history. All level after the 2nd, with Kyle alongside.
+Through 2 on Bone Valley.
+Overall, Jon is 4 clear of Kyle, with 16 holes left in the trip.
+Next stop, the 3rd: a 185-yard par 3.
+Closest to the pin is up for grabs.
+
+──── 61. Round 4 · live, through 3  (51 words, ~20s) ────
+[Hole 3 (par 3): Jon picked up, Kyle 3, Adam 4, Chris 4 · CTP Kyle]
+[Today: Kyle 5, Jon 3, Adam 2, Chris 2]
+[Week: 1. Jon 85, 2. Kyle 83, 3. Adam 80, 4. Chris 80]
+
+The deadlock is over. Kyle makes a net par on the 3rd to go 2 in front. Kyle wins closest to the pin there.
+Three down on Bone Valley.
+Kyle is winning the day, but Jon still leads the week, 2 clear of Kyle, with 15 holes left in the trip.
+
+──── 62. Round 4 · live, through 4  (57 words, ~22s) ────
+[Hole 4 (par 5): Jon 4, Kyle 5, Adam 4, Chris 5]
+[Today: Kyle 7, Jon 6, Adam 5, Chris 4]
+[Week: 1. Jon 88, 2. Kyle 85, 3. Adam 83, 4. Chris 82]
+
+Bone Valley, through 4.
+Quiet on the 4th. Kyle still leads by 1.
+Kyle is winning the day, but Jon still leads the week, 3 clear of Kyle, with 14 holes left in the trip.
+Next stop, the 5th: a 420-yard par 4, the hardest hole on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 63. Round 4 · live, through 5  (50 words, ~19s) ────
+[Hole 5 (par 4): Jon 3, Kyle 8 (1 shot), Adam 6 (1 shot), Chris 5 (1 shot)]
+[Today: Jon 9, Kyle 7, Adam 6, Chris 6]
+[Week: 1. Jon 91, 2. Kyle 85, 3. Adam 84, 4. Chris 84]
+
+Lead change on the 5th. Jon makes a birdie, Kyle makes a zero, and Jon is 2 in front. Kyle is going to want to forget the 5th. An 8.
+Through 5 on Bone Valley.
+Up next, the 6th: a 315-yard par 4, one of the easiest on the card.
+
+──── 64. Round 4 · live, through 6  (38 words, ~15s) ────
+[Hole 6 (par 4): Jon 3, Kyle 4, Adam 5, Chris 4]
+[Today: Jon 12, Kyle 9, Chris 8, Adam 7]
+[Week: 1. Jon 94, 2. Kyle 87, 3. Chris 86, 4. Adam 85]
+
+Bone Valley, six holes in.
+A birdie for Jon on the 6th, and that wins the hole. The lead grows to 3.
+Coming up, the 7th: a 165-yard par 3.
+Closest to the pin is up for grabs.
+
+──── 65. Round 4 · live, through 7  (64 words, ~25s) ────
+[Hole 7 (par 3): Jon 7, Kyle 4, Adam 4, Chris 3 · CTP Chris]
+[Today: Jon 12, Kyle 10, Chris 10, Adam 8]
+[Week: 1. Jon 94, 2. Kyle 88, 3. Chris 88, 4. Adam 86]
+
+Bone Valley, seven holes in.
+Jon gives some back: a zero on the 7th. The lead shrinks from 3 to 2. Closest to the pin: Chris. Cash, settled later. A 7 for Jon on the 7th. That is not a typo.
+Next, the 8th: a 440-yard par 4, one of the hardest holes on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 66. Round 4 · live, through 8  (44 words, ~17s) ────
+[Hole 8 (par 4): Jon 5, Kyle 8 (1 shot), Adam 6 (1 shot), Chris 4 (1 shot)]
+[Today: Jon 13, Chris 13, Kyle 10, Adam 9]
+[Week: 1. Jon 95, 2. Chris 91, 3. Kyle 88, 4. Adam 87]
+
+Chris has caught Jon on the 8th. All square at the top. Kyle needed 8 on the par-4 8th. It felt like more.
+Bone Valley, eight holes in.
+Jon is 4 ahead of Chris on the week, with ten holes left in the trip.
+
+──── 67. Round 4 · the turn  (125 words, ~48s) ────
+[Hole 9 (par 5): Jon 6, Kyle 6, Adam 4, Chris 5]
+[Today: Chris 15, Jon 14, Adam 12, Kyle 11]
+[Week: 1. Jon 96, 2. Chris 93, 3. Adam 90, 4. Kyle 89]
+
+Nine down, nine to go on Bone Valley. Let's go to the tape on the front side.
+On the front nine, nobody has been better than Chris: 15 points.
+Kyle brought up the rear with 11.
+Jon has three true birdies over that stretch. The index is looking nervous.
+Nine down, and the board reads Chris 15, Jon 14, Adam 12, Kyle 11.
+Time for report cards. Chris gets a D. Jon, a D. Adam, a D. Kyle, an F.
+Chris is winning the day, but Jon still leads the week, 3 clear of Chris, with nine holes left in the trip.
+Waiting for them, the 10th: a 390-yard par 4.
+Adam and Chris get a shot there.
+Back nine next. Somebody make it interesting.
+
+──── 68. Round 4 · live, through 10  (37 words, ~14s) ────
+[Hole 10 (par 4): Jon 4, Kyle 4, Adam 7 (1 shot), Chris 6 (1 shot)]
+[Today: Jon 16, Chris 16, Kyle 13, Adam 12]
+[Week: 1. Jon 98, 2. Chris 94, 3. Kyle 91, 4. Adam 90]
+
+The lead is gone. Chris makes a net bogey on the 10th, and Jon pulls level.
+Through 10 on Bone Valley.
+In the big race, Jon leads Chris by 4, with eight holes left in the trip.
+
+──── 69. Round 4 · live, through 11  (71 words, ~27s) ────
+[Hole 11 (par 4): Jon 4, Kyle 5, Adam 4, Chris 4]
+[Today: Jon 18, Chris 18, Kyle 14, Adam 14]
+[Week: 1. Jon 100, 2. Chris 96, 3. Kyle 92, 4. Adam 92]
+
+Bone Valley, eleven holes in.
+Nothing changes on the 11th. Jon and Chris still share the lead.
+Across the whole trip, Jon is 4 better than Chris, with seven holes left in the trip.
+Chris hasn't taken a zero since the 1st. Ten straight holes on the board.
+Next, the 12th: a 135-yard par 3, one of the easiest on the card.
+And a closest to the pin to play for.
+
+──── 70. Round 4 · live, through 12  (92 words, ~35s) ────
+[Hole 12 (par 3): Jon 3, Kyle 3, Adam 3, Chris 3 · CTP Adam]
+[Today: Jon 20, Chris 20, Kyle 16, Adam 16]
+[Week: 1. Jon 102, 2. Chris 98, 3. Kyle 94, 4. Adam 94]
+
+Bone Valley, twelve holes in.
+Closest to the pin on the 12th goes to Adam. Otherwise, nothing to see.
+Jon sits on top of the week, 4 clear of Chris, with six holes left in the trip.
+Jon and Chris, level on 20. Relax, there's a tiebreaker this year. Kyle made sure of it.
+Chris hasn't taken a zero since the 1st. Eleven straight holes on the board.
+Next up, the 13th: a 445-yard par 4, one of the hardest holes on the course.
+Kyle, Adam and Chris get a shot there.
+
+──── 71. Round 4 · live, through 13  (19 words, ~7s) ────
+[Hole 13 (par 4): Jon 5, Kyle 4 (1 shot), Adam 3 (1 shot), Chris 7 (1 shot)]
+[Today: Jon 21, Adam 20, Chris 20, Kyle 19]
+[Week: 1. Jon 103, 2. Adam 98, 3. Chris 98, 4. Kyle 97]
+
+No more sharing. Jon goes 1 clear on the 13th with a net bogey.
+Bone Valley, 13 holes in.
+
+──── 72. Round 4 · live, through 14  (33 words, ~13s) ────
+[Hole 14 (par 5): Jon 6, Kyle 5, Adam 5, Chris picked up]
+[Today: Jon 22, Adam 22, Kyle 21, Chris 20]
+[Week: 1. Jon 104, 2. Adam 100, 3. Kyle 99, 4. Chris 98]
+
+We're tied. Adam draws level with Jon on the 14th.
+Through 14 on Bone Valley.
+The week belongs to Jon for now, 4 up on Adam, with four holes left in the trip.
+
+──── 73. Round 4 · live, through 15  (82 words, ~32s) ────
+[Hole 15 (par 4): Jon 5, Kyle 4, Adam 3, Chris 4]
+[Today: Adam 25, Jon 23, Kyle 23, Chris 22]
+[Week: 1. Jon 105, 2. Adam 103, 3. Kyle 101, 4. Chris 100]
+
+The tie is broken on the 15th, and Adam is the one who broke it, 2 up.
+Through 15 on Bone Valley.
+Adam is winning the day, but Jon still leads the week, 2 clear of Adam, with three holes left in the trip.
+Next, the 16th: a 185-yard par 3.
+And a closest to the pin to play for.
+Then the 17th, a par 4 and the 18th, a par 5, to finish.
+Last holes of the trip. Make them count.
+
+──── 74. Round 4 · live, through 16  (98 words, ~38s) ────
+[Hole 16 (par 3): Jon 3, Kyle 4, Adam 3, Chris 3 · CTP Adam]
+[Today: Adam 27, Jon 25, Kyle 24, Chris 24]
+[Week: 1. Jon 107, 2. Adam 105, 3. Kyle 102, 4. Chris 102]
+
+Through 16 on Bone Valley.
+The 16th was quiet, except for Adam, who takes closest to the pin.
+Adam is winning the day, but Jon still leads the week, 2 clear of Adam, with two holes left in the trip.
+Adam by 2, Jon in pursuit, two to go. Somebody's going to need a drink after this, either way.
+Today's $50 is Adam's, if Adam can hang on.
+Up ahead, the 17th: a 365-yard par 4.
+Kyle, Adam and Chris get a shot there.
+Then the 18th, a par 5, to finish.
+Everything is on the line now.
+
+──── 75. Round 4 · live, through 17  (70 words, ~27s) ────
+[Hole 17 (par 4): Jon 5, Kyle 5 (1 shot), Adam 6 (1 shot), Chris 5 (1 shot)]
+[Today: Adam 28, Jon 26, Kyle 26, Chris 26]
+[Week: 1. Jon 108, 2. Adam 106, 3. Kyle 104, 4. Chris 104]
+
+Bone Valley, through 17.
+Nothing changes on the 17th.
+Adam is winning the day, but Jon still leads the week, 2 clear of Adam, with one hole left in the trip.
+It's Adam by 2 over Jon, and one hole to settle it.
+Next stop, the 18th: a 545-yard par 5, the last hole of the trip.
+Chris gets a shot there.
+Breathe, gentlemen. This is what we came for.
+
+──── 76. Trip finale  (222 words, ~85s) ────
+[Hole 18 in, round finalized.]
+[Today: Adam 29, Kyle 28, Chris 28, Jon 26]
+[Week: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106]
+
+It's over. 72 holes, and the Board of Directors, twenty twenty-seven, has a winner.
+Jon Aronson, champion!
+One point. 72 holes, and it comes down to one point.
+Adam took one back on the 18th, a net bogey to a zero, but ran out of holes. One point short.
+Jon has led since the Blue. Nobody got back past.
+Final standings. Jon, 108. Adam, 107. Kyle, 106. Chris, 106.
+$600 to the champion. $200 to Adam, who will be thinking about that one point until next February.
+Round by round: Jon took the Red, Kyle took the Black and Adam took the Blue and Bone Valley, at $50 a round.
+Your play of the trip: Adam, a true eagle on the par-4 6th at the Blue. Still talking about it.
+For Adam, the best day was the Blue, 30 points. The one to forget was the Black, 21.
+Kyle needed a day to get going: 20 on the Red, and never that bad again.
+And the hole nobody will let Adam forget: a 10 on the 4th at the Black.
+Somebody's settling up at the nineteenth hole tonight. And then there's the shits. We'll let the nineteenth hole sort that out.
+Four days. Four courses. 72 holes. Thank you, Streamsong. Thank you, gentlemen.
+Same time next year? Start practicing. That's the trip.

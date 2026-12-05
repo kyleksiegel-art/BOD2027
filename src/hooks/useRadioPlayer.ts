@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRadioCall, useRadioMemory } from '@/lib/data/selectors'
-import { logCall, removeLoggedCall, restoreLoggedCall, type LoggedCall } from '@/lib/data/callLog'
+import { lastHeardHole, logCall, removeLoggedCall, restoreLoggedCall, type LoggedCall } from '@/lib/data/callLog'
 import { speakLines, speechAvailable, stopSpeaking } from '@/lib/speech/speak'
 
 /**
@@ -39,9 +39,10 @@ export function useRadioPlayer() {
     available: speechAvailable(),
     playNow() {
       if (!call || !speechAvailable()) return
-      const { lines, used } = call.compose(Math.random, new Set(memory?.recent ?? []))
+      const since = lastHeardHole(memory?.calls ?? [], call.roundNumber, call.through)
+      const { lines, used } = call.compose(Math.random, new Set(memory?.recent ?? []), since)
       speak('now', lines)
-      void logCall({ at: new Date().toISOString(), label: call.label, lines }, used)
+      void logCall({ at: new Date().toISOString(), label: call.label, lines, round: call.roundNumber, through: call.through }, used)
     },
     replay(c: LoggedCall) {
       if (!speechAvailable()) return

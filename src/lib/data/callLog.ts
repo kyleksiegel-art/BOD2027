@@ -20,6 +20,22 @@ export interface LoggedCall {
   at: string // ISO, when it played
   label: string // "Round 2 · live, through 12"
   lines: string[]
+  /** The round and holes finished when it played, so the next call starts after it. Absent on older entries. */
+  round?: number
+  through?: number
+}
+
+/**
+ * The last hole of `round` a played call already covered, so the next live call reports what
+ * happened since. A call logged at more holes than are now in (a round cleared or reset since)
+ * doesn't count.
+ */
+export function lastHeardHole(calls: LoggedCall[], round: number, through: number): number | undefined {
+  for (const c of calls) {
+    if (c.round !== round || c.through === undefined) continue
+    if (c.through <= through) return c.through
+  }
+  return undefined
 }
 
 export async function readCallLog(): Promise<LoggedCall[]> {

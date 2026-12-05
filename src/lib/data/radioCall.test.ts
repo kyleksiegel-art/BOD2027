@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildRadioCall, signature } from './radioCall'
-import { logCall, readCallLog, readRecentSignatures, removeLoggedCall, restoreLoggedCall, CALL_LOG_MAX } from './callLog'
+import { lastHeardHole, logCall, readCallLog, readRecentSignatures, removeLoggedCall, restoreLoggedCall, CALL_LOG_MAX } from './callLog'
 import { db as dexie } from '@/lib/db'
 import type { Db } from './compute'
 import { reportDb, weekDb, ROUND_ONE, ROUND_TWO } from '@/test/reportFixture'
@@ -50,21 +50,24 @@ describe('buildRadioCall', () => {
 
   it('at the turn reviews the front nine and sets up the 10th', () => {
     const { lines } = call(live(9))
-    expect(lines[0]).toMatch(/^That's the turn on the Red\./)
+    expect(lines[0]).toMatch(/the Red/)
     expect(lines).toContain('On the front nine, Chris has been the best player on property, with 25 points.')
     expect(lines).toContain('Adam brought up the rear with 9.')
     expect(lines).toContain("At the turn, it's Chris 25, Kyle 15, Jon 11, Adam 9.")
-    expect(lines).toContain('$50 on this round, and Chris has a hand on it.'.replace(/^/, "There's "))
-    expect(lines.some((l) => /^Up next, the 10th/.test(l))).toBe(true)
+    // Nobody gets a shot on the 10th and it's a par 4, so it isn't worth naming.
+    expect(lines.join(' ')).not.toMatch(/the 10th/)
+    expect(lines.join(' ')).not.toMatch(/Back to you/)
   })
 
   it('down the stretch: the last two holes, the last nine, the finish', () => {
     const { lines } = call(live(16))
     // The last two holes are called, not read out: the quiet 15th is skipped, the 16th had a winner.
-    expect(lines).toContain('Last time through. Chris wins the 16th outright with a net birdie. The lead grows to 11. Kyle wins closest to the pin there.')
+    expect(lines).toContain('Chris wins the 16th outright with a net birdie. The lead grows to 11. Kyle wins closest to the pin there.')
     expect(lines.join(' ')).not.toMatch(/On the 15th:/)
-    expect(lines.some((l) => l.startsWith('Over the last nine holes'))).toBe(true)
     expect(lines).toContain('Then the 18th, a par 5, to finish.')
+    // The last nine is reviewed once a round, on the call that covers the 14th.
+    expect(call(live(14)).lines.some((l) => l.startsWith('Over the last nine holes'))).toBe(true)
+    expect(lines.some((l) => l.startsWith('Over the last nine holes'))).toBe(false)
     // Only CTPs already won count.
     expect(call(live(2)).lines.join(' ')).not.toMatch(/closest to the pins today/)
   })
@@ -199,7 +202,7 @@ describe('the calls as a broadcast', () => {
   })
 
   it('calls closest to the pin on the hole, even a quiet one', () => {
-    expect(call(live(6)).lines).toContain('Last time through. Adam wins closest to the pin on the 6th.')
+    expect(call(live(6)).lines).toContain('Adam wins closest to the pin on the 6th.')
   })
 
   it('a blow-up hole is a story, in the call and on the blooper reel', () => {
@@ -267,7 +270,7 @@ describe('variety', () => {
   })
 
   it('steers clear of the lines it used last time', () => {
-    const vm = buildRadioCall(live(12), '2027-02-04')!
+    const vm = buildRadioCall(live(9), '2027-02-04')!
     const a = vm.compose(() => 0)
     const b = vm.compose(() => 0, new Set(a.used))
     expect(a.used.length).toBeGreaterThan(5)
@@ -324,5 +327,56 @@ describe('pickVoice', () => {
     expect(pickVoice([v('Samantha'), v('Evan (Enhanced)')])!.name).toBe('Evan (Enhanced)')
     expect(pickVoice([v('Zarvox'), v('Daniel', 'en-GB')])!.name).toBe('Daniel')
     expect(pickVoice([v('Thomas', 'fr-FR')])).toBeNull()
+  })
+})
+
+describe('live updates lead with the news (2026-12-03)', () => {
+  it('a quiet hole is a couple of lines: no welcome, no sign-off', () => {
+    const vm = buildRadioCall(live(5), '2027-02-04')!
+    const { lines } = vm.compose(first, new Set(), 4)
+    expect(lines).toEqual([
+      'Through 5 on the Red.',
+      'Nothing changes on the 5th. Chris still leads by 2.',
+      'Up next, the 6th: a par 3, one of the easiest on the card.',
+      'Closest to the pin is up for grabs.',
+    ])
+    expect(lines.join(' ')).not.toMatch(/Back to you|More soon|Stay tuned/)
+  })
+
+  it('covers the holes since the last call heard, not the same hole twice', () => {
+    const vm = buildRadioCall(live(8), '2027-02-04')!
+    // Last heard after the 6th: the eagle on the 7th is the headline, and it goes first.
+    const fresh = vm.compose(first, new Set(), 6).lines
+    expect(fresh[0]).toMatch(/^Stop everything\. Chris just made a true eagle/)
+    // Last heard after the 7th: the eagle was already called, so it isn't shouted again.
+    const after = vm.compose(first, new Set(), 7).lines.join(' ')
+    expect(after).not.toMatch(/Stop everything/)
+    expect(vm.through).toBe(8)
+  })
+
+  it('a pick-up is said as a pick-up, not a zero', () => {
+    const db = live(13)
+    db.scores = db.scores.map((s) => (s.hole_number === 13 && s.player_id.startsWith('00000003') ? { ...s, gross_strokes: null, picked_up: true } : s))
+    const text = buildRadioCall(db, '2027-02-04')!.script(first).join(' ')
+    expect(text).toMatch(/Chris picks up on the 13th/)
+    expect(text).not.toMatch(/Chris takes a zero/)
+  })
+
+  it('no take of any call signs off with "Back to you"', () => {
+    for (const t of [0, 1, 4, 9, 12, 15, 17, 18])
+      for (const r of [0, 0.3, 0.6, 0.99]) expect(buildRadioCall(live(t), '2027-02-04')!.script(() => r).join(' ')).not.toMatch(/back to you/i)
+  })
+
+  it('remembers the last hole a played call covered, per round', () => {
+    const calls = [
+      { at: '3', label: 'Round 2 · live, through 4', lines: [], round: 2, through: 4 },
+      { at: '2', label: 'Round 1 · live, through 12', lines: [], round: 1, through: 12 },
+      { at: '1', label: 'old entry', lines: [] },
+    ]
+    expect(lastHeardHole(calls, 1, 15)).toBe(12)
+    expect(lastHeardHole(calls, 2, 6)).toBe(4)
+    expect(lastHeardHole(calls, 3, 2)).toBeUndefined()
+    // A round cleared since: the call covered more holes than are in now, so it doesn't count.
+    expect(lastHeardHole(calls, 1, 3)).toBeUndefined()
   })
 })
