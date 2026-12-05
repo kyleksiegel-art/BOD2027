@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import type { CallMemory } from './radioCall'
 
 /**
  * The radio call's memory on this phone (Kyle 2026-10-11), kept in `sync_meta` like the last
@@ -23,7 +24,14 @@ export interface LoggedCall {
   /** The round and holes finished when it played, so the next call starts after it. Absent on older entries. */
   round?: number
   through?: number
+  /** The sole lead the call stated, naming the leader: what a later call may call back to. */
+  lead?: { leaderId: string; gap: number } | null
+  /** Callback keys the call used, so none is used twice. */
+  spent?: string[]
 }
+
+/** Calls older than this belong to another day (or a test run): never part of what was heard. */
+export const MEMORY_WINDOW_MS = 12 * 60 * 60 * 1000
 
 /**
  * The last hole of `round` a played call already covered, so the next live call reports what
@@ -36,6 +44,26 @@ export function lastHeardHole(calls: LoggedCall[], round: number, through: numbe
     if (c.through <= through) return c.through
   }
   return undefined
+}
+
+/**
+ * What the listener has heard this round, from calls that actually played (the log is written
+ * only when a call is spoken; previews and the simulator's own tests never reach it): the last
+ * hole covered, the leads stated, the callbacks used. Only the last 12 hours count, so a test
+ * run last week or the same round number on another trip is never "remembered". A deleted call
+ * leaves the log, so what it said is forgotten with it.
+ */
+export function radioMemory(calls: LoggedCall[], round: number, through: number, now = Date.now()): CallMemory {
+  const recent = calls.filter((c) => {
+    const t = Date.parse(c.at)
+    return Number.isFinite(t) && now - t <= MEMORY_WINDOW_MS && now - t >= -60_000
+  })
+  const thisRound = recent.filter((c) => c.round === round && c.through !== undefined && c.through <= through)
+  return {
+    since: lastHeardHole(recent, round, through),
+    heard: thisRound.filter((c) => c.lead).map((c) => ({ through: c.through!, leaderId: c.lead!.leaderId, gap: c.lead!.gap })),
+    spent: recent.flatMap((c) => c.spent ?? []),
+  }
 }
 
 export async function readCallLog(): Promise<LoggedCall[]> {

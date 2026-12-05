@@ -1168,6 +1168,23 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   "takes a zero". `forSpeech` singularises "one holes/points/rounds". **No "Back to you"
   anywhere** (asserted); a filler cut removed 85 takes (coffee, hot dogs, excuses, sunscreen,
   group chat, porta-potty…) and trimmed "Back to you" off 32. Tests: `radioCall.test.ts` (34).
+- **Analyst lines + callbacks** (2026-12-03, branch `radio-analyst-callbacks`). `compose`'s third
+  arg is now `number | CallMemory` (`{ since, heard, spent }`) and it returns `Composed`
+  (`lines, used, lead, spent`). **Analyst**: `swingLine` (head to head between TODAY's top two at
+  both ends of the covered span, 3+; skipped when the news already names the loser on a one-hole
+  span) · `roundNeedsLine` (not the last day, ≤3 to play, gap ≤4, one man second) ·
+  `championshipLine` (last day, ≤3 to play, replaces the week line: "needs two on Jon to draw
+  level, three to win it outright"; level → "tied for the championship", and on the last tee who
+  gets a shot or "One hole, straight up") · `upNext` brief adds "It's Kyle's last shot of the
+  round" (back nine, not the 18th). **Callbacks** only to what was HEARD: each logged call now
+  stores `lead` (the sole lead it stated, naming the leader) and `spent` (callback keys);
+  `radioMemory(calls, round, through, now)` (callLog.ts) builds the memory from calls played in
+  the last 12 h (`MEMORY_WINDOW_MS`, so test runs and other trips never count; a deleted call is
+  forgotten). `compose` re-checks every heard lead against current scores (a corrected card kills
+  it). `lostLeadCallback` (live: a heard 4+ lead now gone, key `lost-lead:R:id`) and the wrap's
+  "led by four after the 4th and finished four points back" (key `wrap-lead:R`) fire once.
+  Removed takes that described unseen shots ("the last putt has dropped", the ball-mark joke).
+  The simulator builds its memory through the same `radioMemory`. Tests: `radioCall.test.ts` (43).
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 

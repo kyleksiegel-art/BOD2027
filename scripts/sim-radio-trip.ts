@@ -27,7 +27,8 @@ import type { Db } from '../src/lib/data/compute'
 import type {
   CourseRow, CtpResultRow, HoleRow, HoleYardageRow, PlayerRow, RoundPlayerRow, RoundRow, ScoreRow, SettingRow, TeeRow,
 } from '../src/lib/data/types'
-import { RECENT_MAX } from '../src/lib/data/callLog'
+import { CALL_LOG_MAX, RECENT_MAX, radioMemory } from '../src/lib/data/callLog'
+import type { LoggedCall } from '../src/lib/data/callLog'
 
 // ── Arguments ────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2)
@@ -152,16 +153,17 @@ function simulate(seed: number, record: boolean): Trip {
   const db = referenceDb()
   const calls: Trip['calls'] = []
   let recent: string[] = []
-  const heard = new Map<number, number>() // round → last hole a played call covered, like the phone's call log
+  let log: LoggedCall[] = [] // the phone's call log, newest first
   let clock = Date.UTC(2027, 1, 4, 18, 0, 0)
 
   const call = (todayET: string, context: string[]) => {
     const vm = buildRadioCall(db, todayET)
     if (!vm) return
-    const since = heard.get(vm.roundNumber)
-    const { lines, used } = vm.compose(pickRand, new Set(recent), since !== undefined && since <= vm.through ? since : undefined)
+    // The phone's own memory, built the way the app builds it: from the log of calls played.
+    const at = new Date(clock).toISOString()
+    const { lines, used, lead, spent } = vm.compose(pickRand, new Set(recent), radioMemory(log, vm.roundNumber, vm.through, clock))
     recent = [...used, ...recent].slice(0, RECENT_MAX)
-    heard.set(vm.roundNumber, vm.through)
+    log = [{ at, label: vm.label, lines, round: vm.roundNumber, through: vm.through, lead, spent }, ...log].slice(0, CALL_LOG_MAX)
     if (record) calls.push({ label: vm.label, context, lines })
   }
 
@@ -182,6 +184,7 @@ function simulate(seed: number, record: boolean): Trip {
       strokesOn.set(p.playerId, new Map(p.holeResults.map((h) => [h.holeNumber, h.strokesReceived ?? 0])))
     }
     const course = db.courses.find((c) => c.id === round.course_id)!
+    clock = Math.max(clock, Date.parse(`${round.date}T14:00:00Z`)) // each round on its own day
     const forms = new Map(db.players.map((p) => [p.id, (r() - 0.5) * 0.16]))
 
     call(round.date, [`${course.name}, ${round.date}. Before the first tee shot.`])
