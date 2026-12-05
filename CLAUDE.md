@@ -1185,6 +1185,18 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   "led by four after the 4th and finished four points back" (key `wrap-lead:R`) fire once.
   Removed takes that described unseen shots ("the last putt has dropped", the ball-mark joke).
   The simulator builds its memory through the same `radioMemory`. Tests: `radioCall.test.ts` (43).
+- **Kyle's own voice** (2026-12-04, branch `radio-elevenlabs`). Edge Function `radio-voice` sends
+  the call's text (lines joined by `\n`, ≤6000 chars) to ElevenLabs with secrets
+  `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` (opt. `ELEVENLABS_MODEL_ID`, default
+  `eleven_multilingual_v2`) and streams back a 64 kbps mp3; no secrets → 503. Client
+  `src/lib/speech/voice.ts` `playCall(key, lines, onDone)`: in the tap it plays 50 ms of
+  generated silent WAV on one shared `<audio>` element and primes speech with a silent
+  utterance (iOS gesture rule; `<audio>`, not Web Audio, so the silent switch doesn't mute it),
+  then swaps the clip in when it lands. **Falls back to the phone voice** when the reachability
+  probe says offline (immediately, no fetch), on any non-2xx, or after 15 s. Clips are cached
+  per call `at` for the session (last 20), so a replay doesn't pay twice. `useRadioPlayer` keeps
+  `playing === 'now'` for the Play button but passes the logged `at` as the cache key.
+  Tests: `voice.test.ts` (5).
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 
