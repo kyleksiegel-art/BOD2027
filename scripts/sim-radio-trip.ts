@@ -152,13 +152,16 @@ function simulate(seed: number, record: boolean): Trip {
   const db = referenceDb()
   const calls: Trip['calls'] = []
   let recent: string[] = []
+  const heard = new Map<number, number>() // round → last hole a played call covered, like the phone's call log
   let clock = Date.UTC(2027, 1, 4, 18, 0, 0)
 
   const call = (todayET: string, context: string[]) => {
     const vm = buildRadioCall(db, todayET)
     if (!vm) return
-    const { lines, used } = vm.compose(pickRand, new Set(recent))
+    const since = heard.get(vm.roundNumber)
+    const { lines, used } = vm.compose(pickRand, new Set(recent), since !== undefined && since <= vm.through ? since : undefined)
     recent = [...used, ...recent].slice(0, RECENT_MAX)
+    heard.set(vm.roundNumber, vm.through)
     if (record) calls.push({ label: vm.label, context, lines })
   }
 
