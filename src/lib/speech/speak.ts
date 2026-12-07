@@ -4,6 +4,8 @@
  * the click handler rather than chaining them off `onend`.
  */
 
+import { stripTags } from './tags'
+
 // The host's speaker mark (radioCall.ts HOST), repeated here so speech doesn't import the call.
 const HOST = '[Kyle] '
 
@@ -52,7 +54,7 @@ export function speakLines(lines: string[], onDone: () => void): void {
   }
   lines.forEach((line, i) => {
     const host = line.startsWith(HOST)
-    const u = new SpeechSynthesisUtterance(host ? line.slice(HOST.length) : line)
+    const u = new SpeechSynthesisUtterance(stripTags(host ? line.slice(HOST.length) : line))
     const v = host ? (hostVoice ?? voice) : voice
     if (v) {
       u.voice = v

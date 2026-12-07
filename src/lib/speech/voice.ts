@@ -15,7 +15,7 @@ import { getReachability } from '@/lib/sync/reachability'
 import { speakLines, speechAvailable, stopSpeaking } from './speak'
 import { splitSpeaker } from '@/lib/data/radioCall'
 
-export const VOICE_TIMEOUT_MS = 15_000
+export const VOICE_TIMEOUT_MS = 25_000
 const CACHE_MAX = 20
 
 let audio: HTMLAudioElement | null = null

@@ -1187,8 +1187,8 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   The simulator builds its memory through the same `radioMemory`. Tests: `radioCall.test.ts` (43).
 - **Kyle's own voice** (2026-12-04, branch `radio-elevenlabs`). Edge Function `radio-voice` sends
   the call's text (lines joined by `\n`, ≤6000 chars) to ElevenLabs with secrets
-  `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` (opt. `ELEVENLABS_MODEL_ID`, default
-  `eleven_multilingual_v2`) and streams back a 64 kbps mp3; no secrets → 503. Client
+  `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` (opt. `ELEVENLABS_MODEL_ID`, default now
+  `eleven_v4_turbo`, see below) and streams back a 64 kbps mp3; no secrets → 503. Client
   `src/lib/speech/voice.ts` `playCall(key, lines, onDone)`: in the tap it plays 50 ms of
   generated silent WAV on one shared `<audio>` element and primes speech with a silent
   utterance (iOS gesture rule; `<audio>`, not Web Audio, so the silent switch doesn't mute it),
@@ -1211,7 +1211,7 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   his; don't reword them. Heard once (`host-reveal` spent key); a replay gets a short version.
   Then: **every round wrap** (`hostWrap`, asked about the round), **the finale** (`hostFinale`:
   a last word by finishing place, then "presented by your host, Kyle Siegel" / "And color
-  commentator"), **maybe at the turn** (`hostTurn`, report cards), and on **live calls** only via
+  commentator"), **both nines' report cards** (see below), and on **live calls** only via
   `hostLive`: his own blow-up (no comment), his own lead change, the last-day title math, a lost
   lead the broadcast called, a big swing (he takes it as his analysis), someone else's blow-up,
   or a bad day. One moment per call; `hostMay` caps live ones at 2 a round, never the call after
@@ -1221,6 +1221,22 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   the play-by-play voice says he declined to rejoin, which counts as an appearance. Banter is
   about what happened, never personal. Pretend trip: ~11 appearances in 76 calls; the transcript
   marks `PBP:` / `KYLE:`. Tests: `radioCall.test.ts` (48).
+- **Delivery tags + Text to Dialogue** (2026-12-06, branch `radio-tags-dialogue`). Kyle heard
+  Multilingual v2 read a hole in one like a weather report. `radio-voice` now calls ElevenLabs
+  **Text to Dialogue** (`/v1/text-to-dialogue`, one input per line, `voice_id` per speaker) on
+  **`eleven_v4_turbo`** (`ELEVENLABS_MODEL_ID` overrides), so Kyle answers the announcer as one
+  conversation; a call over 1200 chars is cut between lines into parts made at once and joined (a 10 s opener becomes ~5 s); the client now waits 25 s, not 15, before the phone voice.
+  v4 ignores `style`/`speed`: emotion comes from **inline tags** in radioCall.ts's lines
+  (`[excited]`, `[shouting]`, `[deadpan]`, `[chuckles]` …; lowercase in brackets, never `[Kyle]`).
+  `src/lib/speech/tags.ts` `stripTags` removes them for the phone voice (`speak.ts`), the Admin
+  list and `signature()` (so retagging doesn't reset the template memory). **Tests compare the
+  words without tags** (`radioCall.test.ts` wraps `buildRadioCall` in `plain()`), so a tag never
+  breaks a pinned line, and a test failure after tagging means a word changed. The sim transcript
+  shows tags. Don't put a tag before `K: ` in a scene, or at the start of the inaugural-champion
+  pool (its `^And ` replace). **Kyle reads both nines' report cards** (`reportCards`): at the turn
+  and in every wrap (back nine, needs 14+ holes counted, scaled to 9 holes), then answers for his
+  own grade; "smoked" here means last AND 8+ back (as in the wrap), and then the play-by-play
+  reads them and notes Kyle's empty seat. `hostTurn` (the 50% turn scene) is gone.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 
