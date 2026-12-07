@@ -1,4 +1,5 @@
 import { buildRoundDetail, buildStandings, resolveRoundWinnerIds } from './compute'
+import { stripTags } from '@/lib/speech/tags'
 import type { Db, PlayerRoundVM } from './compute'
 import { buildFieldStory, shotOf, SHOT } from './fieldStory'
 import type { StoryEntry, StoryVM } from './fieldStory'
@@ -239,7 +240,7 @@ function callFor(db: Db, focus: { roundNumber: number; preview: boolean }): Radi
  * used "X has taken zeros on N straight holes" share a signature whoever it was about.
  */
 export function signature(line: string): string {
-  return line
+  return stripTags(line)
     .replace(/\$?\d+/g, '#')
     .replace(new RegExp(`\\b(${NUMBER_WORDS.join('|')})\\b`, 'gi'), '#')
     .replace(/\b[A-Z][a-z]+(?:'s)?/g, 'N')
@@ -757,13 +758,9 @@ function halftime(c: Ctx, pick: Pick): string[] {
       `${pick(['Play of the front nine:', 'Highlight of the half:', 'Best shot of the front side:', 'Your halftime highlight:', 'The one from the front nine worth a replay:', 'Shot of the half:', 'Front nine play of the day:'])} ${best.p.first}, ${SHOT[best.kind].noun} on the par-${par} ${ordinalOf(best.hole)}.${pick([' Roll that one again.', ' That will play at dinner.', ' Still the shot to beat.', ' Nothing else on the front came close.', ' The back nine has something to live up to.', ''])}`,
     )
   }
-  // Report cards: net par for nine holes is 18 points.
-  const grade = (s: number) => (s >= 22 ? 'an A' : s >= 19 ? 'a B' : s >= 16 ? 'a C' : s >= 12 ? 'a D' : 'an F')
+  // Report cards: net par for nine holes is 18 points. Kyle reads them when he's in the booth.
   const b = board(c, 9)
-  const cards = b.rows.map((r, i) => (i === 0 ? `${r.p.first} gets ${grade(r.s)}` : `${r.p.first}, ${grade(r.s)}`)).join('. ')
-  out.push(
-    `${pick(['Halftime report cards.', 'Front nine grades.', 'The halftime report card.', 'Grades for the front nine.', 'Time for report cards.', 'Midterm grades are in.', 'The front nine, graded.'])} ${cards}.${pick([' Parents will be notified.', ' See me after class.', ' The curve was generous.', ' No extra credit available.', ' Grades are final. Appeals go to the nineteenth hole.', ' Summer school starts on the 10th.', ' Some of you are grounded.', ' Tutoring is available on the range.', ' The teacher is disappointed, not angry.', ''])}`,
-  )
+  out.push(...reportCards(c, pick, b.rows, 9, 'front'))
   // The one who needs the back nine most.
   const last = b.rows[b.rows.length - 1]
   if (b.spread >= 8 && c.players.length > 2 && !b.leaders.includes(last.p))
@@ -1464,7 +1461,7 @@ function liveCall(c: Ctx, phase: CallPhase, pick: Pick): string[] {
   const next = h + 1
   const left = c.n - h
   if (phase === 'turn') {
-    const out = [openLine(c, phase, pick), ...stretchReview(c, phase, pick), ...halftime(c, pick), ...hostTurn(c, pick)]
+    const out = [openLine(c, phase, pick), ...stretchReview(c, phase, pick), ...halftime(c, pick)]
     out.push(...weekLine(c, pick, phase))
     out.push(...upNext(c, next, pick, c.edge <= h, true))
     out.push(closeLine(phase, pick, lastRound))
@@ -2178,6 +2175,11 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
     out.push(pick([`Closest to the pins today: ${list}. Settled at the nineteenth hole.`, `On the par 3s: ${list}. That gets settled later.`, `Your closest to the pin winners: ${list}.`, `Closest to the pin money goes to: ${list}.`, `And on the short holes: ${list}.`]))
   }
 
+  // ── Back nine report cards (Kyle reads them) ──
+  if (c.n >= 14) {
+    const back = c.players.map((p) => ({ p, s: pts(p, 10, c.n) })).sort((x, y) => y.s - x.s)
+    out.push(...reportCards(c, pick, back, c.n - 9, 'back'))
+  }
   // ── One for the blooper reel ──
   const bloopers: { rank: number; text: () => string }[] = []
   if (w && zerosIn(w, 1, n) === 1 && hp(w, n) === 0 && n > 1) {
@@ -2816,19 +2818,81 @@ function hostLive(c: Ctx, pick: Pick, holes: number[], swing: string | null, los
 }
 
 /** The turn: Kyle on the report cards, sometimes. */
-function hostTurn(c: Ctx, pick: Pick): string[] {
+/** Nine-hole report cards, graded against net par (18 points for nine; scaled when a nine was cut
+ *  short). Kyle reads them whenever he's in the booth, front nine and back, and gets asked about his
+ *  own grade. When he's been smoked out of the booth, the play-by-play reads them and notes it. */
+const GRADE = (s: number) => (s >= 22 ? 'A' : s >= 19 ? 'B' : s >= 16 ? 'C' : s >= 12 ? 'D' : 'F')
+const article = (g: string) => (g === 'A' || g === 'F' ? `an ${g}` : `a ${g}`)
+
+function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: number, nine: 'front' | 'back'): string[] {
+  const scaled = (s: number) => Math.round((s * 9) / holes)
+  const grades = rows.map((r) => ({ p: r.p, g: GRADE(scaled(r.s)) }))
+  const cards = grades.map((x, i) => (i === 0 ? `${x.p.first} gets ${article(x.g)}` : `${x.p.first}, ${article(x.g)}`)).join('. ')
+  const front = nine === 'front'
+  const title = pick(
+    front
+      ? ['Halftime report cards.', 'Front nine grades.', 'The halftime report card.', 'Grades for the front nine.', 'Time for report cards.', 'Midterm grades are in.', 'The front nine, graded.']
+      : ['Back nine report cards.', 'Final grades for the back nine.', 'The back nine, graded.', 'Report cards for the back side.', 'Back nine grades are in.', 'Finals week. Back nine grades.'],
+  )
+  const tail = pick([
+    ' Parents will be notified.',
+    ' See me after class.',
+    ' The curve was generous.',
+    ' No extra credit available.',
+    ' Grades are final. Appeals go to the nineteenth hole.',
+    front ? ' Summer school starts on the 10th.' : ' Summer school is cancelled. It is too late for summer school.',
+    ' Some of you are grounded.',
+    ' The teacher is disappointed, not angry.',
+    '',
+  ])
+
   const me = hostOf(c)
-  const p = me && c.players.find((x) => x.id === me.id)
-  if (!me || !p || !hostMay(c, 0.5)) return []
-  hostFired(c, 'live:turn')
-  const mood = hostMood(c, 9)
-  if (mood === 'smoked') return moodScene(pick, mood, [])
-  const s = pts(p, 1, 9)
-  return s >= 19
-    ? scene(pick, ['K: Could I get a copy of mine for the fridge? || No.', 'K: I studied. || It shows.'])
-    : s >= 16
-      ? scene(pick, ['K: Grading on a curve, I assume. || No.', 'K: Fair. || Thank you.'])
-      : scene(pick, ['K: Grades are a construct. || Noted.', 'K: I would like to appeal. || Appeals are at the nineteenth hole.'])
+  const mine = me ? grades.find((x) => x.p.id === me.id) : undefined
+  // Smoked means what it means in the wrap: last on the day so far and 8+ back. Merely trailing
+  // the leader doesn't keep him from reading the grades.
+  const sofar = board(c, front ? 9 : c.n)
+  const myDay = me ? (sofar.rows.find((r) => r.p.id === me.id)?.s ?? 0) : 0
+  const mood = me && mine && sofar.top - myDay >= 8 && myDay === sofar.rows[sofar.rows.length - 1].s ? 'smoked' : 'normal'
+  if (!me || !mine || mood === 'smoked') {
+    const out = [`${title} ${cards}.${tail}`]
+    if (me && mine)
+      out.push(
+        pick([
+          'Kyle normally hands these out. Kyle is not taking questions at this time.',
+          'We had Kyle lined up to read the grades. Kyle has left the classroom.',
+          "Kyle was supposed to do this part. Kyle's seat is empty.",
+        ]),
+      )
+    return out
+  }
+  hostFired(c, front ? 'turn' : 'back-nine')
+  const g = mine.g
+  const intro = pick(
+    front
+      ? ["Kyle, you've got the report cards.", 'Report cards. Kyle, take it away.', "Kyle has the grades. Kyle?", 'Over to Kyle for the halftime report cards.']
+      : ["Kyle, you've got the back nine grades.", 'Kyle, the back nine report cards, please.', 'Back nine grades. Kyle?', 'Over to Kyle for the final grades.'],
+  )
+  const own =
+    g === 'A' || g === 'B'
+      ? scene(pick, [
+          `And you gave yourself ${article(g)}. || K: I graded everyone fairly.`,
+          `${cap(article(g))} for Kyle. Interesting. || K: The numbers are the numbers.`,
+          `You gave yourself ${article(g)}, Kyle. || K: I studied.`,
+          `Kyle, ${article(g)} for yourself. || K: Could I get a copy for the fridge?`,
+        ])
+      : g === 'C'
+        ? scene(pick, [
+            'And a C for yourself. || K: Grading on a curve. || There is no curve. || K: There is now.',
+            'A C for Kyle. || K: Average is a choice. I chose it.',
+            `Kyle, a C. || K: I'd like that to say "satisfactory."`,
+          ])
+        : scene(pick, [
+            `And ${article(g)} for Kyle. || K: Grades are a construct.`,
+            `Kyle, you gave yourself ${article(g)}. || K: I'd like to appeal. || Appeals are at the nineteenth hole.`,
+            `${cap(article(g))}, Kyle. || K: Next card. || That was the last card. || K: Then we're done here.`,
+            `Kyle, ${article(g)}. || K: I'm not reading that one again.`,
+          ])
+  return [intro, k(`${title} ${cards}.`), ...(tail ? [tail.trim()] : []), ...own]
 }
 
 /** Every round wrap: Kyle, asked about the round. */

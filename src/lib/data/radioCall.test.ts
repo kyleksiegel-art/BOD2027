@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildRadioCall, HOST, signature, splitSpeaker } from './radioCall'
+import { buildRadioCall as buildTaggedCall, HOST, signature, splitSpeaker } from './radioCall'
+import { stripTags } from '@/lib/speech/tags'
 import { lastHeardHole, radioMemory, logCall, readCallLog, readRecentSignatures, removeLoggedCall, restoreLoggedCall, CALL_LOG_MAX } from './callLog'
 import { db as dexie } from '@/lib/db'
 import type { Db } from './compute'
@@ -11,6 +12,22 @@ import { pickVoice } from '@/lib/speech/speak'
 
 const PURSE = { key: 'purse_amounts', value: { round_winner_cents: 5000, champ_first_cents: 60000, champ_second_cents: 20000 } }
 const first = () => 0 // always the first line of every pool
+
+// The words, as a listener hears them: delivery tags ([excited] …) are for the voice, not the script.
+// The host's speaker mark stays. `buildTaggedCall` is the call exactly as the voice gets it.
+const plain = (lines: string[]) => lines.map((l) => (l.startsWith(HOST) ? HOST + stripTags(l.slice(HOST.length)) : stripTags(l)))
+function buildRadioCall(...args: Parameters<typeof buildTaggedCall>) {
+  const vm = buildTaggedCall(...args)
+  if (!vm) return vm
+  return {
+    ...vm,
+    script: (rand?: () => number) => plain(vm.script(rand)),
+    compose: (...a: Parameters<typeof vm.compose>) => {
+      const r = vm.compose(...a)
+      return { ...r, lines: plain(r.lines) }
+    },
+  }
+}
 
 /** The real Round 1, live with the whole group through `thru`. */
 function live(thru: number): Db {
@@ -110,7 +127,7 @@ describe('buildRadioCall', () => {
       "Kyle finishes second on 36. Kyle actually won the back nine with 21, but gave Chris a 10-point head start at the turn. You can't do that.",
       '11 going out, 20 coming home. Somebody tell Jon the round starts on the 1st.'.replace(/^/, 'Jon is third on 31. '),
       'Adam brings up the rear on 27. But Adam won three closest to the pins. Last on the card, first to the cash.',
-      "From the blooper reel. Chris went 17 holes without a zero, then took one on the last with the round already won. We're calling it a victory lap.",
+      "Kyle, you've got the back nine grades.",
     ])
     // Every take names all four players and the winner's money.
     for (const r of [0.3, 0.6, 0.99]) {
@@ -221,8 +238,28 @@ describe('the calls as a broadcast', () => {
   it('the turn is a halftime show: play of the front nine, report cards, who needs a back nine', () => {
     const { lines } = call(live(9))
     expect(lines).toContain('Play of the front nine: Chris, a true eagle on the par-5 7th. Roll that one again.')
-    expect(lines).toContain('Halftime report cards. Chris gets an A. Kyle, a D. Jon, an F. Adam, an F. Parents will be notified.')
+    // Kyle reads the grades (Kyle 15 at the turn, 10 back but not last), then answers for his own.
+    const at = lines.indexOf("Kyle, you've got the report cards.")
+    expect(lines.slice(at, at + 5)).toEqual([
+      "Kyle, you've got the report cards.",
+      HOST + 'Halftime report cards. Chris gets an A. Kyle, a D. Jon, an F. Adam, an F.',
+      'Parents will be notified.',
+      'And a D for Kyle.',
+      HOST + 'Grades are a construct.',
+    ])
     expect(lines).toContain('Adam is 16 back and needs the back nine of a lifetime. Or a very good dinner.')
+  })
+
+  it('the wrap has Kyle read the back nine grades; smoked, the play-by-play reads them', () => {
+    const db = { ...reportDb(ROUND_ONE), settings: [PURSE] }
+    const lines = call(db).lines
+    const at = lines.indexOf("Kyle, you've got the back nine grades.")
+    expect(lines.slice(at + 1, at + 5)).toEqual([
+      HOST + 'Back nine report cards. Kyle gets a B. Jon, a B. Chris, a B. Adam, a C.',
+      'Parents will be notified.',
+      'And you gave yourself a B.',
+      HOST + 'I graded everyone fairly.',
+    ])
   })
 
   it('after a later round, the wrap says what the day did to the week', () => {

@@ -1,6 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useRadioPlayer } from '@/hooks/useRadioPlayer'
 import { formatCallTime } from '@/lib/format'
+import { splitSpeaker } from '@/lib/data/radioCall'
+import { stripTags } from '@/lib/speech/tags'
 
 const REVEAL = 88 // px — the Delete button behind a row
 
@@ -165,7 +167,7 @@ export function RadioCallCard() {
                         <div className="flex items-center justify-between gap-3 px-3 py-2">
                           <span className="flex min-w-0 flex-col gap-0.5">
                             <span className="tnum text-[0.85rem] text-paper">{formatCallTime(c.at)} · {c.label}</span>
-                            <span className="truncate text-[0.75rem] text-paper-faint">{c.lines[0]}</span>
+                            <span className="truncate text-[0.75rem] text-paper-faint">{stripTags(splitSpeaker(c.lines[0] ?? '').text)}</span>
                           </span>
                           <button
                             type="button"
