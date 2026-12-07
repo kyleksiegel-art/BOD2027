@@ -21,7 +21,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { buildRadioCall } from '../src/lib/data/radioCall'
+import { buildRadioCall, HOST, splitSpeaker } from '../src/lib/data/radioCall'
 import { buildStandings, buildRoundDetail } from '../src/lib/data/compute'
 import type { Db } from '../src/lib/data/compute'
 import type {
@@ -265,9 +265,11 @@ if (SCAN > 0) {
     `Seed ${SEED}${EVERY > 1 ? `, a live call every ${EVERY} holes` : ', a live call after every hole'}. Regenerate: npm run radio:sim -- --seed ${SEED}${EVERY > 1 ? ` --every ${EVERY}` : ''}`,
     'Scores are invented. Courses, players, handicaps (seed values), tee times and the purse are the real seed data;',
     `everyone plays the ${TEE_NAME} tees. Lines in [brackets] are context for you, not spoken. Times assume the phone's voice.`,
+    'PBP: is the play-by-play announcer, KYLE: is Kyle in the booth.',
     '',
     `Final standings: ${weekBoard(db)}`,
     `${calls.length} calls, ${Math.round(calls.reduce((s, c) => s + words(c.lines), 0) / WORDS_PER_SECOND / 60)} minutes of radio in all.`,
+    `Kyle appears in ${calls.filter((c) => c.lines.some((l) => l.startsWith(HOST)) || /reached out to Kyle|Kyle has declined|booth is empty|Kyle has (no comment|left the booth|asked)/.test(c.lines.join(' '))).length} of them.`,
     '',
   ]
   calls.forEach((c, i) => {
@@ -275,7 +277,10 @@ if (SCAN > 0) {
     out.push(`──── ${i + 1}. ${c.label}  (${w} words, ~${Math.round(w / WORDS_PER_SECOND)}s) ────`)
     for (const x of c.context) out.push(`[${x}]`)
     out.push('')
-    for (const l of c.lines) out.push(l)
+    for (const l of c.lines) {
+      const { host, text } = splitSpeaker(l)
+      out.push(`${host ? 'KYLE:' : 'PBP: '} ${text}`)
+    }
     out.push('')
   })
   writeFileSync(OUT, out.join('\n'))

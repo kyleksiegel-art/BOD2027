@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildRadioCall, signature } from './radioCall'
+import { buildRadioCall, HOST, signature, splitSpeaker } from './radioCall'
 import { lastHeardHole, radioMemory, logCall, readCallLog, readRecentSignatures, removeLoggedCall, restoreLoggedCall, CALL_LOG_MAX } from './callLog'
 import { db as dexie } from '@/lib/db'
 import type { Db } from './compute'
@@ -39,7 +39,10 @@ describe('buildRadioCall', () => {
     db.settings = [{ key: 'purse_amounts', value: { buy_in_per_player_cents: 25000, champ_first_cents: 60000, champ_second_cents: 20000, round_winner_cents: 5000 } }]
     const { lines } = call(db)
     expect(lines[0]).toMatch(/welcome to the Board of Directors/)
-    expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Den-oh-vee. Kyle Siegel. Adam Hersh, inaugural champion.")
+    expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Den-oh-vee. Adam Hersh, inaugural champion.")
+    expect(lines).toContain('And Kyle Siegel. The only member of the field yet to win this championship. In fact, Siegel has never finished better than third.')
+    expect(lines).toContain("[Kyle] Alright, I don't know that we needed to include that.")
+    expect(lines).toContain('[Kyle] The host.')
     expect(lines).toContain("Here's the road ahead: the Red today, the Blue on Friday, the Black on Saturday and Bone Valley on Sunday.")
     expect(lines).toContain('$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. Plus closest to the pin and shits, settled at the nineteenth hole, like gentlemen.')
     // Round 2's preview is not the trip opener.
@@ -95,10 +98,12 @@ describe('buildRadioCall', () => {
   it('calls the wrap like a highlights show: result, money, play of the day, the field, a blooper', () => {
     const db = { ...reportDb(ROUND_ONE, { ctp: { 6: 2, 8: 2, 14: 2, 16: 1 } }), settings: [PURSE] }
     const { lines } = call(db)
-    expect(lines.slice(1, 11)).toEqual([
+    expect(lines.slice(1, 13)).toEqual([
       "Chris wins round 1, and it wasn't close. 44 points, 8 clear of Kyle.",
       'Final scores: Chris 44, Kyle 36, Jon 31, Adam 27.',
       "That's $50 to Chris.",
+      'Kyle, your thoughts on the round?',
+      '[Kyle] Chris by 8. Not much to analyze.',
       'Chris took the lead on the 2nd and never gave it back. It got as big as 12 after the 11th.',
       "Play of the day. The par-5 7th. Chris makes a true eagle, while the other three walk off with nothing. No strokes. No asterisk. Chris's lead went from 3 to 7 on one hole. That was the round.",
       'Honorable mention: Jon, with a true eagle on the last. Too late to matter, but it will come up at dinner. Repeatedly.',
@@ -284,7 +289,7 @@ describe('variety', () => {
 
   it('labels the champions when the field is introduced, and nowhere else', () => {
     const lines = buildRadioCall(live(0), '2027-02-04')!.script(() => 0)
-    expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Den-oh-vee. Kyle Siegel. Adam Hersh, inaugural champion.")
+    expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Den-oh-vee. Adam Hersh, inaugural champion.")
     const db = reportDb(ROUND_ONE)
     db.rounds = db.rounds.map((r) => (r.round_number === 1 ? r : { ...r, status: 'abandoned' as const }))
     const finale = buildRadioCall(db, '2027-02-04')!.script(() => 0).join(' ')
@@ -446,7 +451,7 @@ describe('callbacks only to what was heard (2026-12-03)', () => {
     const vm = buildRadioCall(at(8), '2027-02-04')!
     const r = vm.compose(first, new Set(), { since: 4, heard: heardJon })
     expect(r.lines).toContain("We had Jon four clear after the 4th. We'd like that one back.")
-    expect(r.spent).toEqual(['lost-lead:1:' + JON])
+    expect(r.spent).toContain('lost-lead:1:' + JON)
     // Spent: never again this round.
     expect(vm.compose(first, new Set(), { since: 4, heard: heardJon, spent: r.spent }).lines.join(' ')).not.toMatch(/Jon four clear/)
   })
@@ -479,8 +484,67 @@ describe('callbacks only to what was heard (2026-12-03)', () => {
       since: 8,
       heard: [{ through: 8, leaderId: 'k', gap: 4 }, { through: 4, leaderId: 'j', gap: 4 }],
       spent: ['a'],
+      hostLast: false,
     })
     // The round was cleared back to the 3rd: later calls don't count.
     expect(radioMemory(calls, 1, 3, now).since).toBeUndefined()
+  })
+})
+
+describe('Kyle in the booth (2026-12-06)', () => {
+  const KYLE = '00000001-0000-0000-0000-000000000000'
+  const hostLines = (lines: string[]) => lines.filter((l) => l.startsWith(HOST))
+  const withKyle = (pts: (h: number) => number, status: 'in_progress' | 'final' = 'final', thru = 18): Db => {
+    const players = ROUND_ONE.map((p) => (p.name.startsWith('Kyle') ? { ...p, pts: p.pts.map((_, h) => pts(h)) } : p))
+    const db = reportDb(players, { status })
+    return { ...db, scores: db.scores.filter((s) => s.hole_number <= thru), settings: [PURSE] }
+  }
+
+  it('walks in on the trip opener once; a replay gets the short version', () => {
+    const vm = buildRadioCall(live(0), '2027-02-04')!
+    const a = vm.compose(first)
+    expect(a.spent).toContain('host-reveal')
+    expect(a.lines).toContain('[Kyle] Yeah, happy to be here. Big fan of your work up until about ten seconds ago.')
+    const b = vm.compose(first, new Set(), { spent: a.spent })
+    expect(b.lines).toContain('[Kyle] We covered this.')
+    expect(b.lines.join(' ')).not.toMatch(/ten seconds ago/)
+  })
+
+  it('sits out the call after one he was in, and twice a round is the most off the live calls', () => {
+    const vm = buildRadioCall(live(12), '2027-02-04')!
+    const free = vm.compose(first, new Set(), { since: 9 })
+    expect(free.spent.some((k) => k.startsWith('host:1:live'))).toBe(true)
+    expect(hostLines(vm.compose(first, new Set(), { since: 9, hostLast: true }).lines)).toEqual([])
+    const spent = ['host:1:live:swing:10', 'host:1:live:roast:11']
+    const capped = vm.compose(first, new Set(), { since: 9, spent })
+    expect(capped.spent.some((k) => k.startsWith('host'))).toBe(false)
+    // Off the dice: rand near 1 keeps him out of a maybe.
+    expect(hostLines(vm.compose(() => 0.99, new Set(), { since: 9 }).lines)).toEqual([])
+  })
+
+  it('every wrap asks him; his answer depends on how he played', () => {
+    const won = buildRadioCall(withKyle(() => 4), '2027-02-04')!.compose(first).lines
+    expect(won).toContain('[Kyle] Yeah, how much time do we have?')
+    const smoked = buildRadioCall(withKyle(() => 0), '2027-02-04')!.compose(first).lines
+    expect(hostLines(smoked)).toEqual([])
+    expect(smoked.join(' ')).toMatch(/Kyle has declined our invitation to rejoin the broadcast/)
+    // Last, but close: everyone near net par, Kyle three back.
+    const close = ROUND_ONE.map((p, i) => ({ ...p, strokes: 0, pts: p.pts.map((_, h) => (p.name.startsWith('Kyle') ? (h < 2 ? 1 : 2) : h === 0 ? 2 + (i % 2) : 2)) }))
+    const last = buildRadioCall({ ...reportDb(close), settings: [PURSE] }, '2027-02-04')!.compose(first).lines
+    expect(last).toContain('[Kyle] No.')
+    expect(last).toContain('Fair enough.')
+  })
+
+  it('no comment on his own blow-up', () => {
+    // A zero on a par 5 with a stroke is a gross 9: four over or worse.
+    const base = withKyle(() => 2, 'in_progress', 2)
+    const db = { ...base, scores: base.scores.map((x) => (x.player_id === KYLE && x.hole_number === 2 ? { ...x, gross_strokes: 10 } : x)) }
+    const lines = buildRadioCall(db, '2027-02-04')!.compose(first, new Set(), { since: 1 }).lines.join(' ')
+    expect(lines).toMatch(/We've asked Kyle for a word on the 2nd\. Kyle has no comment\./)
+  })
+
+  it('splits who says a line', () => {
+    expect(splitSpeaker('[Kyle] The host.')).toEqual({ host: true, text: 'The host.' })
+    expect(splitSpeaker('Who decided that?')).toEqual({ host: false, text: 'Who decided that?' })
   })
 })

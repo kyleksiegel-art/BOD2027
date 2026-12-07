@@ -4,6 +4,9 @@
  * the click handler rather than chaining them off `onend`.
  */
 
+// The host's speaker mark (radioCall.ts HOST), repeated here so speech doesn't import the call.
+const HOST = '[Kyle] '
+
 // Apple's novelty voices — never the announcer.
 const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i
 
@@ -22,24 +25,41 @@ export function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice 
   return english.slice().sort((a, b) => score(b) - score(a))[0]
 }
 
-/** Read `lines` in order. `onDone` fires once, when the last line ends or speech is stopped. */
+/**
+ * A second voice for the host's lines: the best English voice that isn't the announcer's.
+ * Null when the phone has only one; the host then reads lower in the same voice.
+ */
+export function pickHostVoice(voices: SpeechSynthesisVoice[], announcer: SpeechSynthesisVoice | null): SpeechSynthesisVoice | null {
+  const others = voices.filter((v) => v.name !== announcer?.name)
+  return pickVoice(others)
+}
+
+/**
+ * Read `lines` in order. A line marked as the host's (`[Kyle] `) is read in a second voice.
+ * `onDone` fires once, when the last line ends or speech is stopped.
+ */
 export function speakLines(lines: string[], onDone: () => void): void {
   const synth = window.speechSynthesis
   synth.cancel()
-  const voice = pickVoice(synth.getVoices())
+  const voices = synth.getVoices()
+  const voice = pickVoice(voices)
+  const hostVoice = pickHostVoice(voices, voice)
   let finished = false
   const done = () => {
     if (finished) return
     finished = true
     onDone()
   }
-  lines.forEach((text, i) => {
-    const u = new SpeechSynthesisUtterance(text)
-    if (voice) {
-      u.voice = voice
-      u.lang = voice.lang
+  lines.forEach((line, i) => {
+    const host = line.startsWith(HOST)
+    const u = new SpeechSynthesisUtterance(host ? line.slice(HOST.length) : line)
+    const v = host ? (hostVoice ?? voice) : voice
+    if (v) {
+      u.voice = v
+      u.lang = v.lang
     } else u.lang = 'en-US'
     u.rate = 1.02
+    if (host && !hostVoice) u.pitch = 0.8
     if (i === lines.length - 1) u.onend = done
     u.onerror = done
     synth.speak(u)

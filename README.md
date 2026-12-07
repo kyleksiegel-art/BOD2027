@@ -75,11 +75,13 @@ supabase secrets set APP_PIN_ARGON2_HASH='$argon2id$v=19$...'
 supabase secrets set APP_PIN_BCRYPT_HASH='$2b$10$...'
 ```
 
-The radio call speaks in Kyle's cloned ElevenLabs voice through a second function,
-`radio-voice`. Without its secrets it answers 503 and the app uses the phone's own voice:
+The radio call is a two-voice broadcast through a second function, `radio-voice`: a
+play-by-play announcer (`ELEVENLABS_VOICE_ID`) and Kyle's cloned voice as host
+(`ELEVENLABS_HOST_VOICE_ID`). Without its secrets it answers 503 and the app uses the phone's
+own voices:
 
 ```bash
-supabase secrets set ELEVENLABS_API_KEY='...' ELEVENLABS_VOICE_ID='...'
+supabase secrets set ELEVENLABS_API_KEY='...' ELEVENLABS_VOICE_ID='announcer-id' ELEVENLABS_HOST_VOICE_ID='kyle-id'
 supabase functions deploy radio-voice
 ```
 

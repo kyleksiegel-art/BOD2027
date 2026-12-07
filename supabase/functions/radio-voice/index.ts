@@ -1,11 +1,13 @@
-// The radio call in Kyle's own voice. Takes the call's text, asks ElevenLabs for speech in
-// the cloned voice, and streams the mp3 back. The API key lives only here (a Supabase
-// secret), never in the app bundle.
+// The radio call as a two-voice broadcast: a play-by-play announcer, and Kyle (his cloned
+// voice) as host and color commentator. Takes the call as segments, each marked with who says
+// it, asks ElevenLabs for each speaker's run, and sends the clips back joined into one mp3.
+// The API key lives only here (a Supabase secret), never in the app bundle.
 //
 // Secrets (`supabase secrets set ...`):
-//   ELEVENLABS_API_KEY   required
-//   ELEVENLABS_VOICE_ID  required, the cloned voice
-//   ELEVENLABS_MODEL_ID  optional, default eleven_multilingual_v2
+//   ELEVENLABS_API_KEY        required
+//   ELEVENLABS_VOICE_ID       required, the play-by-play announcer
+//   ELEVENLABS_HOST_VOICE_ID  required for any call Kyle is in: his cloned voice
+//   ELEVENLABS_MODEL_ID       optional, default eleven_multilingual_v2
 //
 // Missing secrets answer 503, and the app falls back to the phone's own voice, so this can
 // ship before the voice is set up. Called with the anon key like pin-verify; a length cap
@@ -17,8 +19,8 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
-// The longest call (the trip finale) runs about 2,500 characters.
-const MAX_CHARS = 6000
+// The longest call (the trip finale) runs about 3,000 characters.
+const MAX_CHARS = 8000
 
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -36,33 +38,60 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!apiKey || !voiceId) return json({ error: 'Voice is not configured.' }, 503)
   const modelId = Deno.env.get('ELEVENLABS_MODEL_ID') || 'eleven_multilingual_v2'
 
-  let text: unknown
+  const hostVoiceId = Deno.env.get('ELEVENLABS_HOST_VOICE_ID')
+
+  // { segments: [{ voice: 'pbp' | 'host', text }] }, or { text } for one voice.
+  let body: { text?: unknown; segments?: unknown }
   try {
-    ;({ text } = await req.json())
+    body = await req.json()
   } catch {
     return json({ error: 'Bad request.' }, 400)
   }
-  if (typeof text !== 'string' || text.trim() === '' || text.length > MAX_CHARS) {
-    return json({ error: 'Bad request.' }, 400)
+  const raw = Array.isArray(body.segments) ? body.segments : [{ voice: 'pbp', text: body.text }]
+  const segments: { voice: 'pbp' | 'host'; text: string }[] = []
+  for (const x of raw as { voice?: unknown; text?: unknown }[]) {
+    if (typeof x?.text !== 'string' || x.text.trim() === '' || (x.voice !== 'pbp' && x.voice !== 'host')) {
+      return json({ error: 'Bad request.' }, 400)
+    }
+    // Consecutive lines by the same speaker go in one request, so the voice flows.
+    const prev = segments[segments.length - 1]
+    if (prev && prev.voice === x.voice) prev.text += '\n' + x.text
+    else segments.push({ voice: x.voice, text: x.text })
   }
+  const total = segments.reduce((n, x) => n + x.text.length, 0)
+  if (segments.length === 0 || total > MAX_CHARS || segments.length > 40) return json({ error: 'Bad request.' }, 400)
+  if (segments.some((x) => x.voice === 'host') && !hostVoiceId) return json({ error: 'Host voice is not configured.' }, 503)
 
-  // 64 kbps keeps a minute of speech under 500 KB for a phone on one bar.
-  const upstream = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_64`,
-    {
-      method: 'POST',
-      headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: modelId }),
-    },
-  ).catch(() => null)
+  // 64 kbps keeps a minute of speech under 500 KB for a phone on one bar. All runs at once;
+  // mp3 frames join end to end.
+  const clips = await Promise.all(
+    segments.map(async (x) => {
+      const voice = x.voice === 'host' ? hostVoiceId! : voiceId
+      const res = await fetch(
+        `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`,
+        {
+          method: 'POST',
+          headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' },
+          body: JSON.stringify({ text: x.text, model_id: modelId }),
+        },
+      ).catch(() => null)
+      if (!res || !res.ok) {
+        const detail = res ? (await res.text().catch(() => '')).slice(0, 300) : 'unreachable'
+        console.error('elevenlabs', x.voice, res?.status, detail)
+        return null
+      }
+      return new Uint8Array(await res.arrayBuffer())
+    }),
+  )
+  if (clips.some((x) => !x)) return json({ error: 'Voice unavailable.' }, 502)
 
-  if (!upstream || !upstream.ok || !upstream.body) {
-    const detail = upstream ? (await upstream.text().catch(() => '')).slice(0, 300) : 'unreachable'
-    console.error('elevenlabs', upstream?.status, detail)
-    return json({ error: 'Voice unavailable.' }, 502)
+  const out = new Uint8Array(clips.reduce((n, x) => n + x!.length, 0))
+  let at = 0
+  for (const x of clips) {
+    out.set(x!, at)
+    at += x!.length
   }
-
-  return new Response(upstream.body, {
+  return new Response(out, {
     headers: { ...CORS, 'content-type': 'audio/mpeg', 'cache-control': 'no-store' },
   })
 })
