@@ -41,6 +41,8 @@ export interface CallMemory {
   since?: number
   heard?: readonly HeardLead[]
   spent?: readonly string[]
+  /** The last call heard had the host in it (or his refusal): he sits the next one out. */
+  hostLast?: boolean
 }
 
 export interface Composed {
@@ -175,6 +177,7 @@ function callFor(db: Db, focus: { roundNumber: number; preview: boolean }): Radi
     course: courseRef(detail.course.name),
     courseFull: detail.course.name,
     mem: { heard: [], spent: new Set(), fired: [] },
+    rand: Math.random,
   }
   const isFinale = phase === 'final' && roundsAfter(ctx).length === 0
   // Same test as tournamentOpener: the first round of the trip, nothing final yet.
@@ -209,7 +212,8 @@ function callFor(db: Db, focus: { roundNumber: number; preview: boolean }): Radi
       const b = board(ctx, x.through)
       return b.leaders.length === 1 && b.leaders[0].id === x.leaderId && b.gap === x.gap
     })
-    ctx.mem = { since, heard, spent: new Set(mem.spent ?? []), fired: [] }
+    ctx.mem = { since, heard, spent: new Set(mem.spent ?? []), fired: [], hostLast: !!mem.hostLast }
+    ctx.rand = rand
     const used: string[] = []
     // Prefer a line whose template hasn't been heard lately; when a whole pool has, any will do.
     const pick: Pick = (xs) => {
@@ -256,7 +260,9 @@ interface Ctx {
   course: string // "the Blue"
   courseFull: string // "Streamsong Blue"
   /** What the listener has heard; set by each compose. */
-  mem: { since?: number; heard: HeardLead[]; spent: Set<string>; fired: string[] }
+  mem: { since?: number; heard: HeardLead[]; spent: Set<string>; fired: string[]; hostLast?: boolean }
+  /** The compose's dice, for whether the host comes in. */
+  rand: () => number
 }
 type Pick = (xs: string[]) => string
 
@@ -1458,7 +1464,7 @@ function liveCall(c: Ctx, phase: CallPhase, pick: Pick): string[] {
   const next = h + 1
   const left = c.n - h
   if (phase === 'turn') {
-    const out = [openLine(c, phase, pick), ...stretchReview(c, phase, pick), ...halftime(c, pick)]
+    const out = [openLine(c, phase, pick), ...stretchReview(c, phase, pick), ...halftime(c, pick), ...hostTurn(c, pick)]
     out.push(...weekLine(c, pick, phase))
     out.push(...upNext(c, next, pick, c.edge <= h, true))
     out.push(closeLine(phase, pick, lastRound))
@@ -1500,9 +1506,14 @@ function liveCall(c: Ctx, phase: CallPhase, pick: Pick): string[] {
   if (partial) out.push(storyLine(partial))
   // What the stretch did between the two at the top, when the news didn't already put a number on it.
   const swing = swingLine(c, from, pick)
-  if (swing && (span.length > 1 || !news.some((l) => l.includes(swing.loser)))) out.push(swing.text)
+  const showSwing = !!swing && (span.length > 1 || !news.some((l) => l.includes(swing.loser)))
   // A lead we called earlier, gone now.
-  out.push(lostLeadCallback(c, pick) ?? '')
+  const lost = lostLeadCallback(c, pick)
+  // Kyle in the booth, now and then: he may take the swing as his own analysis.
+  const host = hostLive(c, pick, chosen.map((x) => x.hole), showSwing ? swing!.text : null, !!lost, lastRound, left)
+  if (showSwing && !host.tookSwing) out.push(swing!.text)
+  out.push(lost ?? '')
+  out.push(...host.lines)
 
   // On the last day the week is the championship, so it comes before the day's own race; in the
   // last three holes it says exactly what it takes.
@@ -1696,7 +1707,12 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
   // Returning co-champions first, then everyone else, then the inaugural champion (Kyle 2026-10-24).
   const returning = field.filter((n) => LORE.returning.includes(surname(n)))
   const inaugural = field.filter((n) => surname(n) === LORE.inaugural)
-  const rest = field.filter((n) => !returning.includes(n) && !inaugural.includes(n))
+  const host = hostOf(c)
+  // Kyle 2026-12-06: when the host is the only man in the field without a title, he is introduced
+  // last, and walks into the booth on his own introduction.
+  const builder = field.find((n) => surname(n) === LORE.builder)
+  const reveal = !!host && !!builder && c.players.some((p) => p.id === host.id) && field.length - returning.length - inaugural.length === 1
+  const rest = field.filter((n) => !returning.includes(n) && !inaugural.includes(n) && !(reveal && n === builder))
   const intro = [
     ...(returning.length > 1
       ? [
@@ -1725,7 +1741,7 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
       ]),
     ),
     ...inaugural.map((n) =>
-      pick([
+      (reveal ? (x: string) => x.replace(/^And (t?)/, (_m, t: string) => (t ? 'T' : '')) : (x: string) => x)(pick([
         `${n}, inaugural champion.`,
         `And the inaugural champion, ${n}. The original. Accept no substitutes.`,
         `${n}, inaugural champion, and owner of the only title nobody had to share.`,
@@ -1734,10 +1750,12 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
         `And ${n}, inaugural champion, who never lets anybody forget it.`,
         `${n}, who won the very first one, outright.`,
         `And the man who started it all, ${n}, inaugural champion.`,
-      ]),
+      ])),
     ),
   ]
-  if (field.length > 0) out.push(`Let's meet the field. ${intro.join(' ')}`)
+  const fieldLines: string[] = []
+  if (field.length > 0) fieldLines.push(`Let's meet the field. ${intro.join(' ')}`)
+  if (reveal && builder) fieldLines.push(...hostReveal(c, pick, builder, daypart))
 
   const weekday = (iso: string) => new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`))
   const stops = rounds.map((r, i) => {
@@ -1773,6 +1791,7 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
       ])}`,
     )
   }
+  out.push(...fieldLines)
   return out
 }
 
@@ -1825,7 +1844,10 @@ function previewCall(c: Ctx, pick: Pick): string[] {
       ]),
     )
   out.push(...upNext(c, 1, pick).map((l, i) => (i === 0 ? l.replace(/^[^,]+, the 1st/, 'First up, the 1st') : l)))
+  // On the trip's first tee the host, now in the booth, sends them off.
+  const sendOff = opener && opener.some((l) => l.startsWith(HOST)) ? HOST : ''
   out.push(
+    sendOff +
     pick([
       'Fairways and greens, gentlemen.',
       "Hit 'em straight.",
@@ -1939,6 +1961,9 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
       ]),
     )
   }
+
+  // Kyle, asked about the round. Every wrap.
+  out.push(...hostWrap(c, pick, winners))
 
   // ── How it was won: the winner's margin over the best of the rest, hole by hole ──
   const wm: number[] = [0]
@@ -2433,6 +2458,8 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
   if (champs.length === 1 && runnerUp && purse.champFirstCents > 0 && rows.filter((r) => r.position === runnerUp.position).length === 1) {
     out.push(`${dollars(purse.champFirstCents)} to the champion. ${dollars(purse.champSecondCents)} to ${short(runnerUp.playerId)}${margin <= 2 ? `, who will be thinking about ${margin === 1 ? 'that one point' : 'those points'} until next February` : ''}.`)
   }
+  const kyleFinal = hostFinale(c, pick, rows)
+  out.push(...kyleFinal.lines)
   const roundWins = new Map<string, string[]>()
   for (const r of rounds) {
     if (r.status !== 'final' && r.round_number !== c.roundNumber) continue
@@ -2569,6 +2596,7 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
   out.push("Somebody's settling up at the nineteenth hole tonight. And then there's the shits. We'll let the nineteenth hole sort that out.")
 
   out.push(`${cap(plural(rounds.length, 'day'))}. ${cap(plural(rounds.length, 'course'))}. ${totalHoles} holes. Thank you, Streamsong. Thank you, gentlemen.`)
+  out.push(...kyleFinal.credit)
   out.push(pick([
       "Same time next year? That's the week. Somebody's buying.",
       "Same time next year? That's the week, and that's the trip.",
@@ -2579,6 +2607,277 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
       "Same time next year? That's the Board of Directors. Good night.",
     ]))
   return out
+}
+
+// ── The host ─────────────────────────────────────────────────────────────────
+//
+// Kyle in the booth (2026-12-06), in his own cloned voice: a guest analyst who turns up when you
+// don't expect him, and whose willingness to talk depends on how he's playing. The play-by-play
+// voice reads everything else. A line Kyle says starts with HOST; nothing else marks a speaker.
+//
+//   first tee      → walks in on his own introduction ("never finished better than third")
+//   live calls     → now and then: his own lead change, a big swing, a blow-up, a lost lead,
+//                    the championship math. Never two calls running, at most twice a round.
+//   the turn       → maybe, on the report cards
+//   round wraps    → always, briefly
+//   the finale     → one last word, and the credit
+//
+// Leading: "How much time do we have?" Last: "No." Getting smoked: he has declined to rejoin
+// the broadcast, which is the play-by-play voice alone, and still counts as an appearance.
+
+export const HOST = '[Kyle] '
+const k = (line: string) => HOST + line
+
+/** Who says a line, and the words without the speaker mark. */
+export function splitSpeaker(line: string): { host: boolean; text: string } {
+  return line.startsWith(HOST) ? { host: true, text: line.slice(HOST.length) } : { host: false, text: line }
+}
+
+/** One exchange from a pool. Lines are split on " || ", and a line starting "K: " is Kyle's. */
+function scene(pick: Pick, pool: string[]): string[] {
+  return pick(pool)
+    .split(' || ')
+    .map((x) => (x.startsWith('K: ') ? k(x.slice(3)) : x))
+}
+
+const HOST_LIVE_MAX = 2
+
+function hostOf(c: Ctx): { id: string; first: string } | null {
+  const p = c.db.players.find((x) => surname(x.name) === LORE.builder)
+  return p ? { id: p.id, first: first(p.name) } : null
+}
+
+/** May the host come in on this live call: not two calls running, twice a round at most, and the dice. */
+function hostMay(c: Ctx, chance: number): boolean {
+  if (!hostOf(c) || c.mem.hostLast || c.mem.fired.some((x) => x.startsWith('host'))) return false
+  const used = [...c.mem.spent].filter((x) => x.startsWith(`host:${c.roundNumber}:live`)).length
+  return used < HOST_LIVE_MAX && c.rand() < chance
+}
+const hostFired = (c: Ctx, what: string) => c.mem.fired.push(`host:${c.roundNumber}:${what}`)
+
+type Mood = 'leading' | 'smoked' | 'last' | 'normal'
+
+/** How Kyle is playing: today's round once a hole is in, else the week. */
+function hostMood(c: Ctx, h = c.complete): Mood {
+  const me = hostOf(c)
+  if (!me) return 'normal'
+  const st = buildStandings(c.db).rows
+  const w = st.find((r) => r.playerId === me.id)
+  const weekBack = w ? st[0].total - w.total : 0
+  const p = c.players.find((x) => x.id === me.id)
+  if (p && h >= 1) {
+    const b = board(c, h)
+    const mine = pts(p, 1, h)
+    if (b.spread > 0 && b.leaders.some((x) => x.id === me.id)) return 'leading'
+    if ((h >= 6 && b.top - mine >= 8) || (c.roundNumber > 1 && weekBack >= 12)) return 'smoked'
+    // Last only once it means something: six holes in and three back.
+    if (h >= 6 && b.top - mine >= 3 && mine === b.rows[b.rows.length - 1].s) return 'last'
+    return 'normal'
+  }
+  if (!w || st.length < 2 || st[0].total === 0) return 'normal'
+  if (weekBack === 0 && st[1].total < w.total) return 'leading'
+  if (weekBack >= 12) return 'smoked'
+  if (w.total === st[st.length - 1].total) return 'last'
+  return 'normal'
+}
+
+/** Asked in, Kyle answers according to how he's playing. `ask` is the question when he's in front. */
+function moodScene(pick: Pick, mood: Mood, ask: string[]): string[] {
+  if (mood === 'leading')
+    return [
+      pick(ask),
+      k(pick(['Yeah, how much time do we have?', 'Happy to. Where would you like me to start?', 'I thought you would never ask.', 'I have notes. Several pages.', 'Clear your schedule.'])),
+    ]
+  if (mood === 'last')
+    return scene(pick, [
+      "Let's bring Kyle back in for some analysis. || K: No. || Fair enough.",
+      'Kyle, any thoughts? || K: Not at this time. || Understood.',
+      "Kyle, care to weigh in? || K: I'm good. || We'll check back.",
+      "Let's get a word from Kyle. || K: Pass. || Kyle passes.",
+      'Kyle? || K: No. || Okay.',
+    ])
+  return [
+    pick([
+      "We've reached out to Kyle for comment. Kyle has declined our invitation to rejoin the broadcast.",
+      'We did invite Kyle back into the booth. The booth is empty.',
+      'Kyle was scheduled to join us here. Kyle is no longer scheduled to join us here.',
+      "We had hoped to get Kyle's thoughts. Kyle's thoughts are not available.",
+      'A note from the booth: Kyle has stepped away, and has asked that we stop saying Kyle.',
+    ]),
+  ]
+}
+
+/** The trip's first tee: Kyle walks in on his own introduction. The full exchange is heard once. */
+function hostReveal(c: Ctx, pick: Pick, builder: string, daypart: string): string[] {
+  const heard = c.mem.spent.has('host-reveal')
+  c.mem.fired.push('host-reveal')
+  if (heard)
+    return scene(pick, [
+      `And ${builder}, who has never finished better than third. || K: We covered this. || Joining us again in the booth, Kyle. || K: Host and color commentator.`,
+      `And ${builder}, still looking for a first title. || K: Moving on. || Kyle, back in the booth. || K: Host and color commentator. As decided by the host.`,
+    ])
+  return [
+    `And ${builder}. The only member of the field yet to win this championship. In fact, ${surname(builder)} has never finished better than third.`,
+    k("Alright, I don't know that we needed to include that."),
+    `Well, good ${daypart}, Kyle.`,
+    k('Hey, how are you?'),
+    `Joining us in the booth this week, somewhat unexpectedly, is ${builder} himself.`,
+    k('Yeah, happy to be here. Big fan of your work up until about ten seconds ago.'),
+    "And what's your role this week, Kyle?",
+    k('Host and color commentator.'),
+    'Who decided that?',
+    k('The host.'),
+  ]
+}
+
+/** A live call: at most one moment for Kyle, the most pressing that the dice allow. */
+function hostLive(c: Ctx, pick: Pick, holes: number[], swing: string | null, lostLead: boolean, lastRound: boolean, left: number): { lines: string[]; tookSwing: boolean } {
+  const none = { lines: [], tookSwing: false }
+  const me = hostOf(c)
+  if (!me) return none
+  const mood = hostMood(c)
+  const go = (what: string, lines: string[], tookSwing = false) => {
+    hostFired(c, `live:${what}:${c.complete}`)
+    return { lines, tookSwing }
+  }
+  // His own blow-up: no comment.
+  const ownBlowUp = holes.find((h) => blowUps(c, h).some((x) => x.p.id === me.id))
+  if (ownBlowUp && hostMay(c, 1))
+    return go('no-comment', [
+      pick([
+        `We've asked Kyle for a word on the ${ordinalOf(ownBlowUp)}. Kyle has no comment.`,
+        `Kyle has asked that we move on from the ${ordinalOf(ownBlowUp)}. We are moving on.`,
+        `We'd go to Kyle on the ${ordinalOf(ownBlowUp)}, but Kyle has left the booth.`,
+      ]),
+    ])
+  // His own lead change, either way.
+  for (const h of holes) {
+    if (h < 2) continue
+    const before = board(c, h - 1)
+    const after = board(c, h)
+    const soleBefore = before.leaders.length === 1 && before.leaders[0].id === me.id
+    const soleAfter = after.leaders.length === 1 && after.leaders[0].id === me.id
+    if (soleAfter && !soleBefore && hostMay(c, 1)) return go('lead', moodScene(pick, 'leading', ['Kyle, any thoughts?', 'Kyle, you lead. Anything to add?', 'Kyle, your analysis?', "Kyle, let's hear it."]))
+    if (soleBefore && !soleAfter && hostMay(c, 1))
+      return go(
+        'lost',
+        scene(pick, [
+          "Kyle, you were leading a minute ago. || K: I'm aware.",
+          'Kyle, the lead. || K: I know where the lead is.',
+          'Kyle, thoughts on giving up the lead? || K: Borrowed, not given. || Noted.',
+          "Kyle, anything on the lead change? || K: Temporary. || We'll see.",
+        ]),
+      )
+  }
+  // Last on the final day, three to play, and in it for the championship.
+  if (lastRound && left <= 3 && hostMay(c, 0.6)) {
+    const st = buildStandings(c.db).rows
+    const i = st.findIndex((r) => r.playerId === me.id)
+    if (i === 0 || i === 1)
+      return go(
+        'title',
+        i === 0 && st[1].total < st[0].total
+          ? moodScene(pick, 'leading', ['Kyle, you could win this thing. Thoughts?', 'Kyle, the championship is right there. Anything to say?'])
+          : scene(pick, [
+              "Kyle, you're right in this. || K: I can do the math. I'd rather not say it out loud.",
+              "Kyle, you're in the hunt for the championship. || K: Please don't call it a hunt.",
+              'Kyle, how are you feeling? || K: Ask me in three holes.',
+            ]),
+      )
+  }
+  // The broadcast called a lead that's gone.
+  if (lostLead && hostMay(c, 0.5))
+    return go(
+      'callback',
+      scene(pick, [
+        "K: Weren't you the one who called that lead? || I called the lead. I didn't call the finish.",
+        "K: Just so we're clear, that lead was your call, not mine. || So noted.",
+        'K: I would have said that lead was soft. || You did not say that. || K: I thought it loudly.',
+      ]),
+    )
+  // A big swing: his analysis, unsolicited.
+  if (swing && (mood === 'normal' || mood === 'leading') && hostMay(c, 0.5))
+    return go('swing', [k(pick(['Can I jump in here? ', 'Quick thing. ', 'If I could. ', 'Let me just say. ', '']) + swing)], true)
+  // Somebody else's blow-up.
+  const other = holes.find((h) => blowUps(c, h).some((x) => x.p.id !== me.id))
+  if (other && mood !== 'smoked' && hostMay(c, 0.4))
+    return go(
+      'roast',
+      scene(pick, [
+        "K: Let's not put a number on that. || I just did.",
+        'K: I would like to request that we never show that again. || Request denied.',
+        "K: I've seen worse. || Where? || K: Give me a minute.",
+        'K: And that is why we play net. || That is not why we play net.',
+      ]),
+    )
+  // A bad day, now and then, whether or not anything happened.
+  if ((mood === 'last' || mood === 'smoked') && hostMay(c, 0.3)) return go('mood', moodScene(pick, mood, []))
+  return none
+}
+
+/** The turn: Kyle on the report cards, sometimes. */
+function hostTurn(c: Ctx, pick: Pick): string[] {
+  const me = hostOf(c)
+  const p = me && c.players.find((x) => x.id === me.id)
+  if (!me || !p || !hostMay(c, 0.5)) return []
+  hostFired(c, 'live:turn')
+  const mood = hostMood(c, 9)
+  if (mood === 'smoked') return moodScene(pick, mood, [])
+  const s = pts(p, 1, 9)
+  return s >= 19
+    ? scene(pick, ['K: Could I get a copy of mine for the fridge? || No.', 'K: I studied. || It shows.'])
+    : s >= 16
+      ? scene(pick, ['K: Grading on a curve, I assume. || No.', 'K: Fair. || Thank you.'])
+      : scene(pick, ['K: Grades are a construct. || Noted.', 'K: I would like to appeal. || Appeals are at the nineteenth hole.'])
+}
+
+/** Every round wrap: Kyle, asked about the round. */
+function hostWrap(c: Ctx, pick: Pick, winners: Pl[]): string[] {
+  const me = hostOf(c)
+  const p = me && c.players.find((x) => x.id === me.id)
+  if (!me || !p) return []
+  hostFired(c, 'wrap')
+  const fin = board(c, c.n)
+  const mine = pts(p, 1, c.n)
+  const won = winners.some((x) => x.id === me.id)
+  const lowest = fin.rows[fin.rows.length - 1].s
+  const mood: Mood = won ? 'leading' : fin.top - mine >= 8 && mine === lowest ? 'smoked' : mine === lowest && fin.spread > 0 ? 'last' : 'normal'
+  if (mood !== 'normal') return moodScene(pick, mood, ['Kyle, your thoughts on the round?', 'Kyle, round winner. Anything to say?', 'Kyle, your reaction?'])
+  const W = listOf(winners.map((x) => x.first))
+  const margin = fin.top - (fin.rows.find((r) => !winners.includes(r.p))?.s ?? fin.top)
+  return scene(pick, [
+    margin > 0 ? `Kyle, your thoughts on the round? || K: ${W} by ${margin}. Not much to analyze.` : `Kyle, your thoughts on the round? || K: ${W}, on a countback. I'd like to see the countback.`,
+    `Kyle, anything to add? || K: Well played, ${W}. I was there. I saw it.`,
+    `Kyle, your takeaway? || K: ${mine} points. I'll be better tomorrow. || We'll see.`,
+    `Kyle, what did you see out there? || K: Mostly ${W}'s back.`,
+  ])
+}
+
+/** The finale: Kyle's last word on the week, and the credit at the very end. */
+function hostFinale(c: Ctx, pick: Pick, rows: ReturnType<typeof buildStandings>['rows']): { lines: string[]; credit: string[] } {
+  const me = hostOf(c)
+  const full = me ? c.db.players.find((x) => x.id === me.id)?.name : undefined
+  const row = me ? rows.find((r) => r.playerId === me.id) : undefined
+  if (!me || !row || !full) return { lines: [], credit: [] }
+  hostFired(c, 'finale')
+  const lastPlace = rows[rows.length - 1].position === row.position && rows[0].total > row.total
+  const declined = lastPlace && rows[0].total - row.total >= 12
+  const lines =
+    row.position === 1
+      ? moodScene(pick, 'leading', ['Kyle, the champion. Thoughts?', 'Kyle, you won the whole thing. Anything to say?'])
+      : declined
+        ? [pick(['We reached out to Kyle for a final word on the week. Kyle has declined.', 'Kyle was going to close the show with us. The booth is empty.'])]
+        : lastPlace
+          ? moodScene(pick, 'last', [])
+          : row.position === 2
+            ? scene(pick, ["Kyle, second place. || K: Better than third. For the record, that's a career best.", 'Kyle, a final word? || K: Second. Not third. Write that down.'])
+            : row.position === 3
+              ? scene(pick, ['Kyle, a final word? || K: Third. Consistency is a skill.', 'Kyle, third again. || K: I know where I finished.'])
+              : scene(pick, ['Kyle, a final word? || K: Next year.'])
+  const credit = declined
+    ? [`This has been the Board of Directors, twenty twenty-seven, presented by your host, ${full}, who has left the booth.`]
+    : [`This has been the Board of Directors, twenty twenty-seven, presented by your host, ${full}.`, k('And color commentator.')]
+  return { lines, credit }
 }
 
 /** How the group's names are actually said, respelled for a voice (Kyle 2026-10-11). */

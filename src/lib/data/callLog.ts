@@ -63,6 +63,8 @@ export function radioMemory(calls: LoggedCall[], round: number, through: number,
     since: lastHeardHole(recent, round, through),
     heard: thisRound.filter((c) => c.lead).map((c) => ({ through: c.through!, leaderId: c.lead!.leaderId, gap: c.lead!.gap })),
     spent: recent.flatMap((c) => c.spent ?? []),
+    // The host sits out the call after one he was in (or refused to be in).
+    hostLast: (recent.slice().sort((a, b) => b.at.localeCompare(a.at))[0]?.spent ?? []).some((k) => k.startsWith('host')),
   }
 }
 

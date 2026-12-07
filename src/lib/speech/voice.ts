@@ -1,6 +1,7 @@
 /**
- * The radio call in Kyle's cloned voice (ElevenLabs, through the `radio-voice` Edge Function),
- * falling back to the phone's own voice (`speak.ts`) when there's no signal, the function
+ * The radio call as two voices (ElevenLabs, through the `radio-voice` Edge Function): the
+ * play-by-play announcer, and Kyle's cloned voice on the lines marked as his. Falls back to
+ * the phone's own voices (`speak.ts`) when there's no signal, the function
  * isn't configured, or the audio doesn't arrive in time.
  *
  * iOS only starts audio inside a tap, and the clip arrives after an await. So `playCall`
@@ -12,6 +13,7 @@
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase'
 import { getReachability } from '@/lib/sync/reachability'
 import { speakLines, speechAvailable, stopSpeaking } from './speak'
+import { splitSpeaker } from '@/lib/data/radioCall'
 
 export const VOICE_TIMEOUT_MS = 15_000
 const CACHE_MAX = 20
@@ -26,9 +28,12 @@ export function voiceAvailable(): boolean {
   return typeof window !== 'undefined' && typeof Audio !== 'undefined'
 }
 
-/** The text sent for one call: a line break between lines so the voice pauses there. */
-export function voiceText(lines: string[]): string {
-  return lines.join('\n')
+/** What the Edge Function is sent: each line with who says it, the speaker mark taken off. */
+export function voiceSegments(lines: string[]): { voice: 'pbp' | 'host'; text: string }[] {
+  return lines.map((l) => {
+    const { host, text } = splitSpeaker(l)
+    return { voice: host ? 'host' : 'pbp', text }
+  })
 }
 
 /** 50 ms of silent 8 kHz mono WAV, built here so no asset is needed. */
@@ -62,7 +67,7 @@ async function fetchVoice(lines: string[], signal: AbortSignal): Promise<Blob> {
       apikey: supabaseAnonKey,
       Authorization: `Bearer ${supabaseAnonKey}`,
     },
-    body: JSON.stringify({ text: voiceText(lines) }),
+    body: JSON.stringify({ segments: voiceSegments(lines) }),
     signal,
   })
   if (!res.ok) throw new Error(`radio-voice ${res.status}`)

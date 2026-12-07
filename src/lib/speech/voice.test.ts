@@ -44,12 +44,15 @@ describe('playCall', () => {
     vi.stubGlobal('fetch', fetchMock)
     const { playCall } = await import('./voice')
     const done = vi.fn()
-    playCall('a', ['Through 9.', 'Chris leads by 2.'], done)
+    playCall('a', ['Through 9.', '[Kyle] Chris leads by 2.'], done)
     await flush()
     await flush()
     const el = FakeAudio.last
     expect(el.played).toHaveLength(2) // the silent unlock, then the clip
-    expect(JSON.parse(fetchMock.mock.calls[0]![1].body as string).text).toBe('Through 9.\nChris leads by 2.')
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body as string).segments).toEqual([
+      { voice: 'pbp', text: 'Through 9.' },
+      { voice: 'host', text: 'Chris leads by 2.' },
+    ])
     expect(speakLines).not.toHaveBeenCalled()
     el.onended?.()
     expect(done).toHaveBeenCalledOnce()

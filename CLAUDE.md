@@ -1197,6 +1197,30 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   per call `at` for the session (last 20), so a replay doesn't pay twice. `useRadioPlayer` keeps
   `playing === 'now'` for the Play button but passes the logged `at` as the cache key.
   Tests: `voice.test.ts` (5).
+- **Two voices: Kyle in the booth** (2026-12-06, branch `radio-two-voices`). A line Kyle says
+  starts with `HOST` (`'[Kyle] '`, `splitSpeaker`); everything else is the play-by-play voice.
+  The call log keeps the mark, so replays keep both voices. `voice.ts` sends
+  `{ segments: [{ voice: 'pbp' | 'host', text }] }`; `radio-voice` merges runs by speaker, asks
+  ElevenLabs for each in parallel and returns the mp3s joined (`ELEVENLABS_VOICE_ID` = the
+  announcer, `ELEVENLABS_HOST_VOICE_ID` = Kyle; a host line without it → 503 → phone voice).
+  The phone fallback reads host lines in a second installed voice, or lower pitch if only one.
+  **Kyle is a surprise, not a co-host** (Kyle's plan): the trip opener is ~45 s of straight
+  coverage, Kyle introduced LAST ("the only member of the field yet to win… never finished
+  better than third"), and he cuts in: the exchange ends "And what's your role this week,
+  Kyle?" / "Host and color commentator." / "Who decided that?" / "The host." Those words are
+  his; don't reword them. Heard once (`host-reveal` spent key); a replay gets a short version.
+  Then: **every round wrap** (`hostWrap`, asked about the round), **the finale** (`hostFinale`:
+  a last word by finishing place, then "presented by your host, Kyle Siegel" / "And color
+  commentator"), **maybe at the turn** (`hostTurn`, report cards), and on **live calls** only via
+  `hostLive`: his own blow-up (no comment), his own lead change, the last-day title math, a lost
+  lead the broadcast called, a big swing (he takes it as his analysis), someone else's blow-up,
+  or a bad day. One moment per call; `hostMay` caps live ones at 2 a round, never the call after
+  one he was in (`CallMemory.hostLast`, off the last call's `host…` spent keys), and rolls the
+  compose's `rand`. **Mood** (`hostMood`): leading → "Yeah, how much time do we have?"; last
+  (6+ holes in, 3+ back) → "No." / "Fair enough."; smoked (8+ back today, or 12+ on the week) →
+  the play-by-play voice says he declined to rejoin, which counts as an appearance. Banter is
+  about what happened, never personal. Pretend trip: ~11 appearances in 76 calls; the transcript
+  marks `PBP:` / `KYLE:`. Tests: `radioCall.test.ts` (48).
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 
