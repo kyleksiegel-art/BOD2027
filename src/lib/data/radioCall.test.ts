@@ -242,7 +242,7 @@ describe('the calls as a broadcast', () => {
     const at = lines.indexOf("Kyle, you've got the report cards.")
     expect(lines.slice(at, at + 5)).toEqual([
       "Kyle, you've got the report cards.",
-      HOST + 'Halftime report cards. Chris gets an A. Kyle, a D. Jon, an F. Adam, an F.',
+      HOST + 'Chris gets an A. Kyle, a D. Jon, an F. Adam, an F.',
       'Parents will be notified.',
       'And a D for Kyle.',
       HOST + 'Grades are a construct.',
@@ -255,7 +255,7 @@ describe('the calls as a broadcast', () => {
     const lines = call(db).lines
     const at = lines.indexOf("Kyle, you've got the back nine grades.")
     expect(lines.slice(at + 1, at + 5)).toEqual([
-      HOST + 'Back nine report cards. Kyle gets a B. Jon, a B. Chris, a B. Adam, a C.',
+      HOST + 'Kyle gets a B. Jon, a B. Chris, a B. Adam, a C.',
       'Parents will be notified.',
       'And you gave yourself a B.',
       HOST + 'I graded everyone fairly.',
