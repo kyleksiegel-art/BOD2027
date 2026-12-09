@@ -8,7 +8,7 @@ Final standings: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106
 76 calls, 38 minutes of radio in all.
 Kyle appears in 16 of them.
 
-──── 1. Trip opener, first tee  (282 words, ~108s) ────
+──── 1. Trip opener, first tee  (287 words, ~110s) ────
 [Streamsong Red, 2027-02-04. Before the first tee shot.]
 
 PBP:  [grand] From the sand dunes of central Florida, good afternoon, and welcome to the Board of Directors, twenty twenty-seven.
@@ -19,13 +19,13 @@ PBP:  [grand] Let's meet the field. [playful] Returning co-champions Jon Aronson
 PBP:  [grand] And Kyle Siegel. The only member of the field yet to win this championship. [teasing] In fact, Siegel has never finished better than third.
 KYLE: [laughs] Alright, I don't know that we needed to include that.
 PBP:  [warm] Well, good afternoon, Kyle.
-KYLE: [cheerful] Hey, how are you?
+KYLE: [pause] [cheerful] Hey, how are you?
 PBP:  [wry] Joining us in the booth this week, somewhat unexpectedly, is Kyle Siegel himself.
-KYLE: [cheerful] Yeah, happy to be here. [dry] Big fan of your work up until about ten seconds ago.
+KYLE: [pause] [cheerful] Yeah, happy to be here. [dry] Big fan of your work up until about ten seconds ago.
 PBP:  [curious] And what's your role this week, Kyle?
-KYLE: [proud] Host and color commentator.
+KYLE: [pause] [proud] Host and color commentator.
 PBP:  [skeptical] Who decided that?
-KYLE: [deadpan] The host.
+KYLE: [long pause] [deadpan] The host.
 PBP:  [matter-of-fact] Tee time is 1:10 PM.
 PBP:  [matter-of-fact] Chris gets eight shots, Adam six and Kyle four, and Jon plays off scratch.
 PBP:  [upbeat] Everybody starts at zero. It only goes up from here, hopefully.
@@ -110,7 +110,7 @@ PBP:  [matter-of-fact] Eight down on the Red.
 PBP:  [serious] The next test, the 9th: a 271-yard par 4.
 PBP:  Chris gets a shot there.
 
-──── 10. Round 1 · the turn  (110 words, ~42s) ────
+──── 10. Round 1 · the turn  (111 words, ~43s) ────
 [Hole 9 (par 4): Jon 4, Kyle 4, Adam 4, Chris 5 (1 shot)]
 [Today: Chris 16, Jon 15, Kyle 14, Adam 13]
 [Week: 1. Chris 16, 2. Jon 15, 3. Kyle 14, 4. Adam 13]
@@ -123,7 +123,7 @@ PBP:  [upbeat] Kyle has the halftime grades. Kyle?
 KYLE: [mock serious] Chris gets a C. Jon, a D. Kyle, a D. Adam, a D.
 PBP:  [mock serious] Grades are final. Appeals go to the nineteenth hole.
 PBP:  [teasing] Kyle, you gave yourself a D.
-KYLE: [defensive] I'd like to appeal.
+KYLE: [pause] [defensive] I'd like to appeal.
 PBP:  [chuckles] Appeals are at the nineteenth hole.
 PBP:  [upbeat] On to the back nine.
 
@@ -256,7 +256,7 @@ PBP:  [measured] The Black, after one.
 PBP:  [measured] After one, Kyle and Adam are level at the top.
 PBP:  [matter-of-fact] Jon has the week by 1 over Chris, two rounds still to come. [teasing] Chris has heard about it.
 
-──── 22. Round 2 · live, through 2  (69 words, ~27s) ────
+──── 22. Round 2 · live, through 2  (70 words, ~27s) ────
 [Hole 2 (par 4): Jon 6, Kyle 3, Adam 4, Chris 4]
 [Today: Kyle 5, Adam 4, Chris 3, Jon 1]
 [Week: 1. Chris 31, 2. Adam 31, 3. Jon 30, 4. Kyle 25]
@@ -264,7 +264,7 @@ PBP:  [matter-of-fact] Jon has the week by 1 over Chris, two rounds still to com
 PBP:  [matter-of-fact] Kyle has the lead alone after a birdie on the 2nd. One in front.
 PBP:  [matter-of-fact] Two down on the Black.
 PBP:  [upbeat] Kyle, any thoughts?
-KYLE: [excited] Yeah, how much time do we have?
+KYLE: [pause] [excited] Yeah, how much time do we have?
 PBP:  [measured] On the week, Chris and Adam are level on 31, and Chris is ahead on best single round.
 PBP:  [upbeat] On deck, the 3rd: a 423-yard par 4.
 PBP:  Adam and Chris get a shot there.
@@ -280,7 +280,7 @@ PBP:  [measured] On the week, Jon and Chris are level on 33, and Jon is ahead on
 PBP:  [serious] The next test, the 4th: a 581-yard par 5, one of the hardest holes on the course.
 PBP:  Kyle, Adam and Chris get a shot there.
 
-──── 24. Round 2 · live, through 4  (91 words, ~35s) ────
+──── 24. Round 2 · live, through 4  (92 words, ~35s) ────
 [Hole 4 (par 5): Jon picked up, Kyle 7 (1 shot), Adam 10 (1 shot), Chris 5 (1 shot)]
 [Today: Kyle 8, Chris 8, Adam 6, Jon 4]
 [Week: 1. Chris 36, 2. Jon 33, 3. Adam 33, 4. Kyle 28]
@@ -288,7 +288,7 @@ PBP:  Kyle, Adam and Chris get a shot there.
 PBP:  [dramatic] Kyle's lead is history. All level after the 4th, with Chris alongside. [sympathetic] And spare a thought for Adam: a 10 on the par-5 4th.
 PBP:  [measured] The Black, through 4.
 PBP:  [curious] Kyle, anything on the lead change?
-KYLE: [confident] Temporary.
+KYLE: [pause] [confident] Temporary.
 PBP:  [skeptical] We'll see.
 PBP:  [excited] Big news on the week: Chris has taken the lead from Jon today, and now leads by 3, two rounds still to come.
 PBP:  Up ahead, the 5th: a 177-yard par 3.
@@ -336,7 +336,7 @@ PBP:  Chris gets a shot there.
 PBP:  [building excitement] The deadlock is over. Chris makes a net par on the 8th to go 1 in front.
 PBP:  [measured] The Black, through 8.
 
-──── 29. Round 2 · the turn  (137 words, ~53s) ────
+──── 29. Round 2 · the turn  (138 words, ~53s) ────
 [Hole 9 (par 4): Jon 6, Kyle 5, Adam 4, Chris 4]
 [Today: Chris 16, Kyle 14, Adam 12, Jon 9]
 [Week: 1. Chris 44, 2. Adam 39, 3. Jon 38, 4. Kyle 34]
@@ -349,7 +349,7 @@ PBP:  [warm] Front nine report cards. Kyle, take it away.
 KYLE: [mock serious] Chris gets a C. Kyle, a D. Adam, a D. Jon, an F.
 PBP:  [mock serious] See me after class.
 PBP:  [teasing] And a D for Kyle.
-KYLE: [defensive] Grades are a construct.
+KYLE: [pause] [defensive] Grades are a construct.
 PBP:  [excited] Big news on the week: Chris has taken the lead from Jon today, and now leads by 5, two rounds still to come.
 PBP:  [serious] Nine to go. Make them count.
 
@@ -441,7 +441,7 @@ PBP:  [excited] Big news on the week: Chris has taken the lead from Jon today, a
 PBP:  [measured] Waiting for them, the 18th: a 530-yard par 5, the last hole of the round.
 PBP:  Adam and Chris get a shot there.
 
-──── 38. Round 2 · round wrap  (271 words, ~104s) ────
+──── 38. Round 2 · round wrap  (272 words, ~105s) ────
 [Hole 18 (par 5): Jon 5, Kyle 4, Adam 9 (1 shot), Chris 7 (1 shot)]
 [Today: Kyle 31, Chris 24, Jon 23, Adam 21]
 [Week: 1. Jon 52, 2. Chris 52, 3. Kyle 51, 4. Adam 48]
@@ -451,7 +451,7 @@ PBP:  [confident] Kyle takes round 2 by 7. Chris was second. [wry] Chris was als
 PBP:  [matter-of-fact] The final board: Kyle 31, Chris 24, Jon 23, Adam 21.
 PBP:  [upbeat] $50 to Kyle. [chuckles] Don't spend it all at the bar.
 PBP:  [upbeat] Kyle, round winner. Anything to say?
-KYLE: [excited] Clear your schedule.
+KYLE: [pause] [excited] Clear your schedule.
 PBP:  [confident] From the 14th on, it was Kyle's round.
 PBP:  [confident] Best of the rest: Chris, on 24. [wry] The front nine said 16. The back nine said 8. [chuckles] The back nine was louder.
 PBP:  [matter-of-fact] Jon comes in third with 23. [chuckles] Jon left points out there on five holes. All of the points, in fact.
@@ -543,7 +543,7 @@ PBP:  [confident] Chris sits on top of the week, 1 clear of Kyle, one round stil
 PBP:  Coming up next, the 7th: a 188-yard par 3.
 PBP:  [playful] And a closest to the pin to play for.
 
-──── 46. Round 3 · live, through 7  (71 words, ~27s) ────
+──── 46. Round 3 · live, through 7  (72 words, ~28s) ────
 [Hole 7 (par 3): Jon 4, Kyle 3, Adam 5, Chris picked up · CTP Kyle]
 [Today: Kyle 12, Jon 10, Adam 10, Chris 10]
 [Week: 1. Kyle 63, 2. Jon 62, 3. Chris 62, 4. Adam 58]
@@ -551,7 +551,7 @@ PBP:  [playful] And a closest to the pin to play for.
 PBP:  [building excitement] The tie is broken on the 7th, and Kyle is the one who broke it, 2 up. [playful] Closest to the pin: Kyle. Cash, settled later.
 PBP:  [matter-of-fact] Through 7 on the Blue.
 PBP:  [curious] Kyle, your analysis?
-KYLE: [gleeful] I have notes. Several pages.
+KYLE: [pause] [gleeful] I have notes. Several pages.
 PBP:  [serious] The next test, the 8th: a 414-yard par 4, one of the hardest holes on the course.
 PBP:  Kyle, Adam and Chris get a shot there.
 
@@ -565,7 +565,7 @@ PBP:  [matter-of-fact] No movement on the 8th. Kyle still leads by 2.
 PBP:  [measured] Waiting for them, the 9th: a 541-yard par 5.
 PBP:  Adam and Chris get a shot there.
 
-──── 48. Round 3 · the turn  (161 words, ~62s) ────
+──── 48. Round 3 · the turn  (164 words, ~63s) ────
 [Hole 9 (par 5): Jon 7, Kyle 6, Adam 7 (1 shot), Chris 6 (1 shot)]
 [Today: Kyle 15, Chris 14, Jon 12, Adam 12]
 [Week: 1. Kyle 66, 2. Chris 66, 3. Jon 64, 4. Adam 60]
@@ -579,9 +579,9 @@ PBP:  [warm] Over to Kyle for the halftime report cards.
 KYLE: [mock serious] Kyle gets a D. Chris, a D. Jon, a D. Adam, a D.
 PBP:  [wry] The curve was generous.
 PBP:  [teasing] A D, Kyle.
-KYLE: [curt] Next card.
+KYLE: [pause] [curt] Next card.
 PBP:  [amused] That was the last card.
-KYLE: [flat] Then we're done here.
+KYLE: [long pause] [flat] Then we're done here.
 PBP:  [measured] On the week, Kyle and Chris are level on 66, and Kyle is ahead on best single round.
 PBP:  [upbeat] On deck, the 10th: a 161-yard par 3.
 PBP:  [upbeat] Closest to the pin is up for grabs.
@@ -598,7 +598,7 @@ PBP:  [serious] For the championship, it's Chris by 1 over Kyle, one round still
 PBP:  [measured] Waiting for them, the 11th: a 454-yard par 4, the hardest hole on the course.
 PBP:  Kyle, Adam and Chris get a shot there.
 
-──── 50. Round 3 · live, through 11  (36 words, ~14s) ────
+──── 50. Round 3 · live, through 11  (37 words, ~14s) ────
 [Hole 11 (par 4): Jon 5, Kyle 5 (1 shot), Adam 6 (1 shot), Chris 6 (1 shot)]
 [Today: Kyle 18, Chris 17, Jon 15, Adam 14]
 [Week: 1. Kyle 69, 2. Chris 69, 3. Jon 67, 4. Adam 62]
@@ -606,7 +606,7 @@ PBP:  Kyle, Adam and Chris get a shot there.
 PBP:  [excited] No more sharing. Kyle goes 1 clear on the 11th with a net par.
 PBP:  [measured] The Blue, eleven holes in.
 PBP:  [upbeat] Kyle, any thoughts?
-KYLE: [cheerful] Happy to. Where would you like me to start?
+KYLE: [pause] [cheerful] Happy to. Where would you like me to start?
 
 ──── 51. Round 3 · live, through 12  (35 words, ~13s) ────
 [Hole 12 (par 4): Jon 4, Kyle picked up, Adam 4, Chris 4]
@@ -675,7 +675,7 @@ PBP:  [measured] On the week, Jon leads Kyle by 5, one round still to come.
 PBP:  Straight ahead, the 18th: a 453-yard par 4, the last hole of the round.
 PBP:  Kyle, Adam and Chris get a shot there.
 
-──── 57. Round 3 · round wrap  (286 words, ~110s) ────
+──── 57. Round 3 · round wrap  (288 words, ~111s) ────
 [Hole 18 (par 4): Jon picked up, Kyle 6 (1 shot), Adam 4 (1 shot), Chris 6 (1 shot)]
 [Today: Jon 30, Adam 30, Kyle 27, Chris 26]
 [Week: 1. Jon 82, 2. Kyle 78, 3. Adam 78, 4. Chris 78]
@@ -685,7 +685,7 @@ PBP:  [measured] Adam and Jon finished level on 30, and Adam takes round 3 on co
 PBP:  [measured] Here's how they finished: Jon 30, Adam 30, Kyle 27, Chris 26.
 PBP:  [upbeat] That's $50 to Adam.
 PBP:  [curious] Kyle, your thoughts?
-KYLE: [teasing] Mainly that Chris was out there too. Allegedly.
+KYLE: [pause] [teasing] Mainly that Chris was out there too. Allegedly.
 PBP:  [building excitement] The one they will be talking about. The par-4 6th. Adam makes a true eagle. [excited] Not net. A true one. [impressed] That was a 3-point swing Adam's way.
 PBP:  [warm] And a nod to Kyle, with a true eagle on the 14th. [playful] Put it on the fridge.
 PBP:  [measured] Jon takes second with 30. [wry] Three zeros. The other holes were fine. There just weren't enough of them.
@@ -695,7 +695,7 @@ PBP:  [upbeat] Back nine grades. Kyle?
 KYLE: [playful] Jon gets a C. Adam, a C. Kyle, a D. Chris, a D.
 PBP:  [dry] No extra credit available.
 PBP:  [teasing] And a D for Kyle.
-KYLE: [defensive] Grades are a construct.
+KYLE: [pause] [defensive] Grades are a construct.
 PBP:  [chuckles] From the blooper reel. [chuckles] Chris picked up three times. The ball spent more time in the pocket than on the green.
 PBP:  [measured] All square on the week this morning. Now it is Jon by 4 over Kyle.
 PBP:  [measured] One round to play.
@@ -798,7 +798,7 @@ PBP:  [building excitement] It's a tie at the top after the 8th. Jon could not h
 PBP:  [matter-of-fact] Eight down on Bone Valley.
 PBP:  [confident] The week belongs to Jon for now, 4 up on Chris, with ten holes left in the trip.
 
-──── 67. Round 4 · the turn  (152 words, ~58s) ────
+──── 67. Round 4 · the turn  (153 words, ~59s) ────
 [Hole 9 (par 5): Jon 6, Kyle 6, Adam 4, Chris 5]
 [Today: Chris 15, Jon 14, Adam 12, Kyle 11]
 [Week: 1. Jon 96, 2. Chris 93, 3. Adam 90, 4. Kyle 89]
@@ -812,7 +812,7 @@ PBP:  [upbeat] Kyle has the halftime grades. Kyle?
 KYLE: [mock serious] Chris gets a D. Jon, a D. Adam, a D. Kyle, an F.
 PBP:  [chuckles] Parents will be notified.
 PBP:  [teasing] Kyle, you gave yourself an F.
-KYLE: [defensive] I'd like to appeal.
+KYLE: [pause] [defensive] I'd like to appeal.
 PBP:  [chuckles] Appeals are at the nineteenth hole.
 PBP:  [measured] Chris is winning the day, but Jon still leads the week, 3 clear of Chris, with nine holes left in the trip.
 PBP:  [measured] Waiting for them, the 10th: a 390-yard par 4.
