@@ -2735,7 +2735,7 @@ function hostReveal(c: Ctx, pick: Pick, builder: string, daypart: string): strin
     "[curious] And what's your role this week, Kyle?",
     k('[pause] [proud] Host and color commentator.'),
     '[skeptical] Who decided that?',
-    k('[long pause] [deadpan] The host.'),
+    k('[pause] [playful] Hi, Kyle Siegel. Nice to meet you.'),
   ]
 }
 
