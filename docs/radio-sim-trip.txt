@@ -8,7 +8,7 @@ Final standings: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106
 76 calls, 38 minutes of radio in all.
 Kyle appears in 16 of them.
 
-──── 1. Trip opener, first tee  (281 words, ~108s) ────
+──── 1. Trip opener, first tee  (282 words, ~108s) ────
 [Streamsong Red, 2027-02-04. Before the first tee shot.]
 
 PBP:  [grand] From the sand dunes of central Florida, good afternoon, and welcome to the Board of Directors, twenty twenty-seven.
@@ -17,13 +17,13 @@ PBP:  [upbeat] The plan: the Red today, the Black on Friday, the Blue on Saturda
 PBP:  [grand] $1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. [wry] Closest to the pin and shits are off the books, and settled like gentlemen at the bar.
 PBP:  [grand] Let's meet the field. [playful] Returning co-champions Jon Aronson and Chris Den-oh-vee, who have been splitting the bragging rights ever since. [grand] Adam Hersh, inaugural champion.
 PBP:  [grand] And Kyle Siegel. The only member of the field yet to win this championship. [teasing] In fact, Siegel has never finished better than third.
-KYLE: [annoyed] Alright, I don't know that we needed to include that.
+KYLE: [laughs] Alright, I don't know that we needed to include that.
 PBP:  [warm] Well, good afternoon, Kyle.
-KYLE: [dry] Hey, how are you?
+KYLE: [cheerful] Hey, how are you?
 PBP:  [wry] Joining us in the booth this week, somewhat unexpectedly, is Kyle Siegel himself.
-KYLE: [deadpan] Yeah, happy to be here. Big fan of your work up until about ten seconds ago.
+KYLE: [cheerful] Yeah, happy to be here. [dry] Big fan of your work up until about ten seconds ago.
 PBP:  [curious] And what's your role this week, Kyle?
-KYLE: [deadpan] Host and color commentator.
+KYLE: [proud] Host and color commentator.
 PBP:  [skeptical] Who decided that?
 KYLE: [deadpan] The host.
 PBP:  [matter-of-fact] Tee time is 1:10 PM.
@@ -264,7 +264,7 @@ PBP:  [matter-of-fact] Jon has the week by 1 over Chris, two rounds still to com
 PBP:  [matter-of-fact] Kyle has the lead alone after a birdie on the 2nd. One in front.
 PBP:  [matter-of-fact] Two down on the Black.
 PBP:  [upbeat] Kyle, any thoughts?
-KYLE: [smug] Yeah, how much time do we have?
+KYLE: [excited] Yeah, how much time do we have?
 PBP:  [measured] On the week, Chris and Adam are level on 31, and Chris is ahead on best single round.
 PBP:  [upbeat] On deck, the 3rd: a 423-yard par 4.
 PBP:  Adam and Chris get a shot there.
@@ -288,7 +288,7 @@ PBP:  Kyle, Adam and Chris get a shot there.
 PBP:  [dramatic] Kyle's lead is history. All level after the 4th, with Chris alongside. [sympathetic] And spare a thought for Adam: a 10 on the par-5 4th.
 PBP:  [measured] The Black, through 4.
 PBP:  [curious] Kyle, anything on the lead change?
-KYLE: [defensive] Temporary.
+KYLE: [confident] Temporary.
 PBP:  [skeptical] We'll see.
 PBP:  [excited] Big news on the week: Chris has taken the lead from Jon today, and now leads by 3, two rounds still to come.
 PBP:  Up ahead, the 5th: a 177-yard par 3.
@@ -451,7 +451,7 @@ PBP:  [confident] Kyle takes round 2 by 7. Chris was second. [wry] Chris was als
 PBP:  [matter-of-fact] The final board: Kyle 31, Chris 24, Jon 23, Adam 21.
 PBP:  [upbeat] $50 to Kyle. [chuckles] Don't spend it all at the bar.
 PBP:  [upbeat] Kyle, round winner. Anything to say?
-KYLE: [proud] Clear your schedule.
+KYLE: [excited] Clear your schedule.
 PBP:  [confident] From the 14th on, it was Kyle's round.
 PBP:  [confident] Best of the rest: Chris, on 24. [wry] The front nine said 16. The back nine said 8. [chuckles] The back nine was louder.
 PBP:  [matter-of-fact] Jon comes in third with 23. [chuckles] Jon left points out there on five holes. All of the points, in fact.
@@ -551,7 +551,7 @@ PBP:  [playful] And a closest to the pin to play for.
 PBP:  [building excitement] The tie is broken on the 7th, and Kyle is the one who broke it, 2 up. [playful] Closest to the pin: Kyle. Cash, settled later.
 PBP:  [matter-of-fact] Through 7 on the Blue.
 PBP:  [curious] Kyle, your analysis?
-KYLE: [dry] I have notes. Several pages.
+KYLE: [gleeful] I have notes. Several pages.
 PBP:  [serious] The next test, the 8th: a 414-yard par 4, one of the hardest holes on the course.
 PBP:  Kyle, Adam and Chris get a shot there.
 
@@ -606,7 +606,7 @@ PBP:  Kyle, Adam and Chris get a shot there.
 PBP:  [excited] No more sharing. Kyle goes 1 clear on the 11th with a net par.
 PBP:  [measured] The Blue, eleven holes in.
 PBP:  [upbeat] Kyle, any thoughts?
-KYLE: [proud] Happy to. Where would you like me to start?
+KYLE: [cheerful] Happy to. Where would you like me to start?
 
 ──── 51. Round 3 · live, through 12  (35 words, ~13s) ────
 [Hole 12 (par 4): Jon 4, Kyle picked up, Adam 4, Chris 4]
@@ -745,7 +745,7 @@ PBP:  [matter-of-fact] A closest to the pin there too.
 PBP:  [building excitement] The tie is broken on the 3rd, and Kyle is the one who broke it, 2 up. [upbeat] Kyle wins closest to the pin there.
 PBP:  [matter-of-fact] Through 3 on Bone Valley.
 PBP:  [curious] Kyle, you lead. Anything to add?
-KYLE: [smug] I thought you would never ask.
+KYLE: [laughs] I thought you would never ask.
 PBP:  [measured] Kyle is winning the day, but Jon still leads the week, 2 clear of Kyle, with 15 holes left in the trip.
 
 ──── 62. Round 4 · live, through 4  (64 words, ~25s) ────
@@ -924,7 +924,7 @@ PBP:  [measured] The week turned on the Blue. Jon went in front there and stayed
 PBP:  [measured] Final standings. Jon, 108. Adam, 107. Kyle, 106. Chris, 106.
 PBP:  [matter-of-fact] $600 to the champion. $200 to Adam, who will be thinking about that one point until next February.
 PBP:  [curious] Kyle, a final word?
-KYLE: [deadpan] Third. Consistency is a skill.
+KYLE: [laughs] Third. Consistency is a skill.
 PBP:  [matter-of-fact] Round by round: Jon took the Red, Kyle took the Black and Adam took the Blue and Bone Valley, at $50 a round.
 PBP:  [warm] The highlight of the whole week: Adam, a true eagle on the par-4 6th at the Blue. [warm] That one comes home with us.
 PBP:  [matter-of-fact] Adam: 30 on the Blue, the good day. [wry] 21 on the Black, the other kind.
@@ -933,5 +933,5 @@ PBP:  [dry] One number will follow Adam home: 10, on the par-5 4th at the Black.
 PBP:  [warm] Somebody's settling up at the nineteenth hole tonight. [chuckles] And then there's the shits. We'll let the nineteenth hole sort that out.
 PBP:  [warm] Four days. Four courses. 72 holes. [grand] Thank you, Streamsong. Thank you, gentlemen.
 PBP:  [grand] This has been the Board of Directors, twenty twenty-seven, presented by your host, Kyle Siegel.
-KYLE: [deadpan] And color commentator.
+KYLE: [proud] And color commentator.
 PBP:  [warm] Same time next year? [grand] That's the Board of Directors. Good night.
