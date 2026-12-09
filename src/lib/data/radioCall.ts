@@ -2802,7 +2802,9 @@ function hostLive(c: Ctx, pick: Pick, holes: number[], swing: string | null, los
     return go('swing', [k(pick(['[dry] Can I jump in here? ', '[deadpan] Quick thing. ', '[dry] If I could. ', '[deadpan] Let me just say. ', '']) + swing)], true)
   // Somebody else's blow-up.
   const other = holes.find((h) => blowUps(c, h).some((x) => x.p.id !== me.id))
-  if (other && mood !== 'smoked' && hostMay(c, 0.4))
+  const victim = other ? blowUps(c, other).find((x) => x.p.id !== me.id) : undefined
+  const vPar = other ? (c.holes.find((x) => x.holeNumber === other)?.par ?? 4) : 4
+  if (other && victim && mood !== 'smoked' && hostMay(c, 0.4))
     return go(
       'roast',
       scene(pick, [
@@ -2810,8 +2812,27 @@ function hostLive(c: Ctx, pick: Pick, holes: number[], swing: string | null, los
         'K: [mock serious] I would like to request that we never show that again. || [curt] Request denied.',
         "K: [dry] I've seen worse. || [skeptical] Where? || K: [flat] Give me a minute.",
         'K: [smug] And that is why we play net. || [dry] That is not why we play net.',
+        `K: [laughs] ${victim.p.first}, ${an(victim.gross)} ${victim.gross} on a par ${vPar}. I'm told the hole is the small one with the flag in it.`,
+        `K: [teasing] Somebody get ${victim.p.first} a hug. Not me. Somebody.`,
+        `K: [laughs] ${cap(an(victim.gross))} ${victim.gross} for ${victim.p.first}. I'd like that on the big screen, please.`,
       ]),
     )
+  // The day's leader (not Kyle) takes a zero: Kyle enjoys it.
+  const slip = holes
+    .map((h) => ({ h, lead: h > 1 ? board(c, h - 1).leaders : [] }))
+    .find((x) => x.lead.length === 1 && x.lead[0].id !== me.id && x.lead[0].holes.get(x.h)?.completed && (x.lead[0].holes.get(x.h)?.points ?? 1) === 0)
+  if (slip && mood !== 'smoked' && hostMay(c, 0.35)) {
+    const L = slip.lead[0].first
+    return go(
+      'slip',
+      scene(pick, [
+        `K: [laughs] ${L} with a zero. I'm just going to let that sit for a second.`,
+        `K: [teasing] The leader, ${L}, takes a zero. Pressure is a privilege, ${L}.`,
+        `K: [gleeful] Oh no. ${L}. Anyway.`,
+        `[dry] Kyle, a zero for the leader. || K: [laughs] I didn't say anything. || [skeptical] You're smiling. || K: [smug] That's just my face.`,
+      ]),
+    )
+  }
   // A bad day, now and then, whether or not anything happened.
   if ((mood === 'last' || mood === 'smoked') && hostMay(c, 0.3)) return go('mood', moodScene(pick, mood, []))
   return none
@@ -2872,6 +2893,21 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
       ? ["[upbeat] Kyle, you've got the report cards.", '[warm] Front nine report cards. Kyle, take it away.', "[upbeat] Kyle has the halftime grades. Kyle?", '[warm] Over to Kyle for the halftime report cards.']
       : ["[upbeat] Kyle, you've got the back nine grades.", '[warm] Kyle, the back nine report cards, please.', '[upbeat] Back nine grades. Kyle?', '[warm] Over to Kyle for the final grades.'],
   )
+  // Shots at whoever graded worse than Kyle, about the grade and nothing else (appended, so a pool's
+  // first take never changes). Kyle at the top of the class thanks the bottom of it.
+  const ORDER = 'ABCDF'
+  const worse = grades.filter((x) => x.p.id !== me.id && ORDER.indexOf(x.g) > ORDER.indexOf(g)).pop()
+  const top = grades.every((x) => x.p.id === me.id || ORDER.indexOf(x.g) >= ORDER.indexOf(g))
+  const W = worse?.p.first
+  const shots = !worse
+    ? []
+    : [
+        `[teasing] And ${article(g)} for Kyle. || K: [laughs] Better than ${W}. || [dry] That's your defense? || K: [smug] That's the whole defense.`,
+        `[teasing] Kyle, ${article(g)}. || K: [playful] I think we should be talking about ${W}'s ${worse.g}.`,
+        `K: [teasing] ${W}, ${article(worse.g)}. ${W}, see me after class.`,
+        `K: [laughs] And I want to point out that ${W} got ${article(worse.g)}. I'm going to say that one again. ${cap(article(worse.g))}.`,
+        ...(top ? [`K: [smug] Top of the class. I'd like to thank ${W} for making that easy.`] : []),
+      ]
   const own =
     g === 'A' || g === 'B'
       ? scene(pick, [
@@ -2879,21 +2915,25 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
           `[skeptical] ${cap(article(g))} for Kyle. Interesting. || K: [smug] The numbers are the numbers.`,
           `[teasing] You gave yourself ${article(g)}, Kyle. || K: [smug] I studied.`,
           `[upbeat] Kyle, ${article(g)} for yourself. || K: [proud] Could I get a copy for the fridge?`,
+          ...shots,
         ])
       : g === 'C'
         ? scene(pick, [
             '[teasing] And a C for yourself. || K: [defensive] Grading on a curve. || [skeptical] There is no curve. || K: [smug] There is now.',
             '[teasing] A C for Kyle. || K: [deadpan] Average is a choice. I chose it.',
             `[teasing] Kyle, a C. || K: [dry] I'd like that to say "satisfactory."`,
+            ...shots,
           ])
         : scene(pick, [
             `[teasing] And ${article(g)} for Kyle. || K: [defensive] Grades are a construct.`,
             `[teasing] Kyle, you gave yourself ${article(g)}. || K: [defensive] I'd like to appeal. || [chuckles] Appeals are at the nineteenth hole.`,
             `[teasing] ${cap(article(g))}, Kyle. || K: [curt] Next card. || [amused] That was the last card. || K: [flat] Then we're done here.`,
             `[sympathetic] Kyle, ${article(g)}. || K: [mumbles] I'm not reading that one again.`,
+            ...shots,
           ])
   // The intro names the nine, so Kyle goes straight to the grades.
-  return [intro, k(`[deadpan] ${cards}.`), ...(tail ? [tail.trim()] : []), ...own]
+  // Not a pick: a tag alone has an empty template signature, which the memory can't tell apart.
+  return [intro, k(`${front ? '[mock serious]' : '[playful]'} ${cards}.`), ...(tail ? [tail.trim()] : []), ...own]
 }
 
 /** Every round wrap: Kyle, asked about the round. */
@@ -2915,6 +2955,18 @@ function hostWrap(c: Ctx, pick: Pick, winners: Pl[]): string[] {
     `[curious] Kyle, anything to add? || K: [sighs] Well played, ${W}. I was there. I saw it.`,
     `[curious] Kyle, your takeaway? || K: [defensive] ${mine} points. I'll be better tomorrow. || [skeptical] We'll see.`,
     `[curious] Kyle, what did you see out there? || K: [deadpan] Mostly ${W}'s back.`,
+    // Shots at the guys he beat, and at a winner who barely did it. About today's card, nothing else.
+    ...(() => {
+      const below = fin.rows.filter((r) => r.s < mine)
+      const L = below[below.length - 1]
+      if (!L) return []
+      return [
+        `[curious] Kyle, your takeaway? || K: [smug] I'd just like to point out that I beat ${L.p.first} by ${mine - L.s}.`,
+        `[curious] Kyle, anything to add? || K: [laughs] Somebody check on ${L.p.first}. ${L.s} points. || [chuckles] Somebody is checking on ${L.p.first}.`,
+        `[curious] Kyle, your thoughts? || K: [teasing] Mainly that ${L.p.first} was out there too. Allegedly.`,
+      ]
+    })(),
+    ...(margin > 0 && margin <= 3 ? [`[curious] Kyle, your thoughts on the round? || K: [teasing] ${W} by ${margin}. Enjoy it, ${W}. It won't last.`] : []),
   ])
 }
 
@@ -2927,6 +2979,15 @@ function hostFinale(c: Ctx, pick: Pick, rows: ReturnType<typeof buildStandings>[
   hostFired(c, 'finale')
   const lastPlace = rows[rows.length - 1].position === row.position && rows[0].total > row.total
   const declined = lastPlace && rows[0].total - row.total >= 12
+  // Whoever finished last (not Kyle), for a parting shot about the week's card.
+  const bottom = rows[rows.length - 1]
+  const bottomName = bottom && bottom.playerId !== me.id && bottom.total < row.total ? first(c.db.players.find((x) => x.id === bottom.playerId)?.name ?? '') : ''
+  const lastShot = bottomName
+    ? [
+        `[curious] Kyle, a final word? || K: [smug] Only that I'd like the record to show I beat ${bottomName}. By ${row.total - bottom.total}.`,
+        `[curious] Kyle, any last thoughts? || K: [teasing] ${bottomName}, same time next year. Bring a different game.`,
+      ]
+    : []
   const lines =
     row.position === 1
       ? moodScene(pick, 'leading', ['[triumphant] Kyle, the champion. Thoughts?', '[excited] Kyle, you won the whole thing. Anything to say?'])
@@ -2935,9 +2996,9 @@ function hostFinale(c: Ctx, pick: Pick, rows: ReturnType<typeof buildStandings>[
         : lastPlace
           ? moodScene(pick, 'last', [])
           : row.position === 2
-            ? scene(pick, ["[upbeat] Kyle, second place. || K: [proud] Better than third. For the record, that's a career best.", '[curious] Kyle, a final word? || K: [defensive] Second. Not third. Write that down.'])
+            ? scene(pick, ["[upbeat] Kyle, second place. || K: [proud] Better than third. For the record, that's a career best.", '[curious] Kyle, a final word? || K: [defensive] Second. Not third. Write that down.', ...lastShot])
             : row.position === 3
-              ? scene(pick, ['[curious] Kyle, a final word? || K: [deadpan] Third. Consistency is a skill.', '[teasing] Kyle, third again. || K: [annoyed] I know where I finished.'])
+              ? scene(pick, ['[curious] Kyle, a final word? || K: [deadpan] Third. Consistency is a skill.', '[teasing] Kyle, third again. || K: [annoyed] I know where I finished.', ...lastShot])
               : scene(pick, ['[curious] Kyle, a final word? || K: [flat] Next year.'])
   const credit = declined
     ? [`[grand] This has been the Board of Directors, twenty twenty-seven, presented by your host, ${full}, who has left the booth.`]

@@ -1237,6 +1237,15 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   and in every wrap (back nine, needs 14+ holes counted, scaled to 9 holes), then answers for his
   own grade; "smoked" here means last AND 8+ back (as in the wrap), and then the play-by-play
   reads them and notes Kyle's empty seat. `hostTurn` (the 50% turn scene) is gone.
+- **Kyle takes shots at the guys** (2026-12-06, branch `radio-kyle-shots`; Kyle: "I don't always
+  need to be deadpan"). Always about the card, never personal (no lore, [[radio-no-player-profiles]]):
+  report cards → the worst grade below his ("Better than Jon." / "That's the whole defense.",
+  "Jon, see me after class", top of the class thanks the bottom); wraps → whoever he beat ("I beat
+  Jon by 5", "Somebody check on Jon") and a winner by 1–3 ("Enjoy it. It won't last."); live →
+  someone else's blow-up by name and score, and a new `slip` moment when the day's sole leader
+  (not Kyle) takes a zero (0.35, same `hostMay` budget); finale 2nd/3rd → a parting shot at last
+  place. All appended to their pools, so `rand = 0` takes are unchanged. His tags now run
+  `[laughs]`/`[teasing]`/`[smug]`/`[playful]` as much as `[deadpan]`. Pretend trip: ~16 of 76 calls.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 

@@ -250,6 +250,14 @@ describe('the calls as a broadcast', () => {
     expect(lines).toContain('Adam is 16 back and needs the back nine of a lifetime. Or a very good dinner.')
   })
 
+  it('Kyle takes shots at the guys, about the card: a worse grade, a blow-up, the leader blanking', () => {
+    // At the turn Kyle has a D and Adam an F: some takes go after Adam's grade, never a player's life.
+    const takes = [0, 0.2, 0.4, 0.6, 0.8, 0.99].flatMap((r) => buildRadioCall(live(9), '2027-02-04')!.script(() => r))
+    const host = takes.filter((l) => l.startsWith(HOST)).join(' ')
+    expect(host).toMatch(/Better than Adam|Adam's F|Adam, an F|Adam got an F/)
+    expect(host).not.toMatch(/Jon's F/) // the shot goes to the worst grade, the last on the card
+  })
+
   it('the wrap has Kyle read the back nine grades; smoked, the play-by-play reads them', () => {
     const db = { ...reportDb(ROUND_ONE), settings: [PURSE] }
     const lines = call(db).lines
