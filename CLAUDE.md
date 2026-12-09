@@ -1253,6 +1253,13 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   lead-ins are eager. The flat refusals when he's last ("No." / "Pass.") stay flat: that's the
   joke. Kyle's tags now lead with `[laughs]` (16). His host voice is **KKS 2**
   (`ELEVENLABS_HOST_VOICE_ID`, set 2026-12-08).
+- **A beat before Kyle answers** (2026-12-08, branch `radio-punchline-pauses`). Measured with
+  speech-to-text word timings: KKS and KKS 2 pace the same (~3.8 words/s), and every hand-off to
+  Kyle got ~0.4 s, punchlines included, so the fix is in the text, not the clone. `scene()` runs
+  each Kyle reply (a `K:` part after the announcer's) through `beat()`, which prepends `[pause]`
+  (~+0.2 s) unless the line already opens with a pause or a laugh. Real punchlines carry
+  `[long pause]` by hand (~1 s): "The host.", "That's the whole defense.", "There is now.", "I
+  thought it loudly.", "Then we're done here." Tags only; tests unchanged.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 

@@ -2639,7 +2639,14 @@ export function splitSpeaker(line: string): { host: boolean; text: string } {
 function scene(pick: Pick, pool: string[]): string[] {
   return pick(pool)
     .split(' || ')
-    .map((x) => (x.startsWith('K: ') ? k(x.slice(3)) : x))
+    .map((x, i) => (x.startsWith('K: ') ? k(i > 0 ? beat(x.slice(3)) : x.slice(3)) : x))
+}
+
+/** A beat before Kyle answers the announcer (Kyle 2026-12-08: the hand-offs measured 0.4 s,
+ *  punchlines too). `[pause]` adds ~0.2 s; a line already carrying a pause, or opening with a
+ *  laugh (the laugh is the gap), is left alone. Punchlines carry `[long pause]` (~1 s) by hand. */
+function beat(line: string): string {
+  return /^\[(long pause|pause|laughs|chuckles)\]/.test(line) ? line : `[pause] ${line}`
 }
 
 const HOST_LIVE_MAX = 2
@@ -2688,7 +2695,7 @@ function moodScene(pick: Pick, mood: Mood, ask: string[]): string[] {
   if (mood === 'leading')
     return [
       pick(ask),
-      k(pick(['[excited] Yeah, how much time do we have?', '[cheerful] Happy to. Where would you like me to start?', '[laughs] I thought you would never ask.', '[gleeful] I have notes. Several pages.', '[excited] Clear your schedule.'])),
+      k(beat(pick(['[excited] Yeah, how much time do we have?', '[cheerful] Happy to. Where would you like me to start?', '[laughs] I thought you would never ask.', '[gleeful] I have notes. Several pages.', '[excited] Clear your schedule.']))),
     ]
   if (mood === 'last')
     return scene(pick, [
@@ -2722,13 +2729,13 @@ function hostReveal(c: Ctx, pick: Pick, builder: string, daypart: string): strin
     `[grand] And ${builder}. The only member of the field yet to win this championship. [teasing] In fact, ${surname(builder)} has never finished better than third.`,
     k("[laughs] Alright, I don't know that we needed to include that."),
     `[warm] Well, good ${daypart}, Kyle.`,
-    k('[cheerful] Hey, how are you?'),
+    k('[pause] [cheerful] Hey, how are you?'),
     `[wry] Joining us in the booth this week, somewhat unexpectedly, is ${builder} himself.`,
-    k('[cheerful] Yeah, happy to be here. [dry] Big fan of your work up until about ten seconds ago.'),
+    k('[pause] [cheerful] Yeah, happy to be here. [dry] Big fan of your work up until about ten seconds ago.'),
     "[curious] And what's your role this week, Kyle?",
-    k('[proud] Host and color commentator.'),
+    k('[pause] [proud] Host and color commentator.'),
     '[skeptical] Who decided that?',
-    k('[deadpan] The host.'),
+    k('[long pause] [deadpan] The host.'),
   ]
 }
 
@@ -2794,7 +2801,7 @@ function hostLive(c: Ctx, pick: Pick, holes: number[], swing: string | null, los
       scene(pick, [
         "K: [smug] Weren't you the one who called that lead? || [defensive] I called the lead. I didn't call the finish.",
         "K: [smug] Just so we're clear, that lead was your call, not mine. || [dry] So noted.",
-        'K: [smug] I would have said that lead was soft. || [skeptical] You did not say that. || K: [laughs] I thought it loudly.',
+        'K: [smug] I would have said that lead was soft. || [skeptical] You did not say that. || K: [long pause] [deadpan] I thought it loudly.',
       ]),
     )
   // A big swing: his analysis, unsolicited.
@@ -2902,7 +2909,7 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
   const shots = !worse
     ? []
     : [
-        `[teasing] And ${article(g)} for Kyle. || K: [laughs] Better than ${W}. || [dry] That's your defense? || K: [smug] That's the whole defense.`,
+        `[teasing] And ${article(g)} for Kyle. || K: [laughs] Better than ${W}. || [dry] That's your defense? || K: [long pause] [smug] That's the whole defense.`,
         `[teasing] Kyle, ${article(g)}. || K: [playful] I think we should be talking about ${W}'s ${worse.g}.`,
         `K: [teasing] ${W}, ${article(worse.g)}. ${W}, see me after class.`,
         `K: [laughs] And I want to point out that ${W} got ${article(worse.g)}. I'm going to say that one again. ${cap(article(worse.g))}.`,
@@ -2919,7 +2926,7 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
         ])
       : g === 'C'
         ? scene(pick, [
-            '[teasing] And a C for yourself. || K: [defensive] Grading on a curve. || [skeptical] There is no curve. || K: [smug] There is now.',
+            '[teasing] And a C for yourself. || K: [defensive] Grading on a curve. || [skeptical] There is no curve. || K: [long pause] [smug] There is now.',
             '[teasing] A C for Kyle. || K: [deadpan] Average is a choice. I chose it.',
             `[teasing] Kyle, a C. || K: [dry] I'd like that to say "satisfactory."`,
             ...shots,
@@ -2927,7 +2934,7 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
         : scene(pick, [
             `[teasing] And ${article(g)} for Kyle. || K: [defensive] Grades are a construct.`,
             `[teasing] Kyle, you gave yourself ${article(g)}. || K: [defensive] I'd like to appeal. || [chuckles] Appeals are at the nineteenth hole.`,
-            `[teasing] ${cap(article(g))}, Kyle. || K: [curt] Next card. || [amused] That was the last card. || K: [flat] Then we're done here.`,
+            `[teasing] ${cap(article(g))}, Kyle. || K: [curt] Next card. || [amused] That was the last card. || K: [long pause] [flat] Then we're done here.`,
             `[sympathetic] Kyle, ${article(g)}. || K: [mumbles] I'm not reading that one again.`,
             ...shots,
           ])
