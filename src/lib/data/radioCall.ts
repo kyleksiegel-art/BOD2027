@@ -1840,6 +1840,7 @@ function previewCall(c: Ctx, pick: Pick): string[] {
         '[dramatic] Not a point on the board. This is the calm before the storm.',
       ]),
     )
+  if (!opener) out.push(...hostPreview(c, pick, after === 0))
   out.push(...upNext(c, 1, pick).map((l, i) => (i === 0 ? l.replace(/^[^,]+, the 1st/, 'First up, the 1st') : l)))
   // On the trip's first tee the host, now in the booth, sends them off.
   const sendOff = opener && opener.some((l) => l.startsWith(HOST)) ? HOST : ''
@@ -2852,6 +2853,29 @@ function hostLive(c: Ctx, pick: Pick, holes: number[], swing: string | null, los
 const GRADE = (s: number) => (s >= 22 ? 'A' : s >= 19 ? 'B' : s >= 16 ? 'C' : s >= 12 ? 'D' : 'F')
 const article = (g: string) => (g === 'A' || g === 'F' ? `an ${g}` : `a ${g}`)
 
+/** Why a grade was given, off that nine's card: good news for an A or B, bad news for a D or F,
+ *  a bit of both for a C. Kyle grades himself on his best moment, whatever the grade says
+ *  (Kyle 2026-12-09: "a reason why I gave a grade"). */
+function gradeReason(p: Pl, from: number, to: number, g: string, mine: boolean): string {
+  const cells = Array.from({ length: to - from + 1 }, (_, i) => ({ h: from + i, r: p.holes.get(from + i) })).filter((x) => x.r?.completed)
+  const zeros = cells.filter((x) => (x.r!.points ?? 0) === 0)
+  const birdies = cells.filter((x) => (x.r!.points ?? 0) >= 3)
+  const gross = cells.filter((x) => !x.r!.pickedUp && x.r!.grossStrokes !== null && x.r!.par !== null)
+  const best = gross.map((x) => ({ h: x.h, under: x.r!.par! - x.r!.grossStrokes!, one: x.r!.grossStrokes === 1 })).filter((x) => x.under >= 1).sort((a, b) => b.under - a.under)[0]
+  const worst = gross.map((x) => ({ h: x.h, gross: x.r!.grossStrokes!, over: x.r!.grossStrokes! - x.r!.par! })).filter((x) => x.over >= 3).sort((a, b) => b.over - a.over)[0]
+  const pickup = cells.find((x) => x.r!.pickedUp)
+  const shot = best ? `${best.one ? 'A hole in one' : best.under >= 3 ? 'A true albatross' : best.under === 2 ? 'A true eagle' : 'A true birdie'} on the ${ordinalOf(best.h)}` : null
+  const good = shot ?? (birdies.length >= 2 ? `${cap(words(birdies.length))} net birdies` : birdies.length === 1 ? `A net birdie on the ${ordinalOf(birdies[0].h)}` : zeros.length === 0 ? 'Not a single zero' : null)
+  const bad = worst ? `${cap(an(worst.gross))} ${worst.gross} on the ${ordinalOf(worst.h)}` : pickup ? `Picked up on the ${ordinalOf(pickup.h)}` : zeros.length >= 2 ? `${cap(words(zeros.length))} zeros` : zeros.length === 1 ? `A zero on the ${ordinalOf(zeros[0].h)}` : null
+  if (mine) {
+    if (g === 'A' || g === 'B') return `${good ?? 'Steady all nine'}. Obviously.`
+    return good ? `But ${good.charAt(0).toLowerCase() + good.slice(1)}, so really ${g === 'C' ? 'a B' : 'a C'}.` : 'Moving on.'
+  }
+  if (g === 'A' || g === 'B') return `${good ?? 'Steady all nine'}.`
+  if (g === 'C') return good && bad ? `${good}, but ${bad.charAt(0).toLowerCase() + bad.slice(1)}.` : `${good ?? bad ?? 'Pars, mostly'}.`
+  return `${bad ?? 'Nothing went in'}.`
+}
+
 function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: number, nine: 'front' | 'back'): string[] {
   const scaled = (s: number) => Math.round((s * 9) / holes)
   const grades = rows.map((r) => ({ p: r.p, g: GRADE(scaled(r.s)) }))
@@ -2940,7 +2964,71 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
           ])
   // The intro names the nine, so Kyle goes straight to the grades.
   // Not a pick: a tag alone has an empty template signature, which the memory can't tell apart.
-  return [intro, k(`${front ? '[mock serious]' : '[playful]'} ${cards}.`), ...(tail ? [tail.trim()] : []), ...own]
+  // At the end of the round each grade comes with Kyle's reason for it.
+  const read = front
+    ? `${cards}.`
+    : grades.map((x, i) => `${i === 0 ? `${x.p.first} gets ${article(x.g)}` : `${x.p.first}, ${article(x.g)}`}. ${gradeReason(x.p, 10, c.n, x.g, x.p.id === me.id)}`).join(' ')
+  return [intro, k(`${front ? '[mock serious]' : '[playful]'} ${read}`), ...(tail ? [tail.trim()] : []), ...own]
+}
+
+/** The first tee of rounds 2 to 4: Kyle on where he stands for the week, before a shot is hit
+ *  (Kyle 2026-12-09). One exchange; well out of it, the booth notes he'd rather not discuss it. */
+function hostPreview(c: Ctx, pick: Pick, lastDay: boolean): string[] {
+  const me = hostOf(c)
+  const p = me && c.players.find((x) => x.id === me.id)
+  if (!me || !p || c.roundNumber < 2) return []
+  const st = buildStandings(c.db).rows
+  const mine = st.find((r) => r.playerId === me.id)
+  if (!mine || st.length < 2) return []
+  hostFired(c, 'preview')
+  const nameOf = (id: string) => first(c.db.players.find((x) => x.id === id)?.name ?? '')
+  const top = st[0].total
+  const gap = top - mine.total
+  const leaders = st.filter((r) => r.total === top)
+  const lead = nameOf(leaders.find((r) => r.playerId !== me.id)?.playerId ?? st[0].playerId)
+  const lastRow = st[st.length - 1]
+  const bottom = lastRow.playerId !== me.id && lastRow.total < mine.total ? nameOf(lastRow.playerId) : ''
+  const day = lastDay
+    ? ["K: [nervous] Last day. One shot at a time. That's what they say, right?"]
+    : c.roundNumber === 3
+      ? ['K: [confident] Moving day. I intend to move.']
+      : ['K: [confident] Yesterday was a warm-up.']
+  const strokes = c.players.slice().sort((a, b) => b.strokes - a.strokes)
+  const extra = [
+    ...(p.strokes === 0 ? ["K: [smug] Playing off scratch today. As one does."] : []),
+    ...(p.strokes > 0 && strokes[0].id === p.id ? [`K: [cheerful] I get ${plural(p.strokes, 'shot')} today. I'd like to thank the handicap system.`] : []),
+    ...(bottom ? [`K: [teasing] Mostly I'm worried about ${bottom}. Not for me. For ${bottom}.`] : []),
+  ]
+  if (gap === 0 && leaders.length === 1)
+    return scene(pick, [
+      `[upbeat] Kyle, you lead the week. A word for the field? || K: [smug] Try to keep up.`,
+      `[curious] Kyle, you're the leader. How does it feel? || K: [excited] Honestly? Fantastic. I'd recommend it.`,
+      `[upbeat] Kyle leads the week. Kyle, anything for the guys chasing you? || K: [playful] Hi, Kyle Siegel. Nice to meet you.`,
+      ...day.map((d) => `[curious] Kyle, you lead the week. Your thoughts? || ${d}`),
+      ...extra.map((d) => `[curious] Kyle, you lead the week. Your thoughts? || ${d}`),
+    ])
+  if (gap === 0)
+    return scene(pick, [
+      `[curious] Kyle, a share of the lead. || K: [confident] I'm not a big sharer.`,
+      ...day.map((d) => `[curious] Kyle, you're tied for the lead. Your thoughts? || ${d}`),
+      ...extra.map((d) => `[curious] Kyle, you're tied for the lead. Your thoughts? || ${d}`),
+    ])
+  if (gap >= 12)
+    return [
+      pick([
+        "[dry] We asked Kyle for a word before the round. Kyle has asked that we not bring up the standings.",
+        "[wry] Kyle was going to join us for the preview. Kyle has decided to focus on the golf.",
+        "[dry] Kyle is not doing interviews this morning.",
+      ]),
+    ]
+  const ask = `[curious] Kyle, ${gap} back of ${lead}. What's the plan?`
+  return scene(pick, [
+    gap <= 5 ? `${ask} || K: [confident] ${cap(words(gap))} back with eighteen to play. I like where I am.` : `${ask} || K: [determined] A long way to go. Well, a medium way.`,
+    `${ask} || K: [teasing] ${lead}, enjoy the view. It won't last.`,
+    ...(lastDay && gap > 5 ? [`${ask} || K: [nervous] I'm told it's mathematically possible.`] : []),
+    ...day.map((d) => `${ask} || ${d}`),
+    ...extra.map((d) => `${ask} || ${d}`),
+  ])
 }
 
 /** Every round wrap: Kyle, asked about the round. */

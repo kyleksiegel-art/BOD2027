@@ -1260,6 +1260,17 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   (~+0.2 s) unless the line already opens with a pause or a laugh. Real punchlines carry
   `[long pause]` by hand (~1 s) (the catchphrase "Hi, Kyle Siegel. Nice to meet you." gets only `[pause]`, Kyle 2026-12-09: "so it hits better"): "That's the whole defense.", "There is now.", "I
   thought it loudly.", "Then we're done here." Tags only; tests unchanged.
+- **Reasons with the back-nine grades + Kyle on the round 2–4 first tee** (2026-12-09, branch
+  `radio-grades-previews`). At round's end Kyle reads each grade with a reason off that nine
+  (`gradeReason`): A/B good news (true birdie/eagle/ace on the Nth > N net birdies > "Not a single
+  zero"), D/F bad news (an 8 on the 14th > picked up > N zeros), C both; **Kyle grades himself on his
+  best moment** ("Kyle gets a C. But a true birdie on the 14th, so really a B." / A or B:
+  "…Obviously."). The turn's front-nine read is unchanged (no reasons). `hostPreview` adds one
+  exchange to the first-tee preview of rounds 2–4 by his week position: sole leader ("Try to keep
+  up.", the catchphrase), tied ("I'm not a big sharer."), 1–11 back ("N back of Jon. What's the
+  plan?" → "I like where I am" / "a medium way" / "enjoy the view"), plus day lines (warm-up /
+  moving day / last day), strokes (scratch / most shots) and a shot at last place; 12+ back the
+  booth says he isn't doing interviews. Tests 309.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 

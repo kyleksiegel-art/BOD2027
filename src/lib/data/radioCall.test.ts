@@ -263,11 +263,43 @@ describe('the calls as a broadcast', () => {
     const lines = call(db).lines
     const at = lines.indexOf("Kyle, you've got the back nine grades.")
     expect(lines.slice(at + 1, at + 5)).toEqual([
-      HOST + 'Kyle gets a B. Jon, a B. Chris, a B. Adam, a C.',
+      HOST + 'Kyle gets a B. A true birdie on the 12th. Obviously. Jon, a B. A true eagle on the 18th. Chris, a B. A true birdie on the 11th. Adam, a C. A true birdie on the 10th.',
       'Parents will be notified.',
       'And you gave yourself a B.',
       HOST + 'I graded everyone fairly.',
     ])
+  })
+
+  it('a bad back nine gets bad news as its reason; Kyle grades himself on his best moment', () => {
+    // Adam blows up the 14th: an F with the number, and Kyle (a D here) still finds a birdie.
+    const db = { ...reportDb(ROUND_ONE), settings: [PURSE] }
+    const jon = db.players.find((p) => p.name.startsWith('Adam'))!.id
+    const kyle = db.players.find((p) => p.name.startsWith('Kyle'))!.id
+    const holes = new Map(db.holes.map((h) => [h.hole_number, h.par]))
+    db.scores = db.scores.map((x) =>
+      x.player_id === jon && x.hole_number >= 10 ? { ...x, gross_strokes: (holes.get(x.hole_number) ?? 4) + 4, picked_up: false } : x,
+    )
+    const read = call(db).lines.find((l) => l.startsWith(HOST) && l.includes('Adam, an F'))!
+    expect(read).toMatch(/Adam, an F\. An? \d+ on the 1\dth\./)
+    expect(read).toMatch(/Kyle gets a [A-D]\. /)
+    void kyle
+  })
+
+  it('Kyle has a word on the first tee of rounds 2 to 4', () => {
+    // Round 1 final, round 2 not started: the preview carries one Kyle exchange.
+    const base = weekDb([ROUND_ONE, ROUND_TWO])
+    const r2 = base.rounds.find((r) => r.round_number === 2)!
+    const db = {
+      ...base,
+      settings: [PURSE],
+      rounds: base.rounds.map((r) => (r.id === r2.id ? { ...r, status: 'upcoming' as const } : r)),
+      scores: base.scores.filter((x) => x.round_id !== r2.id),
+    }
+    const takes = [0, 0.3, 0.6, 0.99].map((r) => buildRadioCall(db, r2.date)!.script(() => r))
+    for (const lines of takes) expect(lines.filter((l) => l.startsWith(HOST)).length).toBe(1)
+    // Kyle is 8 back of Chris after round 1 (Chris 44, Kyle 36).
+    expect(takes[0]).toContain("Kyle, 8 back of Chris. What's the plan?")
+    expect(takes[0]).toContain(HOST + 'A long way to go. Well, a medium way.')
   })
 
   it('after a later round, the wrap says what the day did to the week', () => {
