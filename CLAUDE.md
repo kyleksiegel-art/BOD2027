@@ -1258,7 +1258,7 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   Kyle got ~0.4 s, punchlines included, so the fix is in the text, not the clone. `scene()` runs
   each Kyle reply (a `K:` part after the announcer's) through `beat()`, which prepends `[pause]`
   (~+0.2 s) unless the line already opens with a pause or a laugh. Real punchlines carry
-  `[long pause]` by hand (~1 s): "Hi, Kyle Siegel. Nice to meet you." (`[playful]`), "That's the whole defense.", "There is now.", "I
+  `[long pause]` by hand (~1 s) (the catchphrase "Hi, Kyle Siegel. Nice to meet you." gets only `[pause]`, Kyle 2026-12-09: "so it hits better"): "That's the whole defense.", "There is now.", "I
   thought it loudly.", "Then we're done here." Tags only; tests unchanged.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
