@@ -1246,6 +1246,13 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   (not Kyle) takes a zero (0.35, same `hostMay` budget); finale 2nd/3rd → a parting shot at last
   place. All appended to their pools, so `rand = 0` takes are unchanged. His tags now run
   `[laughs]`/`[teasing]`/`[smug]`/`[playful]` as much as `[deadpan]`. Pretend trip: ~16 of 76 calls.
+- **Kyle's older lines retuned** (2026-12-08, branch `radio-kyle-retune`; Kyle: "do I have more
+  emotions than deadpan?"). Tags only, no words: leading answers are `[excited]`/`[cheerful]`/
+  `[gleeful]`, the opener's "Alright, I don't know…" `[laughs]`, "Host and color commentator."
+  `[proud]` (only "The host." stays `[deadpan]`), wraps/finale laugh or get excited, the swing
+  lead-ins are eager. The flat refusals when he's last ("No." / "Pass.") stay flat: that's the
+  joke. Kyle's tags now lead with `[laughs]` (16). His host voice is **KKS 2**
+  (`ELEVENLABS_HOST_VOICE_ID`, set 2026-12-08).
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 
