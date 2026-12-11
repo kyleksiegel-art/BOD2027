@@ -55,7 +55,7 @@ describe('buildRadioCall', () => {
     const db = live(0)
     db.settings = [{ key: 'purse_amounts', value: { buy_in_per_player_cents: 25000, champ_first_cents: 60000, champ_second_cents: 20000, round_winner_cents: 5000 } }]
     const { lines } = call(db)
-    expect(lines[0]).toMatch(/welcome to the Board of Directors/)
+    expect(lines[0]).toMatch(/welcome to the Board of Directors Classic/)
     expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Den-oh-vee. Adam Hersh, inaugural champion.")
     expect(lines).toContain('And Kyle Siegel. The only member of the field yet to win this championship. In fact, Siegel has never finished better than third.')
     expect(lines).toContain("[Kyle] Alright, I don't know that we needed to include that.")
@@ -153,7 +153,7 @@ describe('buildRadioCall', () => {
     db.settings = [PURSE]
     const { phase, lines } = call(db)
     expect(phase).toBe('final')
-    expect(lines[0]).toBe("That's it. 18 holes. The Board of Directors, twenty twenty-seven, is in the books.")
+    expect(lines[0]).toBe("That's it. 18 holes. The Board of Directors Classic, twenty twenty-seven, is in the books.")
     expect(lines).toContain('Chris Den-oh-vee is your champion!')
     expect(lines).toContain('Final standings. Chris, 44. Kyle, 36. Jon, 31. Adam, 27.')
     expect(lines).toContain('$600 to the champion. $200 to Kyle.')
@@ -505,7 +505,7 @@ describe('the analyst (2026-12-03)', () => {
     const lines = buildRadioCall(lastDay([day, day, day, day]), '2027-02-07')!.script(first)
     expect(lines).toContain('Jon and Kyle are tied for the championship, and there\'s one hole left.')
     // The 18th is stroke index 17: Kyle's four strokes don't reach it.
-    expect(lines).toContain('Neither gets a shot at the 18th. One hole, straight up, for the Board of Directors.')
+    expect(lines).toContain('Neither gets a shot at the 18th. One hole, straight up, for the Board of Directors Classic.')
   })
 })
 

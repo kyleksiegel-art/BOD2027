@@ -18,7 +18,7 @@ export function TopBar() {
         <Link
           to="/"
           className="tap flex items-center py-2 font-display text-[1.05rem] font-semibold tracking-tight text-paper"
-          aria-label="Board of Directors — Streamsong 2027, home"
+          aria-label="The BOD Classic — Streamsong 2027, home"
         >
           BOD<span className="text-gold">·</span>27
         </Link>
