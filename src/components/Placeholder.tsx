@@ -7,7 +7,7 @@ import { Page } from './Page'
  */
 export function Placeholder({
   title,
-  eyebrow = 'Board of Directors',
+  eyebrow = 'The BOD Classic',
   phase,
 }: {
   title: string

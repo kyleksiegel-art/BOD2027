@@ -8,10 +8,10 @@ Final standings: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106
 76 calls, 38 minutes of radio in all.
 Kyle appears in 19 of them.
 
-──── 1. Trip opener, first tee  (291 words, ~112s) ────
+──── 1. Trip opener, first tee  (292 words, ~112s) ────
 [Streamsong Red, 2027-02-04. Before the first tee shot.]
 
-PBP:  [grand] From the sand dunes of central Florida, good afternoon, and welcome to the Board of Directors, twenty twenty-seven.
+PBP:  [grand] From the sand dunes of central Florida, good afternoon, and welcome to the Board of Directors Classic, twenty twenty-seven.
 PBP:  [grand] Four rounds. Four courses. Four days. [playful] And four men who have been talking about this trip for months.
 PBP:  [upbeat] The plan: the Red today, the Black on Friday, the Blue on Saturday and Bone Valley on Sunday. [playful] Stretch first.
 PBP:  [grand] $1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. [wry] Closest to the pin and shits are off the books, and settled like gentlemen at the bar.
@@ -915,13 +915,13 @@ PBP:  [measured] Waiting for them, the 18th: a 545-yard par 5, the last hole of 
 PBP:  Chris gets a shot there.
 PBP:  [tense] The whole trip comes down to this. Strap in.
 
-──── 76. Trip finale  (289 words, ~111s) ────
+──── 76. Trip finale  (292 words, ~112s) ────
 [Hole 18 in, round finalized.]
 [Today: Adam 29, Kyle 28, Chris 28, Jon 26]
 [Week: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106]
 
-PBP:  [grand] That's it. 72 holes. The Board of Directors, twenty twenty-seven, is in the books.
-PBP:  [grand] Your champion of the Board of Directors… Jon Aronson!
+PBP:  [grand] That's it. 72 holes. The Board of Directors Classic, twenty twenty-seven, is in the books.
+PBP:  [grand] Your champion of the Board of Directors Classic… Jon Aronson!
 PBP:  [tense] One point. 72 holes, and it comes down to one point.
 PBP:  [tense] It nearly got away. Jon led the week by 2 on the last tee, made a zero, and watched Adam make a net bogey. [relieved] Jon survives by 1.
 PBP:  [measured] The week turned on the Blue. Jon went in front there and stayed in front.
@@ -936,6 +936,6 @@ PBP:  [matter-of-fact] Take away the Red, where Kyle made 20, and it is a differ
 PBP:  [wincing] Lowlight of the trip: the par-5 4th at the Black, where Adam made a 10.
 PBP:  [warm] Somebody's settling up at the nineteenth hole tonight. [chuckles] And then there's the shits. We'll let the nineteenth hole sort that out.
 PBP:  [warm] Four days. Four courses. 72 holes. [grand] Thank you, Streamsong. Thank you, gentlemen.
-PBP:  [grand] This has been the Board of Directors, twenty twenty-seven, presented by your host, Kyle Siegel.
+PBP:  [grand] This has been the Board of Directors Classic, twenty twenty-seven, presented by your host, Kyle Siegel.
 KYLE: [proud] And color commentator.
 PBP:  [grand] Same time next year? That's the week, and that's the trip.

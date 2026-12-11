@@ -39,7 +39,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
       },
       manifest: {
-        name: 'Board of Directors — Streamsong 2027',
+        name: 'The BOD Classic — Streamsong 2027',
         short_name: 'BOD·27',
         description:
           'Live scoring, standings, and money for four rounds at Streamsong Resort, Feb 4–7 2027.',

@@ -77,7 +77,7 @@ type Hr = PlayerRoundVM['holeResults'][number]
 
 /**
  * Trip lore (Kyle 2026-10-11): one label each when the field is introduced, nothing more ("too
- * much emphasis on the champion bit"). Adam Hersh won the inaugural Board of Directors; Jon
+ * much emphasis on the champion bit"). Adam Hersh won the inaugural Board of Directors Classic; Jon
  * Aronson and Chris Denove are the returning champions; Kyle Siegel built the app. Matched by surname.
  */
 const LORE = { inaugural: 'Hersh', returning: ['Aronson', 'Denove'], builder: 'Siegel' }
@@ -486,7 +486,7 @@ function holeAction(c: Ctx, h: number, pick: Pick, skipZeros = false): string {
     return `${pick([
       `[shouting] Stop everything. Stop everything! ${a} has made a hole in one on the ${on}! A hole in one! One swing, one ball, bottom of the cup!`,
       `[awestruck] Oh my goodness. [shouting] Oh my goodness! ${a} just made a hole in one on the ${on}! It's in the hole! It is in the hole!`,
-      `[incredulous] Are you kidding me? ${a}! A hole in one on the par-${par} ${on}! I have seen it all now. [shouting] An ace! At the Board of Directors!`,
+      `[incredulous] Are you kidding me? ${a}! A hole in one on the par-${par} ${on}! I have seen it all now. [shouting] An ace! At the Board of Directors Classic!`,
       `[awestruck] You are not going to believe this. ${a}. The ${on}. One shot. [shouting] A hole in one! Pandemonium at Streamsong!`,
       `[shouting] It's in! It's in the hole! ${a} with a hole in one on the ${on}! [excited] Ladies and gentlemen, we have just witnessed history!`,
       `[incredulous] No. No way. [shouting] No way! ${a} has holed it from the tee on the ${on}! A hole in one! [breathless] I need to sit down.`,
@@ -1637,8 +1637,8 @@ function championshipLine(c: Ctx, pick: Pick, next: number): string[] {
       lines.push(
         x.s === y.s
           ? x.s === 0
-            ? `[tense] Neither gets a shot at the ${ordinalOf(next)}. [dramatic] One hole, straight up, for the Board of Directors.`
-            : `[tense] Both get a shot at the ${ordinalOf(next)}. [dramatic] One hole, straight up, for the Board of Directors.`
+            ? `[tense] Neither gets a shot at the ${ordinalOf(next)}. [dramatic] One hole, straight up, for the Board of Directors Classic.`
+            : `[tense] Both get a shot at the ${ordinalOf(next)}. [dramatic] One hole, straight up, for the Board of Directors Classic.`
           : `[tense] ${x.s > y.s ? x.n : y.n} gets a shot at the ${ordinalOf(next)}, ${x.s > y.s ? y.n : x.n} doesn't. [serious] That could be the championship.`,
       )
     }
@@ -1677,15 +1677,15 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
   if (rounds[0]?.round_number !== c.roundNumber || rounds.some((r) => r.status === 'final')) return null
   const out: string[] = [
     pick([
-      `[warm] Good ${daypart}, everybody, and welcome to the Board of Directors. Streamsong, twenty twenty-seven.`,
-      `[warm] Good ${daypart}, and welcome to Streamsong for the Board of Directors, twenty twenty-seven.`,
-      `[grand] Good ${daypart}, and welcome to the Board of Directors, twenty twenty-seven, coming to you live, on foot, from somewhere in the dunes of central Florida.`,
-      `[upbeat] Good ${daypart} from Streamsong, where the dunes are big, the greens are fast and the handicaps are, let's say, under review. [warm] Welcome to the Board of Directors, twenty twenty-seven.`,
-      `[grand] The Board of Directors, twenty twenty-seven, is now in session. Good ${daypart}, and welcome to Streamsong.`,
-      `[warm] Good ${daypart}, and welcome to the Board of Directors, twenty twenty-seven, live from Streamsong.`,
-      `[upbeat] Welcome to Streamsong, everybody, and good ${daypart}. The Board of Directors, twenty twenty-seven, starts now.`,
-      `[upbeat] Good ${daypart}, golf fans. The Board of Directors is back, and this year it's at Streamsong.`,
-      `[grand] From the sand dunes of central Florida, good ${daypart}, and welcome to the Board of Directors, twenty twenty-seven.`,
+      `[warm] Good ${daypart}, everybody, and welcome to the Board of Directors Classic. Streamsong, twenty twenty-seven.`,
+      `[warm] Good ${daypart}, and welcome to Streamsong for the Board of Directors Classic, twenty twenty-seven.`,
+      `[grand] Good ${daypart}, and welcome to the Board of Directors Classic, twenty twenty-seven, coming to you live, on foot, from somewhere in the dunes of central Florida.`,
+      `[upbeat] Good ${daypart} from Streamsong, where the dunes are big, the greens are fast and the handicaps are, let's say, under review. [warm] Welcome to the Board of Directors Classic, twenty twenty-seven.`,
+      `[grand] The Board of Directors Classic, twenty twenty-seven, is now in session. Good ${daypart}, and welcome to Streamsong.`,
+      `[warm] Good ${daypart}, and welcome to the Board of Directors Classic, twenty twenty-seven, live from Streamsong.`,
+      `[upbeat] Welcome to Streamsong, everybody, and good ${daypart}. The Board of Directors Classic, twenty twenty-seven, starts now.`,
+      `[upbeat] Good ${daypart}, golf fans. The Board of Directors Classic is back, and this year it's at Streamsong.`,
+      `[grand] From the sand dunes of central Florida, good ${daypart}, and welcome to the Board of Directors Classic, twenty twenty-seven.`,
     ]),
     pick([
       `[grand] ${cap(words(rounds.length))} rounds. ${cap(words(rounds.length))} courses. ${cap(words(rounds.length))} days. [playful] And ${words(c.players.length)} men who have been talking about this trip for months.`,
@@ -2321,12 +2321,12 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
 
   out.push(
     pick([
-      `[grand] That's it. ${totalHoles} holes. The Board of Directors, twenty twenty-seven, is in the books.`,
-      `[grand] And that, ladies and gentlemen, is the Board of Directors, twenty twenty-seven. ${totalHoles} holes, and it's over.`,
-      `[excited] It's over. ${totalHoles} holes, and the Board of Directors, twenty twenty-seven, has a winner.`,
-      `[grand] ${totalHoles} holes later, the Board of Directors, twenty twenty-seven, is complete.`,
+      `[grand] That's it. ${totalHoles} holes. The Board of Directors Classic, twenty twenty-seven, is in the books.`,
+      `[grand] And that, ladies and gentlemen, is the Board of Directors Classic, twenty twenty-seven. ${totalHoles} holes, and it's over.`,
+      `[excited] It's over. ${totalHoles} holes, and the Board of Directors Classic, twenty twenty-seven, has a winner.`,
+      `[grand] ${totalHoles} holes later, the Board of Directors Classic, twenty twenty-seven, is complete.`,
       `[warm] That's the final hole of the trip. ${totalHoles} holes, done.`,
-      `[grand] And just like that, it's over. ${totalHoles} holes of the Board of Directors, twenty twenty-seven.`,
+      `[grand] And just like that, it's over. ${totalHoles} holes of the Board of Directors Classic, twenty twenty-seven.`,
     ]),
   )
 
@@ -2397,7 +2397,7 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
     out.push(`[triumphant] We have co-champions! ${listOf(champs.map((r) => fullName(r.playerId)))} share the title, level after every tiebreaker.`)
   } else {
     const champ = champs[0]
-    out.push(pick([`[triumphant] ${fullName(champ.playerId)} is your champion!`, `[grand] Your champion of the Board of Directors… ${fullName(champ.playerId)}!`, `[triumphant] Ladies and gentlemen, your champion: ${fullName(champ.playerId)}!`, `[excited] Pop the champagne, or at least the light beer. ${fullName(champ.playerId)} is your champion!`, `[triumphant] And the champion of the Board of Directors, twenty twenty-seven: ${fullName(champ.playerId)}!`, `[grand] ${fullName(champ.playerId)}, champion!`, `[triumphant] Raise a glass. ${fullName(champ.playerId)} is your champion!`, `[excited] The new champion of the Board of Directors: ${fullName(champ.playerId)}!`]))
+    out.push(pick([`[triumphant] ${fullName(champ.playerId)} is your champion!`, `[grand] Your champion of the Board of Directors Classic… ${fullName(champ.playerId)}!`, `[triumphant] Ladies and gentlemen, your champion: ${fullName(champ.playerId)}!`, `[excited] Pop the champagne, or at least the light beer. ${fullName(champ.playerId)} is your champion!`, `[triumphant] And the champion of the Board of Directors Classic, twenty twenty-seven: ${fullName(champ.playerId)}!`, `[grand] ${fullName(champ.playerId)}, champion!`, `[triumphant] Raise a glass. ${fullName(champ.playerId)} is your champion!`, `[excited] The new champion of the Board of Directors Classic: ${fullName(champ.playerId)}!`]))
     const how = st.tiebreakNote?.match(/leads on (.*)\.$/)?.[1]
     if (margin === 0 && how) out.push(`[measured] Level on points with ${short(runnerUp!.playerId)}, and ${short(champ.playerId)} wins it on ${how}. [incredulous] You cannot make this up.`)
     else if (margin === 1) out.push(`[tense] One point. ${totalHoles} holes, and it comes down to one point.`)
@@ -2607,7 +2607,7 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
       "[warm] Same time next year? That's the trip. Thanks for listening.",
       "[relaxed] Same time next year? Go home, rest up. That's the trip.",
       "[warm] Same time next year? [teasing] Bring a better swing. That's the trip.",
-      "[warm] Same time next year? [grand] That's the Board of Directors. Good night.",
+      "[warm] Same time next year? [grand] That's the Board of Directors Classic. Good night.",
     ]))
   return out
 }
@@ -3096,8 +3096,8 @@ function hostFinale(c: Ctx, pick: Pick, rows: ReturnType<typeof buildStandings>[
               ? scene(pick, ['[curious] Kyle, a final word? || K: [laughs] Third. Consistency is a skill.', '[teasing] Kyle, third again. || K: [annoyed] I know where I finished.', ...lastShot])
               : scene(pick, ['[curious] Kyle, a final word? || K: [determined] Next year.'])
   const credit = declined
-    ? [`[grand] This has been the Board of Directors, twenty twenty-seven, presented by your host, ${full}, who has left the booth.`]
-    : [`[grand] This has been the Board of Directors, twenty twenty-seven, presented by your host, ${full}.`, k('[proud] And color commentator.')]
+    ? [`[grand] This has been the Board of Directors Classic, twenty twenty-seven, presented by your host, ${full}, who has left the booth.`]
+    : [`[grand] This has been the Board of Directors Classic, twenty twenty-seven, presented by your host, ${full}.`, k('[proud] And color commentator.')]
   return { lines, credit }
 }
 
