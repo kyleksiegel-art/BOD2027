@@ -59,7 +59,7 @@ describe('buildRadioCall', () => {
     expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Den-oh-vee. Adam Hersh, inaugural champion.")
     expect(lines).toContain('And Kyle Siegel. The only member of the field yet to win this championship. In fact, Siegel has never finished better than third.')
     expect(lines).toContain("[Kyle] Alright, I don't know that we needed to include that.")
-    expect(lines).toContain('[Kyle] Hi, Kyle Siegel. Nice to meet you.')
+    expect(lines).toContain('[Kyle] Hi, Kyle Siegel, nice to meet you!')
     expect(lines).toContain("Here's the road ahead: the Red today, the Blue on Friday, the Black on Saturday and Bone Valley on Sunday.")
     expect(lines).toContain('$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. Plus closest to the pin and shits, settled at the nineteenth hole, like gentlemen.')
     // Round 2's preview is not the trip opener.

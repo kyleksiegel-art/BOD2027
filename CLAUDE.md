@@ -1207,7 +1207,7 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   **Kyle is a surprise, not a co-host** (Kyle's plan): the trip opener is ~45 s of straight
   coverage, Kyle introduced LAST ("the only member of the field yet to win… never finished
   better than third"), and he cuts in: the exchange ends "And what's your role this week,
-  Kyle?" / "Host and color commentator." / "Who decided that?" / "Hi, [pause] Kyle Siegel. [pause] Nice to meet you." (his catchphrase; replaced "The host." 2026-12-09; the `[pause]` tags are timing, Kyle 2026-12-11: "it just runs right through" — measured 0.1 s after "Hi" and 0.4 s before "Nice", now ~0.6 s and ~0.5 s with `[pause]` after each; "..." is no good, `forSpeech` strips it) Those words are
+  Kyle?" / "Host and color commentator." / "Who decided that?" / "Hi, [pause] Kyle Siegel, [pause] nice to meet you!" (his catchphrase; replaced "The host." 2026-12-09; the `[pause]` tags are timing, Kyle 2026-12-11: "it just runs right through" — measured 0.1 s after "Hi" and 0.4 s before "Nice", now ~0.6 s and ~0.5 s with `[pause]` after each; "..." is no good, `forSpeech` strips it) Those words are
   his; don't reword them. Heard once (`host-reveal` spent key); a replay gets a short version.
   Then: **every round wrap** (`hostWrap`, asked about the round), **the finale** (`hostFinale`:
   a last word by finishing place, then "presented by your host, Kyle Siegel" / "And color

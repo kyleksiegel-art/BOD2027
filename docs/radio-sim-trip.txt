@@ -25,7 +25,7 @@ KYLE: [pause] [cheerful] Yeah, happy to be here. [dry] Big fan of your work up u
 PBP:  [curious] And what's your role this week, Kyle?
 KYLE: [pause] [proud] Host and color commentator.
 PBP:  [skeptical] Who decided that?
-KYLE: [pause] [playful] Hi, [pause] Kyle Siegel. [pause] Nice to meet you.
+KYLE: [pause] [playful] Hi, [pause] Kyle Siegel, [pause] nice to meet you!
 PBP:  [matter-of-fact] Tee time is 1:10 PM.
 PBP:  [matter-of-fact] Chris gets eight shots, Adam six and Kyle four, and Jon plays off scratch.
 PBP:  [upbeat] Everybody starts at zero. It only goes up from here, hopefully.
