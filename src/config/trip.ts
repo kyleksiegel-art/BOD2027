@@ -11,7 +11,7 @@
  */
 
 export const TRIP = {
-  name: 'The BOD Classic',
+  name: 'The Board of Directors Classic',
   venue: 'Streamsong Resort',
   venueCity: 'Bowling Green, Florida',
   dates: 'February 4–7, 2027',
