@@ -628,7 +628,7 @@ export default function Home() {
               {TRIP.dates}
             </p>
             <p className="mt-1 text-[0.8rem] uppercase tracking-[0.12em] text-[#dad3c5]">
-              {TRIP.venue} · {TRIP.venueCity}
+              {TRIP.venue}
             </p>
           </div>
         </header>
