@@ -238,14 +238,14 @@ describe('the calls as a broadcast', () => {
   it('the turn is a halftime show: play of the front nine, report cards, who needs a back nine', () => {
     const { lines } = call(live(9))
     expect(lines).toContain('Play of the front nine: Chris, a true eagle on the par-5 7th. Roll that one again.')
-    // Kyle reads the grades (Kyle 15 at the turn, 10 back but not last), then answers for his own.
+    // Kyle reads the grades (against the group's average on the nine), then answers for his own.
     const at = lines.indexOf("Kyle, you've got the report cards.")
     expect(lines.slice(at, at + 5)).toEqual([
       "Kyle, you've got the report cards.",
-      HOST + 'Chris gets an A. Kyle, a D. Jon, an F. Adam, an F.',
+      HOST + 'Chris gets an A. Kyle, a C. Jon, an F. Adam, an F.',
       'Parents will be notified.',
-      'And a D for Kyle.',
-      HOST + 'Grades are a construct.',
+      'And a C for yourself.',
+      HOST + 'Grading on a curve.',
     ])
     expect(lines).toContain('Adam is 16 back and needs the back nine of a lifetime. Or a very good dinner.')
   })
@@ -263,15 +263,17 @@ describe('the calls as a broadcast', () => {
     const lines = call(db).lines
     const at = lines.indexOf("Kyle, you've got the back nine grades.")
     expect(lines.slice(at + 1, at + 5)).toEqual([
-      HOST + 'Kyle gets a B. A true birdie on the 12th. Obviously. Jon, a B. A true eagle on the 18th. Chris, a B. A true birdie on the 11th. Adam, a C. A true birdie on the 10th.',
+      // A tight back nine: everyone within two of the group's average is a C.
+      HOST + 'Kyle gets a C. But a true birdie on the 12th, so really a B. Jon, a C. A true eagle on the 18th. Chris, a C. A true birdie on the 11th, but a zero on the 18th. Adam, a C. A true birdie on the 10th.',
       'Parents will be notified.',
-      'And you gave yourself a B.',
-      HOST + 'I graded everyone fairly.',
+      'And a C for yourself.',
+      HOST + 'Grading on a curve.',
     ])
   })
 
-  it('a bad back nine gets bad news as its reason; Kyle grades himself on his best moment', () => {
-    // Adam blows up the 14th: an F with the number, and Kyle (a D here) still finds a birdie.
+  it('grades are against the group: a bad back nine is an F with how far behind', () => {
+    // Adam blows up the back nine: an F, how far behind the group, and his worst number. The
+    // rest pull ahead of a group average he drags down, so they move up.
     const db = { ...reportDb(ROUND_ONE), settings: [PURSE] }
     const jon = db.players.find((p) => p.name.startsWith('Adam'))!.id
     const kyle = db.players.find((p) => p.name.startsWith('Kyle'))!.id
@@ -280,8 +282,9 @@ describe('the calls as a broadcast', () => {
       x.player_id === jon && x.hole_number >= 10 ? { ...x, gross_strokes: (holes.get(x.hole_number) ?? 4) + 4, picked_up: false } : x,
     )
     const read = call(db).lines.find((l) => l.startsWith(HOST) && l.includes('Adam, an F'))!
-    expect(read).toMatch(/Adam, an F\. An? \d+ on the 1\dth\./)
-    expect(read).toMatch(/Kyle gets a [A-D]\. /)
+    expect(read).toContain('Adam, an F. 15 worse than the group. An 8 on the 10th.')
+    expect(read).toContain('Jon, an A. Five better than the group. A true eagle on the 18th.')
+    expect(read).toMatch(/^\[Kyle\] Kyle gets an A\. A true birdie on the 12th\. Obviously\./)
     void kyle
   })
 
