@@ -242,7 +242,7 @@ describe('the calls as a broadcast', () => {
     const at = lines.indexOf("Kyle, you've got the report cards.")
     expect(lines.slice(at, at + 5)).toEqual([
       "Kyle, you've got the report cards.",
-      HOST + 'Chris gets an A. Kyle, a C. Jon, an F. Adam, an F.',
+      HOST + "Chris gets an A. Kyle, a C. Jon and Adam, F's.",
       'Parents will be notified.',
       'And a C for yourself.',
       HOST + 'Grading on a curve.',
@@ -283,8 +283,8 @@ describe('the calls as a broadcast', () => {
     )
     const read = call(db).lines.find((l) => l.startsWith(HOST) && l.includes('Adam, an F'))!
     expect(read).toContain('Adam, an F. 15 worse than the group. An 8 on the 10th.')
-    expect(read).toContain('Jon, an A. Five better than the group. A true eagle on the 18th.')
-    expect(read).toMatch(/^\[Kyle\] Kyle gets an A\. A true birdie on the 12th\. Obviously\./)
+    // Three on an A are read together, then each reason by name.
+    expect(read).toMatch(/^\[Kyle\] Kyle, Jon and Chris get A's\. Kyle, a true birdie on the 12th\. Obviously\. Jon, a true eagle on the 18th\./)
     void kyle
   })
 

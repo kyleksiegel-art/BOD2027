@@ -2883,7 +2883,18 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
   const scaled = (s: number) => (s * 9) / holes
   const avg = rows.reduce((t, r) => t + scaled(r.s), 0) / Math.max(1, rows.length)
   const grades = rows.map((r) => ({ p: r.p, g: GRADE(scaled(r.s) - avg), d: Math.round(scaled(r.s) - avg) }))
-  const cards = grades.map((x, i) => (i === 0 ? `${x.p.first} gets ${article(x.g)}` : `${x.p.first}, ${article(x.g)}`)).join('. ')
+  // Players on the same grade are read together (Kyle 2026-12-11): "Kyle, Jon and Chris get B's."
+  const groups: (typeof grades)[] = []
+  for (const x of grades) {
+    const last = groups[groups.length - 1]
+    if (last && last[0].g === x.g) last.push(x)
+    else groups.push([x])
+  }
+  const head = (grp: typeof grades, i: number) =>
+    grp.length === 1
+      ? i === 0 ? `${grp[0].p.first} gets ${article(grp[0].g)}` : `${grp[0].p.first}, ${article(grp[0].g)}`
+      : i === 0 ? `${listOf(grp.map((x) => x.p.first))} get ${grp[0].g}'s` : `${listOf(grp.map((x) => x.p.first))}, ${grp[0].g}'s`
+  const cards = groups.map(head).join('. ')
   const front = nine === 'front'
   const title = pick(
     front
@@ -3000,9 +3011,16 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
   const margin = (x: { p: Pl; g: string; d: number }) =>
     x.p.id === me.id || Math.abs(x.d) < 4 || (x.g !== 'A' && x.g !== 'F') ? '' : `${cap(words(Math.abs(x.d)))} ${x.d > 0 ? 'better' : 'worse'} than the group. `
   // At the end of the round each grade comes with Kyle's reason for it.
+  // A shared grade gives the grade once, then each reason by name ("Jon, a true eagle on the 18th.").
+  const lower = (t: string) => t.replace(/^But /, '').replace(/^./, (ch) => ch.toLowerCase())
+  const reason = (x: (typeof grades)[number]) => gradeReason(x.p, 10, c.n, x.g, x.p.id === me.id)
   const read = front
     ? `${cards}.`
-    : grades.map((x, i) => `${i === 0 ? `${x.p.first} gets ${article(x.g)}` : `${x.p.first}, ${article(x.g)}`}. ${margin(x)}${gradeReason(x.p, 10, c.n, x.g, x.p.id === me.id)}`).join(' ')
+    : groups
+        .map((grp, i) =>
+          grp.length === 1 ? `${head(grp, i)}. ${margin(grp[0])}${reason(grp[0])}` : `${head(grp, i)}. ${grp.map((x) => `${x.p.first}, ${lower(reason(x))}`).join(' ')}`,
+        )
+        .join(' ')
   return [intro, k(`${front ? '[mock serious]' : '[playful]'} ${read}`), ...(tail ? [tail.trim()] : []), ...own]
 }
 
