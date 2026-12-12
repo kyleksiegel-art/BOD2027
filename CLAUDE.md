@@ -1207,7 +1207,7 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   **Kyle is a surprise, not a co-host** (Kyle's plan): the trip opener is ~45 s of straight
   coverage, Kyle introduced LAST ("the only member of the field yet to win… never finished
   better than third"), and he cuts in: the exchange ends "And what's your role this week,
-  Kyle?" / "Host and color commentator." / "Who decided that?" / "Hi, Kyle Siegel. Nice to meet you." (his catchphrase; replaced "The host." 2026-12-09) Those words are
+  Kyle?" / "Host and color commentator." / "Who decided that?" / "Hi, [pause] Kyle Siegel, [pause] nice to meet you!" (his catchphrase; replaced "The host." 2026-12-09; the `[pause]` tags are timing, Kyle 2026-12-11: "it just runs right through" — measured 0.1 s after "Hi" and 0.4 s before "Nice", now ~0.6 s and ~0.5 s with `[pause]` after each; "..." is no good, `forSpeech` strips it) Those words are
   his; don't reword them. Heard once (`host-reveal` spent key); a replay gets a short version.
   Then: **every round wrap** (`hostWrap`, asked about the round), **the finale** (`hostFinale`:
   a last word by finishing place, then "presented by your host, Kyle Siegel" / "And color
@@ -1251,14 +1251,14 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   `[gleeful]`, the opener's "Alright, I don't know…" `[laughs]`, "Host and color commentator."
   `[proud]`, wraps/finale laugh or get excited, the swing
   lead-ins are eager. The flat refusals when he's last ("No." / "Pass.") stay flat: that's the
-  joke. Kyle's tags now lead with `[laughs]` (16). His host voice is **KKS 2**
-  (`ELEVENLABS_HOST_VOICE_ID`, set 2026-12-08).
+  joke. Kyle's tags now lead with `[laughs]` (16). His host voice is **KKS 3**
+  (`wBizz3o1lhawI9OoAG5n`, `ELEVENLABS_HOST_VOICE_ID`, set 2026-12-11; KKS 2 read too high-pitched).
 - **A beat before Kyle answers** (2026-12-08, branch `radio-punchline-pauses`). Measured with
   speech-to-text word timings: KKS and KKS 2 pace the same (~3.8 words/s), and every hand-off to
   Kyle got ~0.4 s, punchlines included, so the fix is in the text, not the clone. `scene()` runs
   each Kyle reply (a `K:` part after the announcer's) through `beat()`, which prepends `[pause]`
   (~+0.2 s) unless the line already opens with a pause or a laugh. Real punchlines carry
-  `[long pause]` by hand (~1 s) (the catchphrase "Hi, Kyle Siegel. Nice to meet you." gets only `[pause]`, Kyle 2026-12-09: "so it hits better"): "That's the whole defense.", "There is now.", "I
+  `[long pause]` by hand (~1 s) (the catchphrase gets only `[pause]` before it, Kyle 2026-12-09: "so it hits better"): "That's the whole defense.", "There is now.", "I
   thought it loudly.", "Then we're done here." Tags only; tests unchanged.
 - **Reasons with the back-nine grades + Kyle on the round 2–4 first tee** (2026-12-09, branch
   `radio-grades-previews`). At round's end Kyle reads each grade with a reason off that nine
