@@ -2883,7 +2883,18 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
   const scaled = (s: number) => (s * 9) / holes
   const avg = rows.reduce((t, r) => t + scaled(r.s), 0) / Math.max(1, rows.length)
   const grades = rows.map((r) => ({ p: r.p, g: GRADE(scaled(r.s) - avg), d: Math.round(scaled(r.s) - avg) }))
-  const cards = grades.map((x, i) => (i === 0 ? `${x.p.first} gets ${article(x.g)}` : `${x.p.first}, ${article(x.g)}`)).join('. ')
+  // Players on the same grade are read together (Kyle 2026-12-11): "Kyle, Jon and Chris get B's."
+  const groups: (typeof grades)[] = []
+  for (const x of grades) {
+    const last = groups[groups.length - 1]
+    if (last && last[0].g === x.g) last.push(x)
+    else groups.push([x])
+  }
+  const head = (grp: typeof grades, i: number) =>
+    grp.length === 1
+      ? i === 0 ? `${grp[0].p.first} gets ${article(grp[0].g)}` : `${grp[0].p.first}, ${article(grp[0].g)}`
+      : i === 0 ? `${listOf(grp.map((x) => x.p.first))} get ${grp[0].g}'s` : `${listOf(grp.map((x) => x.p.first))}, ${grp[0].g}'s`
+  const cards = groups.map(head).join('. ')
   const front = nine === 'front'
   const title = pick(
     front
@@ -2902,6 +2913,19 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
     '',
   ])
 
+  // Everybody on the same grade: no roll call, a joke (Kyle 2026-12-11, "if we all get a C why
+  // name everyone"). Graded against the group's average, the only grade all of them can share is a C.
+  const same = grades.length > 1 && grades.every((x) => x.g === grades[0].g)
+  const n = words(grades.length)
+  const allSame = pick([
+    `[deadpan] Everybody gets a C. I'm not reading ${n} of them.`,
+    `[mock serious] C. C. C.${grades.length > 3 ? ' And C.' : ''} Thank you for coming.`,
+    `[dry] All ${n} of you got a C. It's like grading the same guy ${n} times.`,
+    `[deadpan] C's across the board. Nobody stood out, in either direction.`,
+    `[playful] One grade for the whole class. C. Bring it in, everybody.`,
+    `[dry] It's all C's. The most average nine in the history of this event.`,
+  ])
+
   const me = hostOf(c)
   const mine = me ? grades.find((x) => x.p.id === me.id) : undefined
   // Smoked means what it means in the wrap: last on the day so far and 8+ back. Merely trailing
@@ -2910,7 +2934,11 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
   const myDay = me ? (sofar.rows.find((r) => r.p.id === me.id)?.s ?? 0) : 0
   const mood = me && mine && sofar.top - myDay >= 8 && myDay === sofar.rows[sofar.rows.length - 1].s ? 'smoked' : 'normal'
   if (!me || !mine || mood === 'smoked') {
-    const out = [`${title} ${cards}.${tail}`]
+    const out = [
+      same
+        ? `${title} ${pick(["[deadpan] It's a C for everybody. We'll leave it there.", '[dry] All C\'s. Nothing to report about anybody.', '[mock serious] The whole class gets a C. Nobody needs a note home.'])}`
+        : `${title} ${cards}.${tail}`,
+    ]
     if (me && mine)
       out.push(
         pick([
@@ -2922,6 +2950,17 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
     return out
   }
   hostFired(c, front ? 'turn' : 'back-nine')
+  if (same)
+    return [
+      pick(front ? ["[upbeat] Kyle, you've got the report cards.", "[upbeat] Kyle has the halftime grades. Kyle?"] : ["[upbeat] Kyle, you've got the back nine grades.", '[upbeat] Back nine grades. Kyle?']),
+      k(allSame),
+      ...scene(pick, [
+        '[teasing] Including yourself? || K: [pause] [smug] Especially myself.',
+        "[skeptical] That's it? || K: [deadpan] That's the report.",
+        "[dry] Very fair of you. || K: [pause] [proud] I'm a fair man.",
+        '[laughs] Riveting stuff, Kyle.',
+      ]),
+    ]
   const g = mine.g
   const intro = pick(
     front
@@ -2972,9 +3011,16 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
   const margin = (x: { p: Pl; g: string; d: number }) =>
     x.p.id === me.id || Math.abs(x.d) < 4 || (x.g !== 'A' && x.g !== 'F') ? '' : `${cap(words(Math.abs(x.d)))} ${x.d > 0 ? 'better' : 'worse'} than the group. `
   // At the end of the round each grade comes with Kyle's reason for it.
+  // A shared grade gives the grade once, then each reason by name ("Jon, a true eagle on the 18th.").
+  const lower = (t: string) => t.replace(/^But /, '').replace(/^./, (ch) => ch.toLowerCase())
+  const reason = (x: (typeof grades)[number]) => gradeReason(x.p, 10, c.n, x.g, x.p.id === me.id)
   const read = front
     ? `${cards}.`
-    : grades.map((x, i) => `${i === 0 ? `${x.p.first} gets ${article(x.g)}` : `${x.p.first}, ${article(x.g)}`}. ${margin(x)}${gradeReason(x.p, 10, c.n, x.g, x.p.id === me.id)}`).join(' ')
+    : groups
+        .map((grp, i) =>
+          grp.length === 1 ? `${head(grp, i)}. ${margin(grp[0])}${reason(grp[0])}` : `${head(grp, i)}. ${grp.map((x) => `${x.p.first}, ${lower(reason(x))}`).join(' ')}`,
+        )
+        .join(' ')
   return [intro, k(`${front ? '[mock serious]' : '[playful]'} ${read}`), ...(tail ? [tail.trim()] : []), ...own]
 }
 

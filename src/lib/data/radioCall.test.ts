@@ -242,7 +242,7 @@ describe('the calls as a broadcast', () => {
     const at = lines.indexOf("Kyle, you've got the report cards.")
     expect(lines.slice(at, at + 5)).toEqual([
       "Kyle, you've got the report cards.",
-      HOST + 'Chris gets an A. Kyle, a C. Jon, an F. Adam, an F.',
+      HOST + "Chris gets an A. Kyle, a C. Jon and Adam, F's.",
       'Parents will be notified.',
       'And a C for yourself.',
       HOST + 'Grading on a curve.',
@@ -258,17 +258,17 @@ describe('the calls as a broadcast', () => {
     expect(host).not.toMatch(/Jon's F/) // the shot goes to the worst grade, the last on the card
   })
 
-  it('the wrap has Kyle read the back nine grades; smoked, the play-by-play reads them', () => {
+  it('everybody on a C is a joke, not a roll call', () => {
+    // A tight back nine: everyone within two of the group's average is a C.
     const db = { ...reportDb(ROUND_ONE), settings: [PURSE] }
     const lines = call(db).lines
     const at = lines.indexOf("Kyle, you've got the back nine grades.")
-    expect(lines.slice(at + 1, at + 5)).toEqual([
-      // A tight back nine: everyone within two of the group's average is a C.
-      HOST + 'Kyle gets a C. But a true birdie on the 12th, so really a B. Jon, a C. A true eagle on the 18th. Chris, a C. A true birdie on the 11th, but a zero on the 18th. Adam, a C. A true birdie on the 10th.',
-      'Parents will be notified.',
-      'And a C for yourself.',
-      HOST + 'Grading on a curve.',
+    expect(lines.slice(at + 1, at + 4)).toEqual([
+      HOST + "Everybody gets a C. I'm not reading four of them.",
+      'Including yourself?',
+      HOST + 'Especially myself.',
     ])
+    expect(lines.join(' ')).not.toMatch(/Jon, a C/)
   })
 
   it('grades are against the group: a bad back nine is an F with how far behind', () => {
@@ -283,8 +283,8 @@ describe('the calls as a broadcast', () => {
     )
     const read = call(db).lines.find((l) => l.startsWith(HOST) && l.includes('Adam, an F'))!
     expect(read).toContain('Adam, an F. 15 worse than the group. An 8 on the 10th.')
-    expect(read).toContain('Jon, an A. Five better than the group. A true eagle on the 18th.')
-    expect(read).toMatch(/^\[Kyle\] Kyle gets an A\. A true birdie on the 12th\. Obviously\./)
+    // Three on an A are read together, then each reason by name.
+    expect(read).toMatch(/^\[Kyle\] Kyle, Jon and Chris get A's\. Kyle, a true birdie on the 12th\. Obviously\. Jon, a true eagle on the 18th\./)
     void kyle
   })
 
