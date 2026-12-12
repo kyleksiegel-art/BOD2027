@@ -1116,7 +1116,7 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   once); a par-3's closest-to-the-pin winner is called on the hole, even a quiet one; a **blow-up**
   (`blowUps`: gross four over par or worse, holed out) gets a line and replaces a bare "takes a
   zero". Blow-ups also outrank the other bloopers in the wrap. The turn adds `halftime`: play of
-  the front nine, report cards (A ≥22, B 19+, C 16+, D 12+, else F; net par for nine is 18), and
+  the front nine, report cards (graded against the group's average on the nine since 2026-12-11, see below), and
   the last-place player's plight at 8+ back. After a round that isn't the first, the wrap's week
   segment is `weekWrap` (new leader / tie broken / day winner vs week leader / lead grew or
   shrank, plus a mover of the day at 4+ closed); it returns null on round 1 or a points tie and
@@ -1275,6 +1275,12 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   plan?" → "I like where I am" / "a medium way" / "enjoy the view"), plus day lines (warm-up /
   moving day / last day), strokes (scratch / most shots) and a shot at last place; 12+ back the
   booth says he isn't doing interviews. Tests 309.
+- **Grades are against the group, not net par** (Kyle 2026-12-11, branch `radio-grades-vs-group`,
+  "I'd rather be against each guy"). `GRADE(d)` takes a player's points on the nine (scaled to 9
+  holes) minus the group's average: 4+ better A · 2+ better B · within 2 C · 2+ worse D · 4+
+  worse F. A tight nine is all C's; a hard day fails nobody. An A or F (not Kyle's own) says how
+  far: "Jon, an A. Five better than the group. A true eagle on the 18th." Reasons and Kyle's shots
+  unchanged. Tests 311.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 

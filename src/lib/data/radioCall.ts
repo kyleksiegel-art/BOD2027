@@ -2850,7 +2850,10 @@ function hostLive(c: Ctx, pick: Pick, holes: number[], swing: string | null, los
 /** Nine-hole report cards, graded against net par (18 points for nine; scaled when a nine was cut
  *  short). Kyle reads them whenever he's in the booth, front nine and back, and gets asked about his
  *  own grade. When he's been smoked out of the booth, the play-by-play reads them and notes it. */
-const GRADE = (s: number) => (s >= 22 ? 'A' : s >= 19 ? 'B' : s >= 16 ? 'C' : s >= 12 ? 'D' : 'F')
+/** A grade is against the group, not net par (Kyle 2026-12-11): points on the nine minus the
+ *  group's average on it. 4+ better A · 2+ better B · within 2 C · 2+ worse D · 4+ worse F.
+ *  A tight nine is all C's; a windy day doesn't fail anybody. */
+const GRADE = (d: number) => (d >= 4 ? 'A' : d >= 2 ? 'B' : d > -2 ? 'C' : d > -4 ? 'D' : 'F')
 const article = (g: string) => (g === 'A' || g === 'F' ? `an ${g}` : `a ${g}`)
 
 /** Why a grade was given, off that nine's card: good news for an A or B, bad news for a D or F,
@@ -2877,8 +2880,9 @@ function gradeReason(p: Pl, from: number, to: number, g: string, mine: boolean):
 }
 
 function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: number, nine: 'front' | 'back'): string[] {
-  const scaled = (s: number) => Math.round((s * 9) / holes)
-  const grades = rows.map((r) => ({ p: r.p, g: GRADE(scaled(r.s)) }))
+  const scaled = (s: number) => (s * 9) / holes
+  const avg = rows.reduce((t, r) => t + scaled(r.s), 0) / Math.max(1, rows.length)
+  const grades = rows.map((r) => ({ p: r.p, g: GRADE(scaled(r.s) - avg), d: Math.round(scaled(r.s) - avg) }))
   const cards = grades.map((x, i) => (i === 0 ? `${x.p.first} gets ${article(x.g)}` : `${x.p.first}, ${article(x.g)}`)).join('. ')
   const front = nine === 'front'
   const title = pick(
@@ -2964,10 +2968,13 @@ function reportCards(c: Ctx, pick: Pick, rows: { p: Pl; s: number }[], holes: nu
           ])
   // The intro names the nine, so Kyle goes straight to the grades.
   // Not a pick: a tag alone has an empty template signature, which the memory can't tell apart.
+  // How far from the group, said only at the ends of the scale (an A or an F, not his own).
+  const margin = (x: { p: Pl; g: string; d: number }) =>
+    x.p.id === me.id || Math.abs(x.d) < 4 || (x.g !== 'A' && x.g !== 'F') ? '' : `${cap(words(Math.abs(x.d)))} ${x.d > 0 ? 'better' : 'worse'} than the group. `
   // At the end of the round each grade comes with Kyle's reason for it.
   const read = front
     ? `${cards}.`
-    : grades.map((x, i) => `${i === 0 ? `${x.p.first} gets ${article(x.g)}` : `${x.p.first}, ${article(x.g)}`}. ${gradeReason(x.p, 10, c.n, x.g, x.p.id === me.id)}`).join(' ')
+    : grades.map((x, i) => `${i === 0 ? `${x.p.first} gets ${article(x.g)}` : `${x.p.first}, ${article(x.g)}`}. ${margin(x)}${gradeReason(x.p, 10, c.n, x.g, x.p.id === me.id)}`).join(' ')
   return [intro, k(`${front ? '[mock serious]' : '[playful]'} ${read}`), ...(tail ? [tail.trim()] : []), ...own]
 }
 
