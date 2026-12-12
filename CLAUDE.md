@@ -1281,6 +1281,11 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   worse F. A tight nine is all C's; a hard day fails nobody. An A or F (not Kyle's own) says how
   far: "Jon, an A. Five better than the group. A true eagle on the 18th." Reasons and Kyle's shots
   unchanged. Tests 311.
+- **Everybody on a C is a joke, not a roll call** (Kyle 2026-12-11, "if we all get a C why name
+  everyone"). Against the group's average, the only grade all of them can share is a C. Then Kyle
+  says one line ("Everybody gets a C. I'm not reading four of them.") and the booth answers ("That's
+  it?" / "That's the report."); no names, no reasons, no own-grade exchange. Smoked, the
+  play-by-play says it in one line.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 
