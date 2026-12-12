@@ -8,7 +8,7 @@ Final standings: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106
 76 calls, 38 minutes of radio in all.
 Kyle appears in 19 of them.
 
-──── 1. Trip opener, first tee  (294 words, ~113s) ────
+──── 1. Trip opener, first tee  (292 words, ~112s) ────
 [Streamsong Red, 2027-02-04. Before the first tee shot.]
 
 PBP:  [grand] From the sand dunes of central Florida, good afternoon, and welcome to the Board of Directors Classic, twenty twenty-seven.
@@ -25,7 +25,7 @@ KYLE: [pause] [cheerful] Yeah, happy to be here. [dry] Big fan of your work up u
 PBP:  [curious] And what's your role this week, Kyle?
 KYLE: [pause] [proud] Host and color commentator.
 PBP:  [skeptical] Who decided that?
-KYLE: [pause] [playful] Hi, [pause] Kyle Siegel, [pause] nice to meet you!
+KYLE: [pause] [excited] Hi, Kyle Siegel. Nice to meet you.
 PBP:  [matter-of-fact] Tee time is 1:10 PM.
 PBP:  [matter-of-fact] Chris gets eight shots, Adam six and Kyle four, and Jon plays off scratch.
 PBP:  [upbeat] Everybody starts at zero. It only goes up from here, hopefully.
@@ -678,20 +678,20 @@ PBP:  [measured] On the week, Jon is 5 up on Kyle, one round still to come. [chu
 PBP:  [matter-of-fact] Up next, the 18th: a 453-yard par 4, the last hole of the round.
 PBP:  Kyle, Adam and Chris get a shot there.
 
-──── 57. Round 3 · round wrap  (321 words, ~123s) ────
+──── 57. Round 3 · round wrap  (308 words, ~118s) ────
 [Hole 18 (par 4): Jon picked up, Kyle 6 (1 shot), Adam 4 (1 shot), Chris 6 (1 shot)]
 [Today: Jon 30, Adam 30, Kyle 27, Chris 26]
 [Week: 1. Jon 82, 2. Kyle 78, 3. Adam 78, 4. Chris 78]
 
 PBP:  [grand] Welcome to the round 3 post-game show, live from the Blue.
-PBP:  [measured] Adam and Jon finished level on 30, and Adam takes round 3 on countback. [wincing] Brutal for Jon.
+PBP:  [measured] Jon and Adam finished level on 30, and Jon takes round 3 on countback. [wincing] Brutal for Adam.
 PBP:  [confident] Your final leaderboard: Jon 30, Adam 30, Kyle 27, Chris 26.
-PBP:  [upbeat] $50 to Adam. [chuckles] Don't spend it all at the bar.
+PBP:  [upbeat] $50 to Jon. [chuckles] Don't spend it all at the bar.
 PBP:  [curious] Kyle, your takeaway?
 KYLE: [pause] [smug] I'd just like to point out that I beat Chris by 1.
-PBP:  [upbeat] Shot of the round. The par-4 6th. Adam makes a true eagle. [excited] Not net. A true one. [impressed] That was a 3-point swing Adam's way.
+PBP:  [upbeat] Shot of the round. The par-4 6th. Adam makes a true eagle. [excited] Not net. A true one.
 PBP:  [warm] And a nod to Kyle, with a true eagle on the 14th. [impressed] In any other round, that leads the show.
-PBP:  [sympathetic] Jon chased all day and finishes second on 30. [wry] Three blank holes. That is a lot of walking for nothing.
+PBP:  [sympathetic] Adam chased all day and finishes second on 30. [warm] Credit where due: two true birdies.
 PBP:  [matter-of-fact] Kyle is third on 27. [matter-of-fact] Two closest to the pins on top of that.
 PBP:  [wry] Bringing up the rear: Chris, on 26. [wincing] Chris took three zeros. [dry] You can't win with three zeros.
 PBP:  [upbeat] Kyle, you've got the back nine grades.
@@ -929,8 +929,8 @@ PBP:  [measured] Final standings. Jon, 108. Adam, 107. Kyle, 106. Chris, 106.
 PBP:  [matter-of-fact] $600 to the champion. $200 to Adam, who will be thinking about that one point until next February.
 PBP:  [curious] Kyle, a final word?
 KYLE: [laughs] Third. Consistency is a skill.
-PBP:  [matter-of-fact] Round by round: Jon took the Red, Kyle took the Black and Adam took the Blue and Bone Valley, at $50 a round.
-PBP:  [warm] The one shot we are taking home: Adam, a true eagle on the par-4 6th at the Blue.
+PBP:  [matter-of-fact] Round by round: Jon took the Red and the Blue, Kyle took the Black and Adam took Bone Valley, at $50 a round.
+PBP:  [warm] The one shot we are taking home: Kyle, a true eagle on the par-5 14th at the Blue.
 PBP:  [measured] For Adam, the best day was the Blue, 30 points. [wry] The one to forget was the Black, 21.
 PBP:  [matter-of-fact] Take away the Red, where Kyle made 20, and it is a different week.
 PBP:  [wincing] Lowlight of the trip: the par-5 4th at the Black, where Adam made a 10.

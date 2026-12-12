@@ -2736,7 +2736,7 @@ function hostReveal(c: Ctx, pick: Pick, builder: string, daypart: string): strin
     "[curious] And what's your role this week, Kyle?",
     k('[pause] [proud] Host and color commentator.'),
     '[skeptical] Who decided that?',
-    k('[pause] [playful] Hi, [pause] Kyle Siegel, [pause] nice to meet you!'),
+    k('[pause] [excited] Hi, Kyle Siegel. Nice to meet you.'),
   ]
 }
 
@@ -3003,7 +3003,7 @@ function hostPreview(c: Ctx, pick: Pick, lastDay: boolean): string[] {
     return scene(pick, [
       `[upbeat] Kyle, you lead the week. A word for the field? || K: [smug] Try to keep up.`,
       `[curious] Kyle, you're the leader. How does it feel? || K: [excited] Honestly? Fantastic. I'd recommend it.`,
-      `[upbeat] Kyle leads the week. Kyle, anything for the guys chasing you? || K: [playful] Hi, [pause] Kyle Siegel, [pause] nice to meet you!`,
+      `[upbeat] Kyle leads the week. Kyle, anything for the guys chasing you? || K: [excited] Hi, Kyle Siegel. Nice to meet you.`,
       ...day.map((d) => `[curious] Kyle, you lead the week. Your thoughts? || ${d}`),
       ...extra.map((d) => `[curious] Kyle, you lead the week. Your thoughts? || ${d}`),
     ])
