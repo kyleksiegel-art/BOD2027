@@ -728,7 +728,11 @@ these are their fixes. No scoring math changed.
   check through it). *Still true and still a Kyle decision:* an index edit on Players re-derives
   final rounds (live index) — the only thing `round_money` freezes is the $ figure.
 - **The round winner is resolved in ONE place** (F-010): `compute.ts` `resolveRoundWinnerIds()`
-  (top points → countback on that round → shared only if unbreakable). `money.ts`
+  (top points → countback on that round → shared only if unbreakable). **The round countback is
+  hardest hole to easiest** (Kyle 2026-12-11): holes in stroke-index order, more points on the
+  first that differs wins (`tiebreak.ts` `strokeIndexOrder` / `compareStrokeIndexCountback`;
+  a shortened round uses only counted holes). The overall championship countback is unchanged
+  (back-nine windows, `countbackHoleStages`). `money.ts`
   `resolveRoundWinner` and the recap's `winners` both read it; `RecapVM.onCountback` drives
   "takes the Red on countback" / "on countback" in the Winner · pays fact. While a round is
   live, level players still share the lead.

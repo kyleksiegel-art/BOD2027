@@ -66,14 +66,15 @@ describe('buildRoundReport narrative', () => {
 
   it('a tie the countback cannot split is shared, never a win', () => {
     const { vm, text } = body([
+      // Level on every hole, so a hardest-to-easiest countback can't split them.
       { name: 'Jon Aronson', strokes: 0, pts: par({ 3: 3, 7: 1 }) },
-      { name: 'Kyle Siegel', strokes: 4, pts: par({ 4: 3, 8: 1 }) },
+      { name: 'Kyle Siegel', strokes: 4, pts: par({ 3: 3, 7: 1 }) },
       { name: 'Adam Hersh', strokes: 0, pts: par({ 5: 1 }) },
       { name: 'Chris Denove', strokes: 8, pts: par({ 11: 1, 12: 1 }) },
     ])
     expect(vm.kind).toBe('shared')
     expect(vm.headline).toBe('Jon and Kyle share the Red.')
-    expect(text[0]).toBe('Jon and Kyle finished level on 36 points, and the countback could not split them. The lead changed hands twice along the way.')
+    expect(text[0]).toBe('Jon and Kyle finished level on 36 points, and the countback could not split them.')
     expect(text.join(' ')).not.toMatch(/\bwon\b|\bwins\b|by 0/)
   })
 
@@ -84,8 +85,9 @@ describe('buildRoundReport narrative', () => {
       { name: 'Adam Hersh', strokes: 0, pts: par({ 5: 0, 9: 3, 14: 1 }) },
       { name: 'Chris Denove', strokes: 8, pts: par({ 4: 1, 8: 1, 11: 0, 18: 3 }) },
     ])
-    expect(vm.headline).toBe('Kyle edges Jon on countback.')
-    expect(text[0]).toBe('Kyle and Jon finished level on 37 points, and Kyle took it on countback.')
+    // Hardest hole first: the Red's SI 1 is the 15th, Jon 3 v Kyle 2 → Jon.
+    expect(vm.headline).toBe('Jon edges Kyle on countback.')
+    expect(text[0]).toBe('Jon and Kyle finished level on 37 points, and Jon took it on countback.')
     expect(text.join(' ')).not.toContain('by 0')
   })
 

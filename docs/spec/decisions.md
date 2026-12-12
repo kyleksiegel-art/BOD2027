@@ -865,3 +865,11 @@ live from `players`, for every round including final ones, and nothing locks it;
 always a pre-trip process (the audit ruling: keep the live index, lock it by agreement). The
 sentence now says the index is agreed before the first round and that a correction rescores
 every round, finished ones included. No code change.
+
+## Round countback: hardest hole to easiest (Kyle, 2026-12-11)
+
+A points tie for a single round is now broken by walking that round's holes in stroke-index
+order (No. 1 handicap hole first). The player with more Stableford points on the first hole
+where they differ wins the round; level on every hole → the round is shared and its money split.
+A shortened round counts back over its counted holes only. This replaces the back-nine windows
+(10–18, 13–18, 16–18, 18) for rounds only; the overall championship tiebreak is unchanged.
