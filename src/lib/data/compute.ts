@@ -14,6 +14,8 @@ import {
   tallyHolesWon,
   compareOverall,
   compareCountback,
+  compareStrokeIndexCountback,
+  strokeIndexOrder,
   compareBestRounds,
   DEFAULT_COUNTBACK_ROUND_ORDER,
 } from '@/lib/scoring'
@@ -28,7 +30,6 @@ import type {
   StandingRow,
   HoleNetCell,
   CountbackRound,
-  CountbackContext,
   OverallTiebreakContext,
 } from '@/lib/scoring'
 import type {
@@ -256,10 +257,10 @@ export function buildRoundDetail(roundNumber: number, dbData: Db): RoundDetailVM
 
 // ── Round winner ─────────────────────────────────────────────────────────────
 /**
- * Who wins THIS round: top points, a tie broken by a countback on this round (holes 10–18,
- * 13–18, 16–18, 18 — or the shortened-round windows), and only a tie the countback cannot
- * split is shared. This is the ONE place that rule lives: the Money page pays off it and the
- * recap card names its winner from it, so the two can never disagree (audit F-010 — the
+ * Who wins THIS round: top points, a tie broken by a countback on this round, hardest hole
+ * to easiest (stroke index 1 first; more points on the first hole that differs wins — Kyle,
+ * 2026-12-11), and only a tie the countback cannot split is shared. This is the ONE place
+ * that rule lives: the Money page pays off it and the recap card names its winner from it, so the two can never disagree (audit F-010 — the
  * recap used to name everyone tied on points while Money paid the countback winner).
  */
 export function resolveRoundWinnerIds(detail: RoundDetailVM): { ids: string[]; onCountback: boolean } {
@@ -276,17 +277,12 @@ export function resolveRoundWinnerIds(detail: RoundDetailVM): { ids: string[]; o
     for (const hr of p.holeResults) m.set(hr.holeNumber, hr.points ?? 0)
     pointsByPlayerHole.set(p.playerId, m)
   }
-  const rn = detail.round.round_number
-  const round: CountbackRound = {
-    roundNumber: rn,
-    status: detail.round.status,
-    holesCounted: detail.holesCounted,
-    pointsByPlayerHole,
-  }
-  const ctx: CountbackContext = { rounds: new Map([[rn, round]]), roundOrder: [rn] }
-  const order = [...tied].sort((a, b) => compareCountback(a, b, ctx).cmp)
+  const holeOrder = strokeIndexOrder(detail.holes, detail.holesCounted)
+  const cmp = (a: string, b: string): number =>
+    compareStrokeIndexCountback(pointsByPlayerHole.get(a)!, pointsByPlayerHole.get(b)!, holeOrder)
+  const order = [...tied].sort(cmp)
   const winner = order[0]
-  const ids = order.filter((id) => id === winner || compareCountback(winner, id, ctx).cmp === 0)
+  const ids = order.filter((id) => id === winner || cmp(winner, id) === 0)
   return { ids, onCountback: ids.length < tied.length }
 }
 

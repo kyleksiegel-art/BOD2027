@@ -10,8 +10,9 @@ import type { PlayerRow, CourseRow, TeeRow, HoleRow, RoundRow, RoundPlayerRow, S
 //
 // Two scratch players on an all-par-4 course (index 0 → net == gross → par 2, birdie 3,
 // bogey 1). A birdies the 1st and bogeys the 18th; B birdies the 2nd and bogeys the 17th:
-// both 36 points, level on 10–18 (17), 13–18 (11) and 16–18 (5); the 18th alone decides it,
-// A 1 v B 2 → B wins the round on countback.
+// both 36 points. The round countback runs hardest hole to easiest (Kyle 2026-12-11). Here
+// stroke index = hole number, so SI 1 is the 1st: A 3 v B 2 → A wins on countback. (The old
+// back-nine countback would have given it to B on the 18th — this fixture tells them apart.)
 
 const A = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 const B = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
@@ -57,17 +58,32 @@ describe('round winner on a points tie', () => {
   it('the recap names the countback winner alone, and Money pays the same player', () => {
     const db = makeDb('final')
     const detail = buildRoundDetail(1, db)!
-    expect(resolveRoundWinnerIds(detail)).toEqual({ ids: [B], onCountback: true })
+    expect(resolveRoundWinnerIds(detail)).toEqual({ ids: [A], onCountback: true })
 
     const recap = buildRoundRecap(1, db)!
     expect(recap.act).toBe('final')
-    expect(recap.winners.map((w) => w.name)).toEqual(['Kyle Siegel'])
+    expect(recap.winners.map((w) => w.name)).toEqual(['Jon Aronson'])
     expect(recap.onCountback).toBe(true)
     expect(recap.margin).toBe(0)
-    expect(recap.headline.map((s) => s.text).join('')).toBe('Kyle takes the Red on countback.')
+    expect(recap.headline.map((s) => s.text).join('')).toBe('Jon takes the Red on countback.')
 
     const money = resolveRoundWinner(detail)
-    expect(money?.playerIds).toEqual([B])
+    expect(money?.playerIds).toEqual([A])
+  })
+
+  it('the countback follows stroke index, not hole number', () => {
+    // Make the 2nd the hardest hole (SI 1) and the 1st SI 2: B's birdie on the 2nd decides it.
+    const db = makeDb('final')
+    db.holes = db.holes.map((h) =>
+      h.hole_number === 1 ? { ...h, stroke_index: 2 } : h.hole_number === 2 ? { ...h, stroke_index: 1 } : h,
+    )
+    expect(resolveRoundWinnerIds(buildRoundDetail(1, db)!)).toEqual({ ids: [B], onCountback: true })
+  })
+
+  it('level on every hole → the round is shared', () => {
+    const db = makeDb('final')
+    db.scores = db.scores.map((s) => ({ ...s, gross_strokes: 4 }))
+    expect(resolveRoundWinnerIds(buildRoundDetail(1, db)!)).toEqual({ ids: [A, B], onCountback: false })
   })
 
   it('while the round is live, players level on points still share the lead', () => {

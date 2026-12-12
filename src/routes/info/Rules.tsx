@@ -139,9 +139,10 @@ export default function Rules() {
         </p>
         <p>
           A <strong className="font-semibold text-paper">round winner</strong> tie is broken by a
-          countback on that round, then split. A round that’s abandoned is skipped; a round cut short
-          counts only the holes everyone finished, and the countback falls back to the last holes
-          played.
+          countback on that round, hardest hole to easiest: the No. 1 handicap hole first, then
+          No. 2, and so on. More points on the first hole where they differ wins the round. If
+          every hole is level, the round is split. A round cut short counts back over only the
+          holes that count.
         </p>
       </Section>
     </Page>

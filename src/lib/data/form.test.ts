@@ -183,9 +183,10 @@ describe('buildPlayerForm', () => {
 
   it('places a countback loser behind the winner, and says so', () => {
     const db = makeDb()
-    // Level at 36 in R1: P1 swaps the two doubles for one bogey on 4 and keeps the birdie on 18.
-    // Back nine 19–18 → P1 takes the round on countback.
-    db.scores = [...db.scores.filter((sc) => !(sc.round_id === R1 && sc.player_id === P1)), ...scoresFor(P1, R1, 18, { 4: 1, 18: -1 })]
+    // Level at 36 in R1: P1 birdies the 4th and bogeys the 18th; P2 pars everything. The
+    // countback runs hardest hole first (SI = hole number here): level on SI 1–3, then the 4th,
+    // 3 v 2 → P1 takes the round on countback.
+    db.scores = [...db.scores.filter((sc) => !(sc.round_id === R1 && sc.player_id === P1)), ...scoresFor(P1, R1, 18, { 4: -1, 18: 1 })]
     const forms = buildPlayerForm(db)
     expect(forms.get(P1)!.strips[1].result).toMatchObject({ place: 1, won: true, onCountback: true, label: 'Won' })
     expect(forms.get(P2)!.strips[1].result).toMatchObject({ place: 2, tie: false, won: false, onCountback: true, label: '2nd' })

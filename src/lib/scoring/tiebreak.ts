@@ -136,6 +136,46 @@ export function compareCountback(a: string, b: string, ctx: CountbackContext): C
   return { cmp: 0, roundNumber: null, holes: null }
 }
 
+// ---------------------------------------------------------------------------
+// Single-round countback — hardest hole to easiest (Kyle, 2026-12-11)
+// ---------------------------------------------------------------------------
+
+/** One hole for the stroke-index countback. */
+export interface SiHole {
+  holeNumber: number
+  strokeIndex: number
+}
+
+/**
+ * The counted holes of a round, hardest first: stroke index 1, then 2, and so on. Holes past
+ * a shortened round's cutoff are left out, so the countback uses only holes that count.
+ */
+export function strokeIndexOrder(holes: readonly SiHole[], holesCounted: number): number[] {
+  return holes
+    .filter((h) => h.holeNumber <= holesCounted)
+    .sort((x, y) => x.strokeIndex - y.strokeIndex || x.holeNumber - y.holeNumber)
+    .map((h) => h.holeNumber)
+}
+
+/**
+ * Break a tie for a single round: walk the holes hardest to easiest (stroke index order) and
+ * the player with more points on the first hole where they differ ranks ahead. A missing hole
+ * counts as 0 points. Returns < 0 when `a` ranks ahead, > 0 when `b` does, 0 if every hole is
+ * level. Not used for the overall championship, which keeps its own chain.
+ */
+export function compareStrokeIndexCountback(
+  aPoints: ReadonlyMap<number, number>,
+  bPoints: ReadonlyMap<number, number>,
+  holeOrder: readonly number[],
+): number {
+  for (const h of holeOrder) {
+    const pa = aPoints.get(h) ?? 0
+    const pb = bPoints.get(h) ?? 0
+    if (pa !== pb) return pb - pa
+  }
+  return 0
+}
+
 export interface CountbackResolution {
   order: string[] // tied players, best-to-worst after countback
   resolved: boolean // false => an unbreakable tie remains at the top (declare a tie)
