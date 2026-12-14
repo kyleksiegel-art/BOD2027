@@ -138,10 +138,10 @@ function HandicapCard({ settings, disabled }: { settings: AdminSettingsVM; disab
 }
 
 // Defaults match the trip's money sheet, used when a value hasn't been set yet.
-const DEFAULT_BUY_IN_CENTS = 25000
-const DEFAULT_FIRST_CENTS = 60000
-const DEFAULT_SECOND_CENTS = 20000
-const DEFAULT_ROUND_CENTS = 5000
+const DEFAULT_BUY_IN_CENTS = 20000
+const DEFAULT_FIRST_CENTS = 35000
+const DEFAULT_SECOND_CENTS = 15000
+const DEFAULT_ROUND_CENTS = 7500
 
 function PurseCard({ settings, disabled }: { settings: AdminSettingsVM; disabled: boolean }) {
   const { busy, report, run } = useAdminAction()
@@ -196,8 +196,9 @@ function PurseCard({ settings, disabled }: { settings: AdminSettingsVM; disabled
         </Button>
         <p className="mt-2 text-[0.78rem] leading-relaxed text-paper-faint">
           The Money page reconciles buy-ins against the payouts: 1st + 2nd + (round winner ×
-          counting rounds) should equal the buy-in per man × players. Closest-to-pin is still
-          entered here but paid separately, outside the app.
+          counting rounds) should equal the buy-in per man × players. Enter the prize buy-in
+          only: the $50 each toward the trophy and closest-to-pin are paid separately, outside the
+          app.
         </p>
       </div>
       <Report report={report} />

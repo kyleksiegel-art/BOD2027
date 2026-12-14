@@ -263,7 +263,8 @@ function Footnotes() {
     <section className="mt-10 space-y-1 border-t border-hair pt-4 text-[0.75rem] text-paper-faint">
       <p>
         Ties pool the tied places and split evenly; the remainder cent goes to the player higher in
-        the standings. Closest-to-pin is paid separately, outside this ledger.
+        the standings. Closest-to-pin and the $50 each
+        toward the trophy are paid separately, outside this ledger.
       </p>
     </section>
   )

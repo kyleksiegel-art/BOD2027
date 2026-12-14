@@ -61,7 +61,7 @@ describe('buildRadioCall', () => {
     expect(lines).toContain("[Kyle] Alright, I don't know that we needed to include that.")
     expect(lines).toContain('[Kyle] Hi, Kyle Siegel. Nice to meet you.')
     expect(lines).toContain("Here's the road ahead: the Red today, the Blue on Friday, the Black on Saturday and Bone Valley on Sunday.")
-    expect(lines).toContain('$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. Plus closest to the pin and shits, settled at the nineteenth hole, like gentlemen.')
+    expect(lines).toContain('$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. And a brand-new trophy, paid for by all four of you. Plus closest to the pin and shits, settled at the nineteenth hole, like gentlemen.')
     // Round 2's preview is not the trip opener.
     const r2 = { ...reportDb(ROUND_ONE), settings: [PURSE] }
     const second = r2.rounds.find((r) => r.round_number === 2)!
