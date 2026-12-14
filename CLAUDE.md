@@ -340,7 +340,7 @@ rights": say it's paid separately, outside the app / this ledger. `buildMoney` s
 - **Money page: `src/routes/Money.tsx`** — total purse + 1st/2nd/round-winner breakdown, buy-in
   reconciliation, per-round winner cards (no CTP section), per-player ledger, settlement.
 - **Settings: `SettingsEditor.tsx` "Money" card** — four dollar fields (buy-in, round winner,
-  1st, 2nd), defaulting to $250/$50/$600/$200. `purse_mode`/`purse_weights`/`ctp_carry_mode` are
+  1st, 2nd), defaulting to $200/$75/$350/$150 (Kyle 2026-12-14: $50 a man more goes to a trophy, collected outside the app like CTP). `purse_mode`/`purse_weights`/`ctp_carry_mode` are
   legacy settings the money model no longer reads (still valid in `rpc_upsert_settings`).
 
 Things that will bite if forgotten:

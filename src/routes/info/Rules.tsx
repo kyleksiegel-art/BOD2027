@@ -111,6 +111,11 @@ export default function Rules() {
           on the green and must make par or better to claim it. It’s paid separately, in person, and
           isn’t part of the buy-in purse.
         </p>
+        <p>
+          On top of the buy-in, everyone chips in{' '}
+          <strong className="font-semibold text-paper">$50 toward the new trophy</strong>. That’s
+          collected separately too, and the champion takes the trophy home.
+        </p>
       </Section>
 
       <Section title="Ties — Overall Championship">

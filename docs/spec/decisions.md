@@ -873,3 +873,11 @@ order (No. 1 handicap hole first). The player with more Stableford points on the
 where they differ wins the round; level on every hole → the round is shared and its money split.
 A shortened round counts back over its counted holes only. This replaces the back-nine windows
 (10–18, 13–18, 16–18, 18) for rounds only; the overall championship tiebreak is unchanged.
+
+## Money split revised: $200 prize buy-in + $50 trophy (Kyle 2026-12-14, Jon's ask)
+
+Each man still puts in $250, but only $200 is prize money in the app: 1st $350, 2nd $150,
+round winner $75 (× 4) = $800 = $200 × 4. The other $50 a man goes toward a new trophy and is
+collected outside the app, the same way CTP is paid. Chosen over a trophy line in the ledger to
+keep the money model unchanged. The hosted amounts are set in Admin → Settings → Money; the
+`SettingsEditor` defaults and the Rules/Money copy match.

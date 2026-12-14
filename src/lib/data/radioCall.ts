@@ -1780,6 +1780,10 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
       `[grand] ${pot > 0 ? `${dollars(pot)} on the line. ` : ''}${dollars(purse.champFirstCents)} for the champion, ${dollars(purse.champSecondCents)} for second${
         purse.roundWinnerCents > 0 ? `, and ${dollars(purse.roundWinnerCents)} to whoever wins each round` : ''
       }. ${pick([
+        '[proud] And a brand-new trophy, paid for by all four of you.',
+        '[warm] And this year, a brand-new trophy, paid for by all four of you.',
+        '[playful] And a brand-new trophy. All four of you chipped in, so all four of you think it is yours.',
+      ])} ${pick([
         '[playful] Plus closest to the pin and shits, settled at the nineteenth hole, like gentlemen.',
         '[warm] Closest to the pin and shits are settled in cash at the nineteenth hole, as tradition demands.',
         '[matter-of-fact] Closest to the pin and shits are settled separately, at the nineteenth hole.',
