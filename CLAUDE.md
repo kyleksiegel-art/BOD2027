@@ -1055,7 +1055,7 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   group's tee, par, stroke-index flavor, who gets a shot, par-3 CTP) → the finish → close.
   Final: the whole story minus "pars all round" filler, the week, what's next.
   **Round 1's preview is the trip opener** (`tournamentOpener`): the welcome, the field by FULL
-  name (the only place surnames are said, respelled via `SAY_AS`: only Denove → Den-oh-vee; Kyle says
+  name (the only place surnames are said, said as written (Kyle 2026-12-15 dropped the Den-oh-vee respelling: it sounded wrong); Kyle says
   Aronson and Siegel read fine as written), the four days, the whole purse. CTP is paid outside the app (never "pays nothing").
   `courseRef`: "the Red/Black/Blue" but plain "Bone Valley".
   **After the last round of the trip, `finalCall` hands off to `tripFinale`**: "in the books",
@@ -1290,6 +1290,15 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   "Kyle, Jon and Chris get A's. Adam, an F." On the back nine the grade comes once, then each
   reason by name ("Jon, a true eagle on the 18th."), the "But" dropped from Kyle's own; the "N
   better than the group" margin is said only for a grade held alone.
+- **Trophy finale + natural-wording pass** (2026-12-15, branch `radio-trophy-finale`). The finale
+  ends: the shits line → the new trophy presented by full name → Kyle ("Don't get too attached" /
+  "Yet!"; Kyle's own line as champion) → "Thank you, Streamsong" → the credit, which Kyle
+  cuts into with the catchphrase → "We've met, Kyle. All week." / "Same time next year, then."
+  12+ back, the booth closes alone. This replaces "And color commentator" and the goodbye pool.
+  **Never say who paid for the trophy, and never say the shits get settled or paid** (Kyle); the
+  shits themselves stay, as jokes, in the opener, two wrap sign-offs and the finale (asserted).
+  About 200 takes were reworded to sound spoken: full sentences over stat-line shorthand,
+  contractions, and livelier Kyle lines. Tests 311.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 
