@@ -56,12 +56,12 @@ describe('buildRadioCall', () => {
     db.settings = [{ key: 'purse_amounts', value: { buy_in_per_player_cents: 25000, champ_first_cents: 60000, champ_second_cents: 20000, round_winner_cents: 5000 } }]
     const { lines } = call(db)
     expect(lines[0]).toMatch(/welcome to the Board of Directors Classic/)
-    expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Den-oh-vee. Adam Hersh, inaugural champion.")
+    expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Denove. Adam Hersh, inaugural champion.")
     expect(lines).toContain('And Kyle Siegel. The only member of the field yet to win this championship. In fact, Siegel has never finished better than third.')
     expect(lines).toContain("[Kyle] Alright, I don't know that we needed to include that.")
     expect(lines).toContain('[Kyle] Hi, Kyle Siegel. Nice to meet you.')
     expect(lines).toContain("Here's the road ahead: the Red today, the Blue on Friday, the Black on Saturday and Bone Valley on Sunday.")
-    expect(lines).toContain('$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. And a brand-new trophy, paid for by all four of you. Plus closest to the pin and shits, settled at the nineteenth hole, like gentlemen.')
+    expect(lines).toContain('$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. And for the first time, a brand-new trophy goes to the champion. Plus closest to the pin, settled at the nineteenth hole, like gentlemen. And yes, the shits are on. All week.')
     // Round 2's preview is not the trip opener.
     const r2 = { ...reportDb(ROUND_ONE), settings: [PURSE] }
     const second = r2.rounds.find((r) => r.round_number === 2)!
@@ -147,18 +147,19 @@ describe('buildRadioCall', () => {
     expect(lines.some((l) => /Chris leads Kyle by 8|Chris on top, 8 ahead of Kyle/.test(l))).toBe(true)
   })
 
-  it('ends the trip after the last round: champion, standings, money, CTP king, the shits', () => {
+  it('ends the trip after the last round: champion, standings, money, CTP king', () => {
     const db = reportDb(ROUND_ONE, { ctp: { 6: 2, 8: 2, 14: 2, 16: 1 } })
     db.rounds = db.rounds.map((r) => (r.round_number === 1 ? r : { ...r, status: 'abandoned' as const }))
     db.settings = [PURSE]
     const { phase, lines } = call(db)
     expect(phase).toBe('final')
     expect(lines[0]).toBe("That's it. 18 holes. The Board of Directors Classic, twenty twenty-seven, is in the books.")
-    expect(lines).toContain('Chris Den-oh-vee is your champion!')
+    expect(lines).toContain('Chris Denove is your champion!')
     expect(lines).toContain('Final standings. Chris, 44. Kyle, 36. Jon, 31. Adam, 27.')
     expect(lines).toContain('$600 to the champion. $200 to Kyle.')
     expect(lines).toContain('And Adam Hersh! Last on the card, but with three closest to the pins, the closest to the pin king of Streamsong.')
-    expect(lines.join(' ')).toMatch(/And then there's the shits\./)
+    expect(lines.join(' ')).toMatch(/the shits/)
+    expect(lines.join(' ')).not.toMatch(/settl[a-z]* (up )?the shits|shits (are|is|get) (settled|paid)/)
     expect(lines.join(' ')).not.toMatch(/Next up/)
   })
 
@@ -176,7 +177,7 @@ describe('buildRadioCall', () => {
     expect(all).not.toMatch(/CTP|–|—|\.\s*\./)
     // Full names only on the trip's first tee (the field and its history), never mid-round.
     const midRound = [2, 6, 9, 12, 16, 18].flatMap((t) => buildRadioCall(live(t), '2027-02-04')!.script(() => 0.5)).join(' ')
-    expect(midRound).not.toMatch(/Aronson|Siegel|Hersh|Denove|Den-oh-vee/)
+    expect(midRound).not.toMatch(/Aronson|Siegel|Hersh|Denove/)
   })
 })
 
@@ -301,8 +302,8 @@ describe('the calls as a broadcast', () => {
     const takes = [0, 0.3, 0.6, 0.99].map((r) => buildRadioCall(db, r2.date)!.script(() => r))
     for (const lines of takes) expect(lines.filter((l) => l.startsWith(HOST)).length).toBe(1)
     // Kyle is 8 back of Chris after round 1 (Chris 44, Kyle 36).
-    expect(takes[0]).toContain("Kyle, 8 back of Chris. What's the plan?")
-    expect(takes[0]).toContain(HOST + 'A long way to go. Well, a medium way.')
+    expect(takes[0]).toContain("Kyle, you're 8 back of Chris. What's the plan?")
+    expect(takes[0]).toContain(HOST + "It's a long way. Well, a medium way.")
   })
 
   it('after a later round, the wrap says what the day did to the week', () => {
@@ -321,7 +322,7 @@ describe('the calls as a broadcast', () => {
     const { lines } = call(db, '2027-02-05')
     expect(lines).toContain('Kyle Siegel is your champion!')
     // Two true eagles that week. Chris's left the other three with zeros and won the round; Jon's came on the last, too late.
-    expect(lines).toContain('Play of the trip: Chris, a true eagle on the par-5 7th at the Red. Still talking about it.')
+    expect(lines).toContain("Play of the trip: Chris, a true eagle on the par-5 7th at the Red. We'll be talking about that one for a while.")
     // How the champion won the week, then a different angle on each of the others.
     expect(lines).toContain('Kyle did not lead the week until the last day. Eight back going into the Blue, and champion coming out of it.')
     expect(lines).toContain('Chris led the week after the Red and finished second. That one will sting.')
@@ -369,7 +370,7 @@ describe('variety', () => {
 
   it('labels the champions when the field is introduced, and nowhere else', () => {
     const lines = buildRadioCall(live(0), '2027-02-04')!.script(() => 0)
-    expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Den-oh-vee. Adam Hersh, inaugural champion.")
+    expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Denove. Adam Hersh, inaugural champion.")
     const db = reportDb(ROUND_ONE)
     db.rounds = db.rounds.map((r) => (r.round_number === 1 ? r : { ...r, status: 'abandoned' as const }))
     const finale = buildRadioCall(db, '2027-02-04')!.script(() => 0).join(' ')
