@@ -1,6 +1,6 @@
 RADIO CALL — PRETEND TRIP
 Seed 55, a live call after every hole. Regenerate: npm run radio:sim -- --seed 55
-Scores are invented. Courses, players, handicaps (seed values), tee times and the purse are the real seed data;
+Scores are invented. Courses, players, handicaps (seed values), and tee times are the real seed data, the purse is the live one;
 everyone plays the Black tees. Lines in [brackets] are context for you, not spoken. Times assume the phone's voice.
 PBP: is the play-by-play announcer, KYLE: is Kyle in the booth.
 
@@ -14,7 +14,7 @@ Kyle appears in 18 of them.
 PBP:  [grand] From the sand dunes of central Florida, good afternoon, and welcome to the Board of Directors Classic, twenty twenty-seven.
 PBP:  [grand] Four rounds. Four courses. Four days. [playful] And four men who have been talking about this trip for months.
 PBP:  [upbeat] The plan: the Red today, the Black on Friday, the Blue on Saturday and Bone Valley on Sunday. [playful] Stretch first.
-PBP:  [grand] $1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. And on top of the money, every round winner gets a collectible sports card, presented by Foundation Point Holdings, LLC. [playful] And a brand-new trophy for the champion. Somebody clear a shelf. [upbeat] Closest to the pin gets paid in cash, after the golf, over a drink. [laughs] And the shits. Always the shits.
+PBP:  [grand] $800 on the line. $350 for the champion, $150 for second, and $75 to whoever wins each round. And on top of the money, every round winner gets a collectible sports card, presented by Foundation Point Holdings, LLC. [playful] And a brand-new trophy for the champion. Somebody clear a shelf. [upbeat] Closest to the pin gets paid in cash, after the golf, over a drink. [laughs] And the shits. Always the shits.
 PBP:  [grand] Let's meet the field. [playful] Returning co-champions Jon Aronson and Chris Denove, who have been splitting the bragging rights ever since. [grand] Adam Hersh, inaugural champion.
 PBP:  [grand] And Kyle Siegel. The only member of the field yet to win this championship. [teasing] In fact, Siegel has never finished better than third.
 KYLE: [laughs] Alright, I don't know that we needed to include that.
@@ -200,7 +200,7 @@ PBP:  [measured] Then the 17th, a par 4 and the 18th, a par 5, to finish.
 PBP:  [excited] Jon has been caught and passed. Chris takes over on the 16th, 1 ahead. [confident] Adam sticks it closest. That one gets paid later.
 PBP:  [matter-of-fact] Through 16 on the Red.
 PBP:  [serious] Jon needs one on Chris to draw level, two to pass.
-PBP:  [matter-of-fact] Chris is in line for the $50 round prize.
+PBP:  [matter-of-fact] Chris is in line for the $75 round prize.
 PBP:  [measured] Then the 18th, a par 5, to finish.
 
 ──── 18. Round 1 · live, through 17  (49 words, ~19s) ────
@@ -220,7 +220,7 @@ PBP:  Coming up next, the 18th: a 505-yard par 5, the last hole of the round.
 PBP:  [upbeat] Round 1 on the Red is final, and we have highlights, lowlights, and a winner.
 PBP:  [relieved] Too close for comfort, but Jon wins round 1, 29 to 28 over Chris.
 PBP:  [matter-of-fact] Here are the numbers: Jon 29, Chris 28, Adam 27, Kyle 20.
-PBP:  [matter-of-fact] The $50 for the day goes to Jon.
+PBP:  [matter-of-fact] The $75 for the day goes to Jon.
 PBP:  [grand] And on top of the money, a sports card for Jon, presented by Foundation Point Holdings, LLC.
 PBP:  [wry] We had hoped to get Kyle's thoughts. Kyle's thoughts are not available.
 PBP:  [wry] Jon waited until the 18th to win it. Dramatic, and unnecessary.
@@ -231,7 +231,7 @@ PBP:  [mock serious] Back nine report cards. Jon and Adam get B's. Chris, a C. K
 PBP:  [deadpan] Kyle normally hands these out. Kyle isn't taking questions right now.
 PBP:  [chuckles] One for the blooper reel. [wincing] Chris made an 8 on the par-4 17th. An 8. [dry] We have the scorecard.
 PBP:  [serious] For the championship, it's Jon by 1 over Chris, three rounds still to come.
-PBP:  [measured] If it ended right now, Jon takes home $600 and Chris $200.
+PBP:  [measured] If it ended right now, Jon takes home $350 and Chris $150.
 PBP:  [matter-of-fact] Next up: the Black, at 10:33 AM.
 PBP:  [warm] That's the round. [wry] What happens on the course gets exaggerated at dinner.
 
@@ -426,7 +426,7 @@ PBP:  [matter-of-fact] 16 down on the Black.
 PBP:  [matter-of-fact] Jon and Adam pick up at the 16th. Kyle leads by 4.
 PBP:  [tense] For Chris, it's four to tie Kyle and five to take the round.
 PBP:  [excited] Big news on the week. Chris took the lead from Jon today, and now leads by 2, two rounds still to come.
-PBP:  [measured] $50 on the round, and Kyle is first in line.
+PBP:  [measured] $75 on the round, and Kyle is first in line.
 PBP:  [measured] Coming up, the 17th: a 189-yard par 3.
 PBP:  [upbeat] Closest to the pin is up for grabs.
 PBP:  [measured] Then the 18th, a par 5, to finish.
@@ -450,7 +450,7 @@ PBP:  Adam and Chris get a shot there.
 PBP:  [upbeat] That's a wrap on the Black. Let's run it back.
 PBP:  [impressed] Kyle made this look easy. 31 points, with Chris 7 back in second.
 PBP:  [matter-of-fact] The final board: Kyle 31, Chris 24, Jon 23, Adam 21.
-PBP:  [wry] $50 for Kyle. Easy money, apparently.
+PBP:  [wry] $75 for Kyle. Easy money, apparently.
 PBP:  [proud] And besides the money, the one thing you can't buy: a sports card for Kyle, presented by Foundation Point Holdings, LLC.
 PBP:  [upbeat] Kyle, you won the round. Anything to say?
 KYLE: [pause] [excited] Clear your schedule. This could take a while.
@@ -464,7 +464,7 @@ KYLE: [playful] Kyle gets an A. A true birdie on the 14th. Obviously. Jon, a B. 
 KYLE: [teasing] Chris, an F. Chris, see me after class.
 PBP:  [chuckles] From the blooper reel. [wincing] Adam made a 10 on the par-5 4th. A 10. [dry] We have the scorecard.
 PBP:  [measured] On the week, Jon and Chris are level on 52, and Jon is ahead on best single round.
-PBP:  [measured] If it ended right now, Jon takes home $600 and Chris $200.
+PBP:  [measured] If it ended right now, Jon takes home $350 and Chris $150.
 PBP:  [matter-of-fact] Next up: the Blue, at 10:35 AM.
 PBP:  [warm] That's the round.
 
@@ -655,7 +655,7 @@ PBP:  [measured] The Blue, 16 holes in.
 PBP:  [confident] Jon was the only one to solve the 16th: a birdie. The lead grows to 2. [matter-of-fact] Closest to the pin goes to Adam.
 PBP:  [serious] Adam needs two on Jon to draw level, three to pass.
 PBP:  [measured] On the week, Jon leads Chris by 4, one round still to come.
-PBP:  [confident] The $50 round prize is Jon's to lose.
+PBP:  [confident] The $75 round prize is Jon's to lose.
 PBP:  Next stop, the 17th: a 590-yard par 5.
 PBP:  Adam and Chris get a shot there.
 PBP:  [measured] Then the 18th, a par 4, to finish.
@@ -681,7 +681,7 @@ PBP:  Kyle, Adam and Chris get a shot there.
 PBP:  [measured] Round 3 on the Blue, in the books. Here's the story.
 PBP:  [measured] 30 apiece for Jon and Adam, and the tiebreak goes Jon's way. [wincing] Cruel game.
 PBP:  [matter-of-fact] Here are the numbers: Jon 30, Adam 30, Kyle 27, Chris 26.
-PBP:  [matter-of-fact] Jon collects the $50 round prize.
+PBP:  [matter-of-fact] Jon collects the $75 round prize.
 PBP:  [grand] The money comes with a sports card for Jon, presented by Foundation Point Holdings, LLC. [playful] No trades.
 PBP:  [curious] Kyle, your thoughts on the round?
 KYLE: [pause] [suspicious] Jon, on a countback. [laughs] I'd like to see the countback.
@@ -698,7 +698,7 @@ KYLE: [pause] [defensive] Grades are a construct.
 PBP:  [playful] Now for something less flattering. [wry] Three times Chris decided the hole had won. Fair enough.
 PBP:  [confident] Jon breaks the tie on the week and leads Kyle by 4.
 PBP:  [measured] One round to play.
-PBP:  [measured] If it ended right now, Jon takes home $600 and Kyle $200.
+PBP:  [measured] If it ended right now, Jon takes home $350 and Kyle $150.
 PBP:  [matter-of-fact] Next up: Bone Valley, at 8:28 AM.
 PBP:  [warm] That's the round. Tomorrow is a new day.
 
@@ -710,7 +710,7 @@ PBP:  [matter-of-fact] Tee time is 8:28 AM.
 PBP:  [serious] It's the last round of the trip. Everything is on the line.
 PBP:  [matter-of-fact] Chris gets eight shots, Adam six and Kyle four, and Jon plays off scratch.
 PBP:  [matter-of-fact] Jon has the week by 4 over Kyle, with 18 holes left in the trip. [teasing] Kyle has heard about it.
-PBP:  [measured] If it ended right now, Jon takes home $600 and Kyle $200.
+PBP:  [measured] If it ended right now, Jon takes home $350 and Kyle $150.
 PBP:  [curious] Kyle, you're 4 back of Jon. What's the plan?
 KYLE: [pause] [confident] Four back with eighteen to play. I like where I am.
 PBP:  First up, the 1st: a 390-yard par 4.
@@ -894,7 +894,7 @@ PBP:  [matter-of-fact] Through 16 on Bone Valley.
 PBP:  [confident] Adam sticks it closest on the 16th. That's the headline from a quiet hole.
 PBP:  [serious] For the championship: Jon leads Adam by 2, two holes to play. [tense] Adam needs two on Jon to draw level, three to win it outright.
 PBP:  [tense] Adam is up 2, but Jon is breathing down Adam's neck with two left.
-PBP:  [chuckles] Adam is already spending that $50.
+PBP:  [chuckles] Adam is already spending that $75.
 PBP:  Up ahead, the 17th: a 365-yard par 4.
 PBP:  Kyle, Adam and Chris get a shot there.
 PBP:  [measured] Then the 18th, a par 5, to finish.
@@ -924,10 +924,10 @@ PBP:  [tense] One point. 72 holes, and it comes down to one point.
 PBP:  [excited] Adam made it interesting. A net bogey on the 18th to a zero for Jon, and a 2-point lead for the week came down to 1. [sympathetic] One hole too few.
 PBP:  [measured] The week turned on the Blue. Jon went in front there and stayed in front.
 PBP:  [measured] Final standings. Jon, 108. Adam, 107. Kyle, 106. Chris, 106.
-PBP:  [matter-of-fact] $600 to the champion. $200 to Adam, who will be thinking about that one point until next February.
+PBP:  [matter-of-fact] $350 to the champion. $150 to Adam, who will be thinking about that one point until next February.
 PBP:  [curious] Kyle, a final word?
 KYLE: [laughs] Third. Consistency is a skill.
-PBP:  [matter-of-fact] Round by round: Jon took the Red and the Blue, Kyle took the Black and Adam took Bone Valley, at $50 a round.
+PBP:  [matter-of-fact] Round by round: Jon took the Red and the Blue, Kyle took the Black and Adam took Bone Valley, at $75 a round.
 PBP:  [grand] And on top of the money, every round winner takes home a sports card, presented by Foundation Point Holdings, LLC.
 PBP:  [upbeat] The shot of the week: Kyle, a true eagle on the par-5 14th at the Blue.
 PBP:  [measured] For Adam, the best day was the Blue, 30 points. [wry] The one to forget was the Black, 21.
