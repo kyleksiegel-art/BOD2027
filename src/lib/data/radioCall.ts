@@ -1783,7 +1783,7 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
         '[proud] And for the first time, a brand-new trophy goes to the champion.',
         '[grand] And this year, for the first time, the champion takes home a brand-new trophy.',
         '[playful] And a brand-new trophy for the champion. Somebody clear a shelf.',
-      ])} ${pick([
+      ])} [grand] Every round winner also gets a collectible sports card, presented by ${CARD_SPONSOR}. ${pick([
         '[playful] Plus closest to the pin, settled at the nineteenth hole, like gentlemen.',
         '[warm] Closest to the pin is settled in cash at the nineteenth hole, as tradition demands.',
         '[matter-of-fact] Closest to the pin is settled separately, at the nineteenth hole.',
@@ -1879,6 +1879,20 @@ function previewCall(c: Ctx, pick: Pick): string[] {
  * day, a word on everyone else, and one for the blooper reel. Everything is derived from the
  * holes; the winner is whoever `resolveRoundWinnerIds` names, as on the recap and Money.
  */
+const CARD_SPONSOR = 'Foundation Point Holdings, LLC'
+
+/** Every round winner gets a collectible sports card (Kyle 2026-12-16). Always with the sponsor, in full. */
+function sportsCard(pick: Pick, who: string): string {
+  return pick([
+    `[grand] And a collectible sports card for ${who}, presented by ${CARD_SPONSOR}.`,
+    `[proud] Also going home with ${who}: a collectible sports card, presented by ${CARD_SPONSOR}.`,
+    `[grand] And now, a special presentation. A collectible sports card for ${who}, presented by ${CARD_SPONSOR}. [playful] Keep it in the sleeve.`,
+    `[upbeat] Plus, for ${who}, the round winner's collectible sports card, presented by ${CARD_SPONSOR}. [chuckles] Mint condition.`,
+    `[grand] The round winner's collectible sports card goes to ${who}. It's presented by ${CARD_SPONSOR}. [playful] No trades.`,
+    `[proud] And the one you can't buy: a collectible sports card for ${who}, presented by ${CARD_SPONSOR}.`,
+  ])
+}
+
 function wrapShow(c: Ctx, pick: Pick): string[] {
   const n = c.n
   const fin = board(c, n)
@@ -1967,6 +1981,8 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
       ]),
     )
   }
+
+  if (winners.length > 0) out.push(sportsCard(pick, listOf(winners.map((p) => p.first))))
 
   // Kyle, asked about the round. Every wrap.
   out.push(...hostWrap(c, pick, winners))
@@ -2485,6 +2501,7 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
   if (roundWins.size > 0 && rounds.length > 1) {
     const parts = [...roundWins.entries()].map(([id, cs]) => `${short(id)} took ${listOf(cs)}`)
     out.push(`[matter-of-fact] Round by round: ${listOf(parts)}${purse.roundWinnerCents > 0 ? `, at ${dollars(purse.roundWinnerCents)} a round` : ''}.`)
+    out.push(`[grand] And every round winner takes home a collectible sports card, presented by ${CARD_SPONSOR}.`)
   }
 
   // ── The trip's highlight reel: every round's holes, read once ──
