@@ -96,7 +96,9 @@ function referenceDb(): Db {
   const rounds: RoundRow[] = all(CORE, /\('(e0000000-[^']+)',\s*(\d+),\s*'([\d-]+)',\s*'(c0000000-[^']+)',\s*'([^']+)',\s*'upcoming'\)/g).map((m) => ({
     id: m[1], round_number: Number(m[2]), date: m[3], course_id: m[4], tee_time: new Date(m[5].replace(/([+-]\d\d)$/, '$1:00')).toISOString(), status: 'upcoming', holes_counted: null, scores_epoch: 0,
   }))
-  const settings: SettingRow[] = all(CORE, /\('(\w+)',\s*'(.+?)'::jsonb\)/g).map((m) => ({ key: m[1], value: JSON.parse(m[2]) }))
+  // The seed's purse is the old one; the live settings are $200 in, $350 / $150 / $75 a round (Kyle 2026-12-14).
+  const PURSE = { buy_in_per_player_cents: 20000, champ_first_cents: 35000, champ_second_cents: 15000, round_winner_cents: 7500 }
+  const settings: SettingRow[] = all(CORE, /\('(\w+)',\s*'(.+?)'::jsonb\)/g).map((m) => ({ key: m[1], value: m[1] === 'purse_amounts' ? PURSE : JSON.parse(m[2]) }))
   return {
     players, courses, tees: [...tees.values()], holes: [...holes.values()], hole_yardages: [...yardages.values()],
     rounds, round_players: [], scores: [], ctp_results: [], settings,
@@ -263,7 +265,7 @@ if (SCAN > 0) {
   const out: string[] = [
     'RADIO CALL — PRETEND TRIP',
     `Seed ${SEED}${EVERY > 1 ? `, a live call every ${EVERY} holes` : ', a live call after every hole'}. Regenerate: npm run radio:sim -- --seed ${SEED}${EVERY > 1 ? ` --every ${EVERY}` : ''}`,
-    'Scores are invented. Courses, players, handicaps (seed values), tee times and the purse are the real seed data;',
+    'Scores are invented. Courses, players, handicaps (seed values), and tee times are the real seed data, the purse is the live one;',
     `everyone plays the ${TEE_NAME} tees. Lines in [brackets] are context for you, not spoken. Times assume the phone's voice.`,
     'PBP: is the play-by-play announcer, KYLE: is Kyle in the booth.',
     '',
