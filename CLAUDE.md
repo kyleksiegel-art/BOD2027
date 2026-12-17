@@ -1300,10 +1300,11 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   About 200 takes were reworded to sound spoken: full sentences over stat-line shorthand,
   contractions, and livelier Kyle lines. Tests 311.
 - **Round winners' sports card** (Kyle 2026-12-16, branch `radio-sports-card`): every round winner
-  gets a collectible sports card "presented by Foundation Point Holdings, LLC" (sponsor always in
-  full, `CARD_SPONSOR`). Said in the trip opener's purse line, in each wrap right after the round
-  prize (`sportsCard`), and once in the finale after "Round by round". Radio call only; the Money
-  and Rules pages don't mention it.
+  gets a sports card "presented by Foundation Point Holdings, LLC" (sponsor always in full,
+  `CARD_SPONSOR`) **on top of the round money, never instead of it**; every line says so. It is a
+  "collectible" sports card in the trip opener only, just a "sports card" in each wrap (`sportsCard`,
+  right after the round prize) and in the finale (after "Round by round"). Radio call only; the
+  Money and Rules pages don't mention it.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 

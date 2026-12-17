@@ -1778,12 +1778,12 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
   if (purse.champFirstCents > 0) {
     out.push(
       `[grand] ${pot > 0 ? `${dollars(pot)} on the line. ` : ''}${dollars(purse.champFirstCents)} for the champion, ${dollars(purse.champSecondCents)} for second${
-        purse.roundWinnerCents > 0 ? `, and ${dollars(purse.roundWinnerCents)} to whoever wins each round` : ''
+        purse.roundWinnerCents > 0 ? `, and ${dollars(purse.roundWinnerCents)} to whoever wins each round. And on top of the money, every round winner gets a collectible sports card, presented by ${CARD_SPONSOR}` : ''
       }. ${pick([
         '[proud] And for the first time, a brand-new trophy goes to the champion.',
         '[grand] And this year, for the first time, the champion takes home a brand-new trophy.',
         '[playful] And a brand-new trophy for the champion. Somebody clear a shelf.',
-      ])} [grand] Every round winner also gets a collectible sports card, presented by ${CARD_SPONSOR}. ${pick([
+      ])} ${pick([
         '[playful] Plus closest to the pin, settled at the nineteenth hole, like gentlemen.',
         '[warm] Closest to the pin is settled in cash at the nineteenth hole, as tradition demands.',
         '[matter-of-fact] Closest to the pin is settled separately, at the nineteenth hole.',
@@ -1881,15 +1881,18 @@ function previewCall(c: Ctx, pick: Pick): string[] {
  */
 const CARD_SPONSOR = 'Foundation Point Holdings, LLC'
 
-/** Every round winner gets a collectible sports card (Kyle 2026-12-16). Always with the sponsor, in full. */
+/**
+ * Every round winner gets a sports card ON TOP OF the round money, never instead of it
+ * (Kyle 2026-12-16), so every take says so. "Collectible" is said in the trip opener only. Always with the sponsor, in full.
+ */
 function sportsCard(pick: Pick, who: string): string {
   return pick([
-    `[grand] And a collectible sports card for ${who}, presented by ${CARD_SPONSOR}.`,
-    `[proud] Also going home with ${who}: a collectible sports card, presented by ${CARD_SPONSOR}.`,
-    `[grand] And now, a special presentation. A collectible sports card for ${who}, presented by ${CARD_SPONSOR}. [playful] Keep it in the sleeve.`,
-    `[upbeat] Plus, for ${who}, the round winner's collectible sports card, presented by ${CARD_SPONSOR}. [chuckles] Mint condition.`,
-    `[grand] The round winner's collectible sports card goes to ${who}. It's presented by ${CARD_SPONSOR}. [playful] No trades.`,
-    `[proud] And the one you can't buy: a collectible sports card for ${who}, presented by ${CARD_SPONSOR}.`,
+    `[grand] And on top of the money, a sports card for ${who}, presented by ${CARD_SPONSOR}.`,
+    `[proud] It's not just the money. ${who} also gets a sports card, presented by ${CARD_SPONSOR}.`,
+    `[grand] And along with the money, a special presentation. A sports card for ${who}, presented by ${CARD_SPONSOR}. [playful] Keep it in the sleeve.`,
+    `[upbeat] Plus, on top of the money, the round winner's sports card for ${who}, presented by ${CARD_SPONSOR}. [chuckles] Mint condition.`,
+    `[grand] The money comes with a sports card for ${who}, presented by ${CARD_SPONSOR}. [playful] No trades.`,
+    `[proud] And besides the money, the one thing you can't buy: a sports card for ${who}, presented by ${CARD_SPONSOR}.`,
   ])
 }
 
@@ -2501,7 +2504,7 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
   if (roundWins.size > 0 && rounds.length > 1) {
     const parts = [...roundWins.entries()].map(([id, cs]) => `${short(id)} took ${listOf(cs)}`)
     out.push(`[matter-of-fact] Round by round: ${listOf(parts)}${purse.roundWinnerCents > 0 ? `, at ${dollars(purse.roundWinnerCents)} a round` : ''}.`)
-    out.push(`[grand] And every round winner takes home a collectible sports card, presented by ${CARD_SPONSOR}.`)
+    out.push(`[grand] And on top of the money, every round winner takes home a sports card, presented by ${CARD_SPONSOR}.`)
   }
 
   // ── The trip's highlight reel: every round's holes, read once ──

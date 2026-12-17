@@ -61,7 +61,7 @@ describe('buildRadioCall', () => {
     expect(lines).toContain("[Kyle] Alright, I don't know that we needed to include that.")
     expect(lines).toContain('[Kyle] Hi, Kyle Siegel. Nice to meet you.')
     expect(lines).toContain("Here's the road ahead: the Red today, the Blue on Friday, the Black on Saturday and Bone Valley on Sunday.")
-    expect(lines).toContain('$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. And for the first time, a brand-new trophy goes to the champion. Every round winner also gets a collectible sports card, presented by Foundation Point Holdings, LLC. Plus closest to the pin, settled at the nineteenth hole, like gentlemen. And yes, the shits are on. All week.')
+    expect(lines).toContain('$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. And on top of the money, every round winner gets a collectible sports card, presented by Foundation Point Holdings, LLC. And for the first time, a brand-new trophy goes to the champion. Plus closest to the pin, settled at the nineteenth hole, like gentlemen. And yes, the shits are on. All week.')
     // Round 2's preview is not the trip opener.
     const r2 = { ...reportDb(ROUND_ONE), settings: [PURSE] }
     const second = r2.rounds.find((r) => r.round_number === 2)!
@@ -119,7 +119,7 @@ describe('buildRadioCall', () => {
       "Chris wins round 1, and it wasn't close. 44 points, 8 clear of Kyle.",
       'Final scores: Chris 44, Kyle 36, Jon 31, Adam 27.',
       "That's $50 to Chris.",
-      'And a collectible sports card for Chris, presented by Foundation Point Holdings, LLC.',
+      'And on top of the money, a sports card for Chris, presented by Foundation Point Holdings, LLC.',
       'Kyle, your thoughts on the round?',
       '[Kyle] Chris by 8. Not much to analyze.',
       'Chris took the lead on the 2nd and never gave it back. It got as big as 12 after the 11th.',
@@ -134,7 +134,7 @@ describe('buildRadioCall', () => {
     for (const r of [0.3, 0.6, 0.99]) {
       const take = buildRadioCall(db, '2027-02-04')!.script(() => r).join(' ')
       for (const name of ['Chris', 'Kyle', 'Jon', 'Adam']) expect(take).toContain(name)
-      expect(take).toMatch(/collectible sports card.*presented by Foundation Point Holdings, LLC\./)
+      expect(take).toMatch(/the money\b.*sports card.*presented by Foundation Point Holdings, LLC\./)
       expect(take).toMatch(/\$50/)
     }
   })
