@@ -8,7 +8,7 @@ Final standings: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106
 76 calls, 39 minutes of radio in all.
 Kyle appears in 19 of them.
 
-──── 1. Trip opener, first tee  (307 words, ~118s) ────
+──── 1. Trip opener, first tee  (309 words, ~119s) ────
 [Streamsong Red, 2027-02-04. Before the first tee shot.]
 
 PBP:  [grand] From the sand dunes of central Florida, good afternoon, and welcome to the Board of Directors Classic, twenty twenty-seven.
@@ -25,7 +25,7 @@ KYLE: [pause] [cheerful] Yeah, happy to be here. [dry] Big fan of your work up u
 PBP:  [curious] And what's your role this week, Kyle?
 KYLE: [pause] [proud] Host and color commentator.
 PBP:  [skeptical] Who decided that?
-KYLE: [pause] [excited] Hi, Kyle Siegel. Nice to meet you.
+KYLE: [pause] [excited] Hi, [pause] Kyle Siegel. [pause] Nice to meet you.
 PBP:  [matter-of-fact] Tee time is 1:10 PM.
 PBP:  [matter-of-fact] Chris gets eight shots, Adam six and Kyle four, and Jon plays off scratch.
 PBP:  [warm] No points on the board yet. Everybody still believes.
@@ -918,7 +918,7 @@ PBP:  [measured] Coming up, the 18th: a 545-yard par 5, the last hole of the tri
 PBP:  Chris gets a shot there.
 PBP:  [tense] The whole trip comes down to this. Strap in.
 
-──── 76. Trip finale  (348 words, ~134s) ────
+──── 76. Trip finale  (350 words, ~135s) ────
 [Hole 18 in, round finalized.]
 [Today: Adam 29, Kyle 28, Chris 28, Jon 26]
 [Week: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106]
@@ -944,6 +944,6 @@ PBP:  [teasing] Kyle, you've hosted, called the action and built the app. You ha
 KYLE: [laughs] Yet!
 PBP:  [warm] Four days. Four courses. 72 holes. [grand] Thank you, Streamsong.
 PBP:  [grand] This has been the Board of Directors Classic, twenty twenty-seven, presented by your host…
-KYLE: [pause] [excited] Hi, Kyle Siegel. Nice to meet you.
+KYLE: [pause] [excited] Hi, [pause] Kyle Siegel. [pause] Nice to meet you.
 PBP:  [laughs] We've met, Kyle. All week.
 KYLE: [laughs] Same time next year, then.
