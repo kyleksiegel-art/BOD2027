@@ -67,7 +67,7 @@ export function AnnualReport({ vm }: { vm: AnnualReportVM }) {
 
             {/* Final standings */}
             <div className="mt-6">
-              <span className="eyebrow block">Final standings · all four rounds</span>
+              <span className="eyebrow block">{`Final standings · ${vm.roundWinners.length === 4 ? "all four rounds" : `${vm.roundWinners.length} round${vm.roundWinners.length === 1 ? "" : "s"}`}`}</span>
               <ol className="mt-2.5 overflow-hidden rounded border border-hair">
                 {vm.standings.map((r) => (
                   <li

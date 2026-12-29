@@ -1,4 +1,5 @@
-import { buildRoundDetail, buildStandings, resolveRoundWinnerIds } from './compute'
+import { buildRoundDetail, buildStandings, resolveRoundWinnerIds, roundPurses } from './compute'
+import { currentLiveRoundNumber } from './currentRound'
 import { stripTags } from '@/lib/speech/tags'
 import type { Db, PlayerRoundVM } from './compute'
 import { buildFieldStory, shotOf, SHOT } from './fieldStory'
@@ -99,6 +100,12 @@ function listOf(items: string[]): string {
   if (items.length <= 1) return items[0] ?? ''
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
 }
+/** The trip's payouts, with the round prize as THIS round pays it (an abandoned round's share
+ *  is spread over the others, so it can be more than the setting). */
+const pursesFor = (c: { db: Db; roundNumber: number }) => ({
+  ...purseSettingsOf(c.db),
+  roundWinnerCents: roundPurses(c.db).get(c.roundNumber) ?? 0,
+})
 const dollars = (cents: number) => `$${Math.round(cents / 100)}`
 
 /**
@@ -107,7 +114,7 @@ const dollars = (cents: number) => `$${Math.round(cents / 100)}`
  */
 function focusRounds(db: Db, todayET: string): { roundNumber: number; preview: boolean }[] {
   const rounds = db.rounds.filter((r) => r.status !== 'abandoned').sort((a, b) => a.round_number - b.round_number)
-  const live = rounds.find((r) => r.status === 'in_progress')
+  const live = rounds.find((r) => r.round_number === currentLiveRoundNumber(rounds))
   if (live) return [{ roundNumber: live.round_number, preview: false }]
   const next = rounds.find((r) => r.status === 'upcoming')
   const lastFinal = rounds.filter((r) => r.status === 'final').pop()
@@ -229,8 +236,10 @@ function callFor(db: Db, focus: { roundNumber: number; preview: boolean }): Radi
     const spoken = lines.filter((l): l is string => !!l).map(forSpeech)
     const b = complete > 0 ? board(ctx, complete) : null
     const leader = b && b.leaders.length === 1 && b.gap > 0 ? b.leaders[0] : null
-    const text = spoken.join(' ')
-    const lead = leader && phase !== 'preview' && new RegExp(`\\b${leader.first}\\b`).test(text) && saysLead(text) ? { leaderId: leader.id, gap: b!.gap } : null
+    // Remembered only when one line really said it: this leader, by this much, today.
+    const says = (l: string) =>
+      new RegExp(`\\b${leader!.first}\\b`).test(l) && saysLead(l) && !/week|championship|trip/i.test(l) && new RegExp(`\\b(${b!.gap}|${words(b!.gap)})\\b`, 'i').test(l)
+    const lead = leader && phase !== 'preview' && spoken.some(says) ? { leaderId: leader.id, gap: b!.gap } : null
     return { lines: spoken, used, lead, spent: ctx.mem.fired }
   }
 }
@@ -452,7 +461,7 @@ function holeCall(c: Ctx, h: number, pick: Pick): string {
   return text
 }
 
-const an = (n: number) => (n === 8 || n === 11 || n === 18 ? 'an' : 'a')
+const an = (n: number) => (n === 8 || n === 11 || n === 18 || (n >= 80 && n < 90) ? 'an' : 'a')
 
 /** Players who went four over par or worse (gross, holed out) on a hole, worst first. */
 function blowUps(c: Ctx, h: number): { p: Pl; gross: number; over: number }[] {
@@ -503,11 +512,13 @@ function holeAction(c: Ctx, h: number, pick: Pick, skipZeros = false): string {
     const before = prev ? prev.gap : 0
     const tail =
       soleNow && prev && soleNow.id !== soleBefore?.id
-        ? `[excited] And with it, the lead: ${soleNow.first} is ${now.gap} in front.`
+        ? soleNow.id === big.p.id
+          ? `[excited] And with it, the lead: ${soleNow.first} is ${now.gap} in front.`
+          : `${soleNow.first} leads by ${now.gap} now.`
         : !soleNow
           ? `${lead}.`
           : soleNow.id === big.p.id
-            ? now.gap > before
+            ? now.gap > before && before > 0
               ? `The lead goes from ${before} to ${now.gap}.`
               : `${lead}.`
             : now.gap < before
@@ -563,6 +574,13 @@ function holeAction(c: Ctx, h: number, pick: Pick, skipZeros = false): string {
   }
   if (!soleNow && soleBefore) {
     const catchers = now.leaders.filter((p) => p.id !== soleBefore.id)
+    // Gone past, not caught: the old leader isn't even in the tie.
+    if (catchers.length === now.leaders.length)
+      return pick([
+        `[excited] ${listOf(catchers.map((p) => p.first))} both go past ${soleBefore.first} on the ${on} and share the lead.`,
+        `[tense] ${soleBefore.first} makes ${mine(soleBefore)} on the ${on} and loses the lead. ${listOf(catchers.map((p) => p.first))} share it now.`,
+        `[building excitement] New names at the top after the ${on}: ${listOf(catchers.map((p) => p.first))}, level, with ${soleBefore.first} looking up at them.`,
+      ].map((l) => (catchers.length === 2 ? l : l.replace(' both go past', ' all go past'))))
     return pick([
       `[excited] ${listOf(catchers.map((p) => p.first))} ${catchers.length === 1 ? 'has' : 'have'} caught ${soleBefore.first} on the ${on}. All square at the top.`,
       `[tense] The lead is gone. ${soleBefore.first} makes ${mine(soleBefore)} on the ${on}, and ${listOf(catchers.map((p) => p.first))} ${catchers.length === 1 ? 'pulls' : 'pull'} level.`,
@@ -648,7 +666,7 @@ function stretchReview(c: Ctx, phase: CallPhase, pick: Pick): string[] {
         `[confident] ${span}, nobody has been better than ${hot[0].p.first}: ${hot[0].s} points.`,
         `${span}, ${hot[0].p.first} leads the way with ${hot[0].s} points. [chuckles] Somebody check that scorecard.`,
         `[excited] ${span}, ${hot[0].p.first} has been the hottest player out here, with ${hot[0].s} points.`,
-        `${span}, ${hot[0].p.first} has piled up ${hot[0].s} points. [impressed] Nobody else is close to that pace.`,
+        `${span}, ${hot[0].p.first} has piled up ${hot[0].s} points.${rows[0].s - rows[1].s >= 3 ? ' [impressed] Nobody else is close to that pace.' : ''}`,
         `[impressed] ${span}, ${hot[0].p.first} has been playing a different golf course. ${hot[0].s} points.`,
         `[matter-of-fact] ${span}, ${hot[0].p.first} has the most points, ${hot[0].s}.`,
         `[confident] ${span}, the pace-setter has been ${hot[0].p.first}, with ${hot[0].s} points.`,
@@ -679,31 +697,8 @@ function stretchReview(c: Ctx, phase: CallPhase, pick: Pick): string[] {
       ]),
     )
   }
-  if (cold.s < rows[0].s && !hot.includes(cold)) {
-    const z = cold.z >= 3 ? `, including ${words(cold.z)} zeros` : ''
-    const quip = cold.z >= 3 ? pick([
-            ` [laughs] Somebody get ${cold.p.first} a drink.`,
-            ` [chuckles] ${cold.p.first} would like to speak to a manager.`,
-            ' [wincing] It has not been pretty.',
-            ` [chuckles] ${cold.p.first} has been searching for answers, and also golf balls.`,
-            ' [dry] We will not be showing the highlights.',
-            ` [wry] The good news for ${cold.p.first}: it can't get much worse. The bad news: it has before.`,
-            ` [laughs] ${cold.p.first} is considering a career in tennis.`,
-            ` [sympathetic] ${cold.p.first} is now playing for the stories.`,
-            ` [sympathetic] Somebody check on ${cold.p.first}.`,
-            ` [chuckles] ${cold.p.first} has seen more sand than a beach towel.`,
-            ' [dry] The swing coach has been notified.',
-            ` [wry] ${cold.p.first} is hoping the next nine has a sense of humor.`,
-            ` [mock serious] A moment of silence for ${cold.p.first}'s scorecard.`,
-            ` [sarcastic] ${cold.p.first} would like the record to show the greens are very fast.`,
-            '',
-          ]) : ''
-    lines.push(
-      phase === 'turn'
-        ? `${cold.p.first} brought up the rear with ${cold.s}${z}.${quip}`
-        : `${cold.p.first} has ${cold.s} in that stretch${z}.${quip}`,
-    )
-  }
+  // The birdies come before the last-place line: "That includes three true birdies" is about the
+  // leader, and read after it, it sounded like last place had made them.
   const birdieMan = rows.filter((r) => r.b >= 2).sort((a, b) => b.b - a.b)[0]
   if (birdieMan) {
     lines.push(
@@ -730,6 +725,31 @@ function stretchReview(c: Ctx, phase: CallPhase, pick: Pick): string[] {
             `[impressed] ${birdieMan.p.first} has ${words(birdieMan.b)} true birdies over that stretch. [chuckles] The index is looking nervous.`,
             `[matter-of-fact] ${birdieMan.p.first} made ${words(birdieMan.b)} true birdies in that stretch.`,
           ]),
+    )
+  }
+  if (cold.s < rows[0].s && !hot.includes(cold)) {
+    const z = cold.z >= 3 ? `, including ${words(cold.z)} zeros` : ''
+    const quip = cold.z >= 3 ? pick([
+            ` [laughs] Somebody get ${cold.p.first} a drink.`,
+            ` [chuckles] ${cold.p.first} would like to speak to a manager.`,
+            ' [wincing] It has not been pretty.',
+            ` [chuckles] ${cold.p.first} has been searching for answers, and also golf balls.`,
+            ' [dry] We will not be showing the highlights.',
+            ` [wry] The good news for ${cold.p.first}: it can't get much worse. The bad news: it has before.`,
+            ` [laughs] ${cold.p.first} is considering a career in tennis.`,
+            ` [sympathetic] ${cold.p.first} is now playing for the stories.`,
+            ` [sympathetic] Somebody check on ${cold.p.first}.`,
+            ` [chuckles] ${cold.p.first} has seen more sand than a beach towel.`,
+            ' [dry] The swing coach has been notified.',
+            ` [wry] ${cold.p.first} is hoping the next nine has a sense of humor.`,
+            ` [mock serious] A moment of silence for ${cold.p.first}'s scorecard.`,
+            ` [sarcastic] ${cold.p.first} would like the record to show the greens are very fast.`,
+            '',
+          ]) : ''
+    lines.push(
+      phase === 'turn'
+        ? `${cold.p.first} brought up the rear with ${cold.s}${z}.${quip}`
+        : `${cold.p.first} has ${cold.s} in that stretch${z}.${quip}`,
     )
   }
   if (phase === 'turn') {
@@ -1057,10 +1077,10 @@ function roundStakes(c: Ctx, pick: Pick): string[] {
             ? [
                 `[tense] ${L} leads ${S} by ${b.gap} with ${words(left)} to play. [dramatic] This one's going to the wire.`,
                 `[tense] ${L} is ${b.gap} up on ${S} with ${words(left)} left. [whispers] Nobody's breathing.`,
-                `[tense] ${L} is up ${b.gap}, ${S} is chasing, and there are ${words(left)} to go. [chuckles] Somebody's going to need a drink after this, either way.`,
+                `[tense] ${L} is up ${b.gap}, ${S} is chasing, and there ${left === 1 ? 'is' : 'are'} ${words(left)} to go. [chuckles] Somebody's going to need a drink after this, either way.`,
                 `[tense] ${L} and ${S}, separated by ${b.gap}, with ${words(left)} to play. [whispers] Hold your breath.`,
                 `[tense] ${L} is up ${b.gap}, but ${S} is breathing down ${L}'s neck with ${words(left)} left.`,
-                `[serious] ${L} has a ${b.gap}-point edge on ${S}, and ${words(left)} holes to hang on to it.`,
+                `[serious] ${L} has ${an(b.gap)} ${b.gap}-point edge on ${S}, and ${words(left)} holes to hang on to it.`,
                 `[serious] It's ${L} by ${b.gap} over ${S}, and ${words(left)} holes to settle it.`,
                 `[tense] ${L} leads ${S} by ${b.gap}, ${words(left)} to go. [whispers] Nobody look at the scorecard.`,
               ]
@@ -1069,13 +1089,13 @@ function roundStakes(c: Ctx, pick: Pick): string[] {
                 `[building excitement] It's ${L} by a nose, ${b.gap} clear of ${S} with ${words(left)} to go.`,
                 `[tense] ${L} is in front, but ${S} is right there, ${b.gap} back with ${words(left)} to play.`,
                 `[tense] Tight one. ${L} is up ${b.gap} on ${S} with ${words(left)} holes left.`,
-                `[serious] ${L} leads ${S} by ${b.gap}. One bad bounce wipes that out, and there are ${words(left)} holes for it to happen.`,
+                `[serious] ${L} leads ${S} by ${b.gap}. One bad bounce wipes that out, and there ${left === 1 ? 'is' : 'are'} ${words(left)} holes for it to happen.`,
                 `[matter-of-fact] ${L} leads by ${b.gap} over ${S}, ${words(left)} to play.`,
                 `[measured] ${L} is ${b.gap} up on ${S} with ${words(left)} to play. Plenty of golf left.`,
                 `[measured] ${L} edges ${S} by ${b.gap}. ${cap(words(left))} holes is a long time.`,
                 `[tense] Just ${b.gap} between ${L} and ${S}, ${words(left)} to play.`,
                 `[tense] ${L} has the slimmest of leads, ${b.gap} over ${S}.`,
-                `[measured] ${L} leads, ${S} trails by ${b.gap}, and there are ${words(left)} holes for that to change.`,
+                `[measured] ${L} leads, ${S} trails by ${b.gap}, and there ${left === 1 ? 'is' : 'are'} ${words(left)} holes for that to change.`,
                 `[matter-of-fact] ${L} is ahead of ${S} by ${b.gap}.`,
               ],
         ),
@@ -1083,15 +1103,15 @@ function roundStakes(c: Ctx, pick: Pick): string[] {
     } else if (b.gap <= 6) {
       lines.push(
         pick([
-          `[measured] ${L} leads by ${b.gap} over ${S}, ${words(left)} to play. [serious] Not safe. Not even close to safe.`,
-          `[measured] ${L} has a ${b.gap} point cushion over ${S}, ${words(left)} to play. [wry] Cushions deflate.`,
+          `[measured] ${L} leads by ${b.gap} over ${S}, ${words(left)} to play.${left > 1 ? ' [serious] Not safe. Not even close to safe.' : ''}`,
+          `[measured] ${L} has ${an(b.gap)} ${b.gap} point cushion over ${S}, ${words(left)} to play. [wry] Cushions deflate.`,
           `[serious] ${L} is up ${b.gap}. ${S} needs a run, and has ${words(left)} holes to find one.`,
           `[wry] ${L} leads by ${b.gap}. ${S} is doing the math, and so is ${L}.`,
-          `[matter-of-fact] ${L} leads by ${b.gap}, ${S} is the nearest, and there are ${words(left)} to play.`,
-          `[measured] ${L} has a ${b.gap} point lead on ${S}. A good start, not a finish.`,
-          `[matter-of-fact] ${S} trails ${L} by ${b.gap} with ${words(left)} to play, and needs a couple of good holes.`,
+          `[matter-of-fact] ${L} leads by ${b.gap}, ${S} is the nearest, and there ${left === 1 ? 'is' : 'are'} ${words(left)} to play.`,
+          `[measured] ${L} has ${an(b.gap)} ${b.gap} point lead on ${S}.${left > 6 ? ' A good start, not a finish.' : ''}`,
+          `[matter-of-fact] ${S} trails ${L} by ${b.gap} with ${words(left)} to play${left > 2 ? ', and needs a couple of good holes' : ''}.`,
           `[confident] ${L} is ${b.gap} up, and ${S} is the one giving chase.`,
-          `[confident] ${L} holds a ${b.gap}-point lead over ${S}, with ${words(left)} holes to protect it.`,
+          `[confident] ${L} holds ${an(b.gap)} ${b.gap}-point lead over ${S}, with ${words(left)} holes to protect it.`,
           `[serious] ${b.gap} points separate ${L} and ${S}. Close enough to feel it, far enough to worry.`,
           `[matter-of-fact] ${L} leads ${S} by ${b.gap}, ${words(left)} to go.`,
         ]),
@@ -1108,7 +1128,7 @@ function roundStakes(c: Ctx, pick: Pick): string[] {
           `[confident] ${L} is ${b.gap} clear with ${words(left)} left. Start the engraving. [chuckles] Lightly, in pencil.`,
           `[confident] ${b.gap} points up, ${words(left)} to play. ${L} can see the finish line from here.`,
           `[confident] ${L} has this one in hand, ${b.gap} clear with ${words(left)} to go.`,
-          `[matter-of-fact] ${L} leads by ${b.gap}. The math says it's over. [wry] The group says nothing is over.`,
+          `[matter-of-fact] ${L} leads by ${b.gap}. The math says it's all but over. [wry] The group says nothing is over.`,
           `[serious] ${L} by ${b.gap}, ${words(left)} to play. Only a disaster can stop this now.`,
           `[matter-of-fact] ${L} leads by ${b.gap} with ${words(left)} to go.`,
         ]),
@@ -1119,7 +1139,7 @@ function roundStakes(c: Ctx, pick: Pick): string[] {
           `[impressed] ${L} is running away with it, ${b.gap} clear of ${S}.`,
           `[matter-of-fact] ${L} leads by ${b.gap}. ${S} is the closest thing to a challenger.`,
           `[confident] ${L} is ${b.gap} clear. Everybody else is fighting for second.`,
-          `[confident] ${L} has opened up a ${b.gap} point lead. [teasing] ${S}, the floor is yours.`,
+          `[confident] ${L} has opened up ${an(b.gap)} ${b.gap} point lead. [teasing] ${S}, the floor is yours.`,
           `[matter-of-fact] ${L} leads by ${b.gap} over ${S}.`,
           `[impressed] ${L} has pulled clear, ${b.gap} ahead of ${S}.`,
           `[matter-of-fact] ${L} leads by ${b.gap}. [sympathetic] ${S} is going to need some help.`,
@@ -1133,7 +1153,7 @@ function roundStakes(c: Ctx, pick: Pick): string[] {
     if (b.leaders.length === 1 && b.spread <= 4 && c.players.length > 2)
       lines.push(pick([`[building excitement] All ${words(c.players.length)} are within ${b.spread}. Anybody's round.`, `[tense] Only ${b.spread} points from first to last. Nobody is out of this.`, `[upbeat] First to last, ${b.spread} points. Wide open.`, `[building excitement] Just ${b.spread} points separate the whole field. One good hole and everything changes.`, `[confident] The whole field is within ${b.spread}. Nobody is out of it.`, `[upbeat] Top to bottom, the gap is just ${b.spread}. Anybody's day.`, `[tense] Last place is only ${b.spread} back. Nobody is safe, nobody is done.`, `[matter-of-fact] Everyone is within ${b.spread} of the lead.`]))
   }
-  const purse = purseSettingsOf(c.db)
+  const purse = pursesFor(c)
   if (purse.roundWinnerCents > 0 && left <= 9) {
     lines.push(
       b.leaders.length === 1
@@ -1181,13 +1201,15 @@ function weekStakes(c: Ctx, pick: Pick, finished: boolean): string[] {
   const hadRounds = c.roundNumber > 1 && before[0].t > 0
   const oldLeader = hadRounds && before[0].t > before[1].t ? before[0].r : null
 
+  // Everyone level at the top, not just the first two listed.
+  const levelNames = listOf(st.rows.filter((r) => r.total === a.total).map((r) => first(r.name)))
   if (!lead || a.total === b.total) {
     // Level on points: say who the tiebreaker favours.
     const how = lead ? st.tiebreakNote?.match(/leads on (.*)\.$/)?.[1] : null
     lines.push(
       how
-        ? `[measured] On the week, ${first(a.name)} and ${first(b.name)} are level on ${a.total}, and ${first(a.name)} is ahead on ${how}.`
-        : `[measured] On the week, ${first(a.name)} and ${first(b.name)} are level on ${a.total}.`,
+        ? `[measured] On the week, ${levelNames} are level on ${a.total}, and ${first(a.name)} is ahead on ${how}.`
+        : `[measured] On the week, ${levelNames} are level on ${a.total}.`,
     )
     lines.push(
       pick([
@@ -1204,7 +1226,9 @@ function weekStakes(c: Ctx, pick: Pick, finished: boolean): string[] {
     const holesLeft = c.n - c.complete
     const left =
       after > 0
-        ? `, ${plural(after, 'round')} still to come`
+        ? c.edge === 0 && !finished
+          ? `, ${plural(after + 1, 'round')} to play` // on the first tee, today's still counts
+          : `, ${plural(after, 'round')} still to come`
         : finished || holesLeft <= 0
           ? ''
           : holesLeft === 1
@@ -1213,7 +1237,7 @@ function weekStakes(c: Ctx, pick: Pick, finished: boolean): string[] {
     if (oldLeader && oldLeader.playerId !== a.playerId && !finished) {
       lines.push(`[excited] Big news on the week. ${first(a.name)} took the lead from ${first(oldLeader.name)} today, and now leads by ${gap}${left}.`)
     } else if (roundLeader.length === 1 && roundLeader[0].id !== a.playerId && !finished) {
-      lines.push(`[measured] ${roundLeader[0].first} is winning the day, but ${first(a.name)} still leads the week, ${gap} clear of ${first(b.name)}${left}.`)
+      lines.push(`[measured] ${roundLeader[0].first} is winning the day, but ${first(a.name)} ${oldLeader?.playerId === a.playerId ? 'still leads' : 'leads'} the week, ${gap} clear of ${first(b.name)}${left}.`)
     } else {
       lines.push(
         finished && after === 0
@@ -1237,7 +1261,7 @@ function weekStakes(c: Ctx, pick: Pick, finished: boolean): string[] {
       )
     }
   }
-  const purse = purseSettingsOf(c.db)
+  const purse = pursesFor(c)
   const third = st.rows[2]
   if (lead && purse.champFirstCents > 0 && (after === 0 || finished) && (!third || third.position !== b.position)) {
     lines.push(
@@ -1280,9 +1304,13 @@ function weekWrap(c: Ctx, pick: Pick): string[] | null {
         `[excited] And the week has a new leader. ${A} started the day ${was} behind ${Old} and ends it ${gap} in front${B === Old ? '' : ` of ${B}`}.`,
         `[excited] Big movement on the week. ${Old} came in leading. Now it's ${A} out front, ${gap} clear${B === Old ? '' : ` of ${B}`}.`,
         `[building excitement] Moving day. ${A} was ${was} back this morning and is ${gap} up tonight. ${Old} has been passed.`, `[dramatic] ${Old} had the lead this morning and does not have it now. ${A} is in front on the week by ${gap}.`, `[excited] The week has flipped. ${A}, ${was} behind at breakfast, now leads by ${gap}.`,
-        `[excited] Change at the top of the week: ${A} wipes out a ${was}-point deficit to ${Old} and leads${B === Old ? '' : ` ${B}`} by ${gap}.`,
+        `[excited] Change at the top of the week: ${A} wipes out ${an(was)} ${was}-point deficit to ${Old} and leads${B === Old ? '' : ` ${B}`} by ${gap}.`,
       ]),
     )
+  } else if (!oldSole && before.find((x) => x.r.playerId === a.playerId)!.t < before[0].t) {
+    // The lead was shared this morning, and not by the player who has it now.
+    const tied = listOf(before.filter((x) => x.t === before[0].t).map((x) => first(x.r.name)))
+    lines.push(pick([`[excited] ${tied} came in sharing the week. [impressed] ${A} went past them, and leads ${B} by ${gap}.`, `[building excitement] ${tied} were level at the top this morning. Now it's ${A}, by ${gap} over ${B}.`]))
   } else if (!oldSole) {
     lines.push(pick([`[building excitement] The week was level coming in. It isn't now: ${A} leads ${B} by ${gap}.`, `[confident] ${A} breaks the tie on the week and leads ${B} by ${gap}.`, `[excited] Somebody had to blink. ${A} is ${gap} clear of ${B} on the week.`, `[measured] All square on the week this morning. Now it's ${A} by ${gap} over ${B}.`, `[confident] The deadlock on the week is over, and ${A} is ${gap} to the good.`]))
   } else if (dayWinner) {
@@ -1324,7 +1352,7 @@ function weekWrap(c: Ctx, pick: Pick): string[] | null {
     lines.push(pick([`[upbeat] Mover of the day: ${first(m.r.name)}, from ${m.was} back to ${m.now} back.`, `[wry] Quietly, ${first(m.r.name)} made up ground: ${m.was} behind this morning, ${m.now} behind tonight.`, `[playful] Don't sleep on ${first(m.r.name)}, who cut the deficit from ${m.was} to ${m.now} today.`, `[measured] ${first(m.r.name)} is creeping up: ${m.was} back this morning, ${m.now} back now.`, `[building excitement] Keep an eye on ${first(m.r.name)}. The gap to the top went from ${m.was} to ${m.now} today.`, `[impressed] Biggest climber: ${first(m.r.name)}, who made up ${m.was - m.now} on the lead.`]))
   }
   lines.push(left)
-  const purse = purseSettingsOf(c.db)
+  const purse = pursesFor(c)
   const third = st.rows[2]
   if (purse.champFirstCents > 0 && (!third || third.position !== b.position))
     lines.push(`[measured] If it ended right now, ${A} takes home ${dollars(purse.champFirstCents)} and ${B} ${dollars(purse.champSecondCents)}.`)
@@ -1393,10 +1421,10 @@ function upNext(c: Ctx, hole: number, pick: Pick, intro = true, brief = false): 
 }
 
 /** Two or three holes left: name the finish. */
-function theFinish(c: Ctx, from: number): string | null {
+function theFinish(c: Ctx, from: number, intro = 'Then'): string | null {
   const rest = c.holes.filter((h) => h.holeNumber > from && h.holeNumber <= c.n)
   if (rest.length === 0 || rest.length > 3) return null
-  return `[measured] Then ${listOf(rest.map((h) => `the ${ordinalOf(h.holeNumber)}, a par ${h.par}`))}, to finish.`
+  return `[measured] ${intro} ${listOf(rest.map((h) => `the ${ordinalOf(h.holeNumber)}, a par ${h.par}`))}, to finish.`
 }
 
 function closeLine(phase: CallPhase, pick: Pick, lastRound: boolean): string {
@@ -1481,10 +1509,33 @@ function liveCall(c: Ctx, phase: CallPhase, pick: Pick): string[] {
   const news: string[] = chosen.map((x) => holeCall(c, x.hole, pick)).filter(Boolean)
   if (news.length === 0) {
     const b = board(c, h)
-    const lead = b.leaders.length === 1 ? `${b.leaders[0].first} still leads by ${b.gap}` : `${listOf(b.leaders.map((p) => p.first))} still share the lead`
+    // "Nothing changes" has to be true of the whole stretch: same leaders, same gap as before it.
+    const was = board(c, from - 1)
+    const ids = (x: typeof b) => x.leaders.map((p) => p.id).sort().join()
+    const sameLeaders = from > 1 && ids(was) === ids(b)
+    const same = sameLeaders && was.gap === b.gap
+    const names = listOf(b.leaders.map((p) => p.first))
+    const lead = same
+      ? b.leaders.length === 1
+        ? `${names} still leads by ${b.gap}`
+        : `${names} still share the lead`
+      : b.leaders.length > 1
+        ? `${names} share the lead now`
+        : sameLeaders
+          ? `${names} leads by ${b.gap}, ${b.gap > was.gap ? 'up' : 'down'} from ${was.gap}`
+          : `${names} leads by ${b.gap} now`
     const where = span.length === 1 ? `the ${ordinalOf(h)}` : span.length === 2 ? `the ${ordinalOf(h - 1)} and ${ordinalOf(h)}` : `the last ${words(span.length)} holes`
     // In the last few holes the stakes line below says who leads, with feeling.
-    if (left <= 3) news.push(pick([`[measured] Nothing changes on ${where}.`, `[matter-of-fact] No movement on ${where}.`, `[measured] ${cap(where)} came and went.`]))
+    if (!same)
+      news.push(
+        pick([
+          `[measured] Quiet on ${where}. ${lead}.`,
+          `[measured] Steady golf on ${where}. ${lead}.`,
+          `[matter-of-fact] Nothing loud on ${where}. ${lead}.`,
+          `[measured] A small move on ${where}: ${lead}.`,
+        ]),
+      )
+    else if (left <= 3) news.push(pick([`[measured] Nothing changes on ${where}.`, `[matter-of-fact] No movement on ${where}.`, `[measured] ${cap(where)} came and went.`]))
     else news.push(
       pick([
         `[matter-of-fact] Nothing changes on ${where}. ${lead}.`,
@@ -1495,6 +1546,22 @@ function liveCall(c: Ctx, phase: CallPhase, pick: Pick): string[] {
         `[measured] Steady golf on ${where}. ${lead}.`,
       ]),
     )
+  }
+  // The last lead the news stated may be from a few holes back. If it has moved since, say where
+  // it is now, or the listener walks away with the old number.
+  const lastLead = chosen.map((x, i) => ({ hole: x.hole, text: news[i] ?? '' })).filter((x) => saysLead(x.text)).pop()
+  if (lastLead && lastLead.hole < h) {
+    const then = board(c, lastLead.hole)
+    const now = board(c, h)
+    const key = (x: typeof now) => `${x.gap}|${x.leaders.map((p) => p.id).sort().join()}`
+    if (key(then) !== key(now)) {
+      const names = listOf(now.leaders.map((p) => p.first))
+      news.push(
+        now.leaders.length > 1
+          ? pick([`[measured] Since then it has tightened up: ${names} share the lead.`, `[matter-of-fact] And now, through ${h}, ${names} share the lead.`])
+          : pick([`[measured] And now, through ${h}, ${names} leads by ${now.gap}.`, `[matter-of-fact] That was then. It's ${names} by ${now.gap} through ${h}.`]),
+      )
+    }
   }
   // The best line first when it's big; otherwise a quick where-are-we, then the news.
   if (top >= 55) out.push(...news, tag)
@@ -1534,9 +1601,11 @@ function liveCall(c: Ctx, phase: CallPhase, pick: Pick): string[] {
   if (!lastRound) out.push(...weekLine(c, pick, phase))
   // Two to play: what the round pays.
   if (left === 2) out.push(...roundStakes(c, pick).slice(1).filter((l) => /\$/.test(l)))
-  out.push(...upNext(c, next, pick, c.edge <= h, true))
+  const nextUp = upNext(c, next, pick, c.edge <= h, true)
+  out.push(...nextUp)
   if (phase === 'closing') {
-    out.push(theFinish(c, next) ?? '')
+    // "Then the 18th" only makes sense after the 17th has been named.
+    out.push((nextUp.length > 0 ? theFinish(c, next) : theFinish(c, h, 'Still to come:')) ?? '')
     if (lastRound) out.push(closeLine(phase, pick, lastRound))
   }
   return out
@@ -1626,9 +1695,11 @@ function championshipLine(c: Ctx, pick: Pick, next: number): string[] {
   }
   if (gap === 0) {
     const level = st.rows.filter((r) => r.total === a.total).map((r) => first(r.name))
+    // Holes already played on the trip: every finished round, plus today's so far.
+    const played = c.complete + c.db.rounds.filter((r) => r.status === 'final').reduce((sum, r) => sum + (r.holes_counted ?? 18), 0)
     lines.push(
       left === 1
-        ? pick([`[tense] ${listOf(level)} are tied for the championship, and there's one hole left.`, `[dramatic] Seventy-one holes, and nothing between ${listOf(level)}.`])
+        ? pick([`[tense] ${listOf(level)} are tied for the championship, and there's one hole left.`, `[dramatic] ${played === 71 ? 'Seventy-one' : played} holes, and nothing between ${listOf(level)}.`])
         : `[tense] ${listOf(level)} are level for the championship, ${holesLeft} to play.`,
     )
     if (left === 1 && level.length === 2) {
@@ -1773,7 +1844,7 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
       ]),
     )
 
-  const purse = purseSettingsOf(c.db)
+  const purse = pursesFor(c)
   const pot = purse.buyInPerPlayerCents * c.players.length
   if (purse.champFirstCents > 0) {
     out.push(
@@ -1903,7 +1974,7 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
   const winners = fin.rows.filter((r) => ids.includes(r.p.id)).map((r) => r.p)
   const w = winners.length === 1 ? winners[0] : null
   const rest = fin.rows.filter((r) => !ids.includes(r.p.id))
-  const purse = purseSettingsOf(c.db)
+  const purse = pursesFor(c)
   const R = `round ${c.roundNumber}`
   const out: string[] = []
   const hp = (p: Pl, h: number) => p.holes.get(h)?.points ?? 0
@@ -1923,7 +1994,16 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
   } else if (w) {
     const x = rest[0]
     const m = x ? top - x.s : 0
-    if (onCountback || m === 0) {
+    const tiedWith = fin.rows.filter((r) => r.p.id !== w.id && r.s === top).map((r) => r.p.first)
+    if (tiedWith.length > 1) {
+      const all = listOf([w.first, ...tiedWith])
+      out.push(
+        pick([
+          `[measured] ${all} all finished level on ${top}, and ${w.first} takes ${R} on countback. [wincing] Brutal for ${listOf(tiedWith)}.`,
+          `[tense] ${cap(words(tiedWith.length + 1))} players level on ${top}: ${all}. The countback goes to ${w.first}.`,
+        ]),
+      )
+    } else if (onCountback || m === 0) {
       const other = fin.rows.find((r) => r.p.id !== w.id && r.s === top)?.p.first ?? x?.p.first ?? ''
       out.push(
         pick([
@@ -2008,13 +2088,22 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
       if (-wm[h] >= deficit && wm[h] < 0) [deficit, deficitHole] = [-wm[h], h]
     }
     const from = ordinalOf(ledFrom)
-    if (deficit >= 3) {
+    // A lead of four or more, given back: that round was not "anybody's until the 17th".
+    const early = wm.slice(0, ledFrom).reduce((best, v, h) => (v > best.v ? { v, h } : best), { v: 0, h: 0 })
+    if (deficit < 3 && ledFrom > 3 && early.v >= 4) {
+      out.push(
+        pick([
+          `[dramatic] ${w.first} was ${early.v} clear after the ${ordinalOf(early.h)}, let it get away, and only got back in front for good on the ${from}.`,
+          `[wry] ${w.first} had to win it twice: ${early.v} up after the ${ordinalOf(early.h)}, caught, and then clear for good from the ${from}.`,
+        ]),
+      )
+    } else if (deficit >= 3) {
       out.push(
         pick([
           `[impressed] And ${w.first} had to come from behind to do it. ${cap(words(deficit))} down after the ${ordinalOf(deficitHole)}, in front for good on the ${from}.`,
           `[dramatic] ${w.first} was ${deficit} back after the ${ordinalOf(deficitHole)} and looked finished. [impressed] ${w.first} wasn't finished. In front for good on the ${from}.`,
           `[impressed] Don't let the final score fool you. ${w.first} trailed by ${deficit} after the ${ordinalOf(deficitHole)} and didn't lead for good until the ${from}.`,
-          `[impressed] A comeback. ${w.first} gave the field a ${deficit}-point head start through the ${ordinalOf(deficitHole)}, then took it all back by the ${from}.`, `[dramatic] Nobody saw this coming after the ${ordinalOf(deficitHole)}, when ${w.first} was ${deficit} down. ${w.first} was in front for good on the ${from}.`, `[impressed] ${w.first} fell ${deficit} points behind and won anyway. In front for good from the ${from}.`, `[playful] Remember when ${w.first} was ${deficit} back after the ${ordinalOf(deficitHole)}? [teasing] ${w.first} would like everyone to remember.`,
+          `[impressed] A comeback. ${w.first} gave the field ${an(deficit)} ${deficit}-point head start through the ${ordinalOf(deficitHole)}, then took it all back by the ${from}.`, `[dramatic] Nobody saw this coming after the ${ordinalOf(deficitHole)}, when ${w.first} was ${deficit} down. ${w.first} was in front for good on the ${from}.`, `[impressed] ${w.first} fell ${deficit} points behind and won anyway. In front for good from the ${from}.`, `[playful] Remember when ${w.first} was ${deficit} back after the ${ordinalOf(deficitHole)}? [teasing] ${w.first} would like everyone to remember.`,
         ]),
       )
     } else if (ledFrom <= 3) {
@@ -2111,7 +2200,7 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
       const late = second.hole === n
       const at = late ? 'the last' : `the ${ordinalOf(second.hole)}`
       const quip =
-        late && (!w || second.p.id !== w.id)
+        late && w && second.p.id !== w.id && top - (rest[0]?.s ?? top) >= 3 // "too late to matter" needs a round that was over
           ? pick([' [chuckles] Too late to matter, but it will come up at dinner. Repeatedly.', ' [teasing] Where was that four hours ago?', ' [wry] A little late, but it counts.', ' [chuckles] Saving the best for when it no longer mattered.', ' [wry] Timing is everything, and that wasn\'t it.', ' [wry] The round was gone. The highlight was not.', ' [warm] Something to build on tomorrow.'])
           : pick([' [warm] That one gets mentioned at dinner.', ' [playful] Put it on the fridge.', ' [impressed] Not bad at all.', ' [impressed] In any other round, that leads the show.', ' [warm] A fine consolation prize.', ' [playful] Keep that one for the scrapbook.', ' [wry] Worth a mention, and it got one.'])
       out.push(`${pick(['[warm] Honorable mention:', '[upbeat] Runner-up for play of the day:', '[upbeat] Also on the reel:', '[warm] And a nod to', '[upbeat] Second on the reel:', '[warm] And don\'t forget'])} ${second.p.first}, with ${noun(second.kind)} on ${at}.${quip}`)
@@ -2120,7 +2209,7 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
 
   // ── Around the field: one line on everybody who didn't win ──
   const ctp = new Map<string, number>()
-  for (const r of c.db.ctp_results) if (r.round_id === c.detail.round.id && r.player_id) ctp.set(r.player_id, (ctp.get(r.player_id) ?? 0) + 1)
+  for (const r of c.db.ctp_results) if (r.round_id === c.detail.round.id && r.player_id && c.players.some((p) => p.id === r.player_id)) ctp.set(r.player_id, (ctp.get(r.player_id) ?? 0) + 1)
   const backs = c.players.map((p) => ({ id: p.id, b: pts(p, 10, n) }))
   const usedHooks = new Set<string>()
   let ctpSaid = false
@@ -2145,7 +2234,7 @@ function wrapShow(c: Ctx, pick: Pick): string[] {
     const hooks: [string, boolean, () => string][] = [
       ['back', n === 18 && backs.every((x) => x.id === p.id || x.b < b) && turnGap >= 3, () =>
         pick([
-          `[impressed] ${p.first} actually won the back nine with ${b}, but gave ${w!.first} a ${turnGap}-point head start at the turn. [wry] You can't do that.`,
+          `[impressed] ${p.first} actually won the back nine with ${b}, but gave ${w!.first} ${an(turnGap)} ${turnGap}-point head start at the turn. [wry] You can't do that.`,
           `[impressed] Best back nine of the day, ${b} points. [sympathetic] The trouble was the front, where ${p.first} fell ${turnGap} behind.`,
           `[impressed] ${p.first} outscored everyone coming home, ${b} points. [wry] Shame about the front nine.`,
           `[impressed] ${b} points on the back, more than anybody. [wry] If the round had started on the 10th, ${p.first} is your winner.`, `[impressed] ${p.first} played the back nine in ${b}, the best of the day. [sympathetic] But the front nine left ${p.first} ${turnGap} behind ${w!.first}, and that was the round.`, `[impressed] Nobody beat ${p.first}'s ${b} on the back nine. [chuckles] Unfortunately, all eighteen count.`, `[wry] ${p.first} won the second half, ${b} points. The first half was the issue.`,
@@ -2396,12 +2485,19 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
                 `[tense] Just ${plural(before, 'point')} in it on the last tee. ${C} made ${made(cp)} on the ${on}, ${R} made ${made(rp)}, and the lead survived.`,
               ])
             : pick([
-                `[excited] ${R} made it interesting. ${cap(made(rp))} on the ${on} to ${made(cp)} for ${C}, and a ${before}-point lead for the week came down to ${margin}. [sympathetic] One hole too few.`,
+                `[excited] ${R} made it interesting. ${cap(made(rp))} on the ${on} to ${made(cp)} for ${C}, and ${an(before)} ${before}-point lead for the week came down to ${margin}. [sympathetic] One hole too few.`,
                 `[tense] It nearly got away. ${C} led the week by ${before} on the last tee, made ${made(cp)}, and watched ${R} make ${made(rp)}. [relieved] ${C} survives by ${margin}.`,
                 `[measured] ${R} took ${words(b - a)} back on the ${on}, ${made(rp)} to ${made(cp)}, but ran out of holes. [sympathetic] ${cap(plural(margin, 'point'))} short.`,
               ])
   }
-  const lastHole = closing ? '' : holeCall(c, c.n, pick)
+  // Only what happened on the hole. holeCall also says who leads the DAY, and read here, a line
+  // before the champion is named, that sounded like the wrong player had won the trip.
+  const lastHole = closing
+    ? ''
+    : (holeCall(c, c.n, pick).match(/[^.!?]+[.!?]+/g) ?? [])
+        .map((x) => x.trim())
+        .filter((x) => !saysLead(x) && !/\bcushion|breathing room|caught|draws? level|goes past\b/i.test(x))
+        .join(' ')
   if (lastHole) out.push(`${pick(['[serious] The last hole of the trip.', '[measured] One last hole to report.', '[serious] And the final hole.', '[measured] The last word from the course.', '[matter-of-fact] One more hole to call.', '[serious] Before the trophy, the final hole.'])} ${lastHole}`)
 
   // The week round by round: cumulative totals, and who led alone on points after each round.
@@ -2431,7 +2527,7 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
     else if (margin === 1) out.push(`[tense] One point. ${totalHoles} holes, and it comes down to one point.`)
     else if (margin <= 3) out.push(`[tense] ${cap(words(margin))} points. A photo finish over ${totalHoles} holes.`)
     else if (margin >= 10) out.push(`[impressed] ${margin} points clear. [awestruck] That wasn't a tournament, that was a statement.`)
-    else out.push(pick([`[confident] ${short(champ.playerId)} wins it by ${margin}, and it was never really in doubt.`, `[warm] ${short(champ.playerId)} wins it by ${margin}. Earned, every point of it.`, `[playful] ${short(champ.playerId)} wins by ${margin}. Bragging rights secured for a full calendar year.`, `[confident] ${short(champ.playerId)} wins by ${margin}. Clean, clear, and well earned.`, `[warm] ${short(champ.playerId)} by ${margin}. A deserving champion.`, `[playful] ${short(champ.playerId)} takes it by ${margin}. Somebody get the trophy polished.`]))
+    else out.push(pick([`[confident] ${short(champ.playerId)} wins it by ${margin}${played.length < 2 || leadAfter[played.length - 2] === champ.playerId ? ', and it was never really in doubt' : ''}.`, `[warm] ${short(champ.playerId)} wins it by ${margin}. Earned, every point of it.`, `[playful] ${short(champ.playerId)} wins by ${margin}. Bragging rights secured for a full calendar year.`, `[confident] ${short(champ.playerId)} wins by ${margin}. Clean, clear, and well earned.`, `[warm] ${short(champ.playerId)} by ${margin}. A deserving champion.`, `[playful] ${short(champ.playerId)} takes it by ${margin}. Somebody get the trophy polished.`]))
     if (closing) out.push(closing)
     // How the week was won: wire to wire, taken for good on a given day, or only on the last one.
     const L = played.length - 1
@@ -2464,6 +2560,11 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
                 `[dramatic] A week of swings for ${C}: in front after ${whereOf(firstLed)}, ${d > 0 ? `${d} behind` : 'level'} going into ${whereOf(L)}, and champion at the end of it.`,
                 `[dramatic] ${C} led this week, gave it away, and took it back on the final day.`,
               ])
+            : behind.slice(0, L).some((x) => x <= 0)
+            ? pick([
+                `[measured] ${C} never had the week alone until the last day. ${d > 0 ? `${cap(words(d))} back` : 'Level'} going into ${whereOf(L)}, and champion coming out of it.`,
+                `[dramatic] ${C} shared the lead this week but never owned it, not until the final day${d > 0 ? `, from ${d} back` : ''}.`,
+              ])
             : pick([
                 `[measured] ${C} did not lead the week until the last day. ${d > 0 ? `${cap(words(d))} back` : 'Level'} going into ${whereOf(L)}, and champion coming out of it.`,
                 `[impressed] ${C} trailed all week and won it on the final day${d > 0 ? `, from ${d} back` : ''}.`,
@@ -2485,9 +2586,9 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
 
   out.push(`[measured] Final standings. ${rows.map((r) => `${short(r.playerId)}, ${r.total}`).join('. ')}.`)
   // The money: 1st and 2nd (only when the places are clean), then who took each round.
-  const purse = purseSettingsOf(c.db)
+  const purse = pursesFor(c)
   if (champs.length === 1 && runnerUp && purse.champFirstCents > 0 && rows.filter((r) => r.position === runnerUp.position).length === 1) {
-    out.push(`[matter-of-fact] ${dollars(purse.champFirstCents)} to the champion. ${dollars(purse.champSecondCents)} to ${short(runnerUp.playerId)}${margin <= 2 ? `, who will be thinking about ${margin === 1 ? 'that one point' : 'those points'} until next February` : ''}.`)
+    out.push(`[matter-of-fact] ${dollars(purse.champFirstCents)} to the champion. ${dollars(purse.champSecondCents)} to ${short(runnerUp.playerId)}${margin === 0 ? ', level on points and second on the tiebreak' : margin <= 2 ? `, who will be thinking about ${margin === 1 ? 'that one point' : 'those points'} until next February` : ''}.`)
   }
   const kyleFinal = hostFinale(c, pick, rows)
   out.push(...kyleFinal.lines)
@@ -2654,6 +2755,8 @@ function tripFinale(c: Ctx, pick: Pick): string[] {
 // the broadcast, which is the play-by-play voice alone, and still counts as an appearance.
 
 export const HOST = '[Kyle] '
+/** Marks that the listener has heard Kyle walk in on the opener; after that he gets a short version. */
+export const HOST_REVEAL_KEY = 'host-reveal'
 const k = (line: string) => HOST + line
 
 /** Who says a line, and the words without the speaker mark. */
@@ -2744,8 +2847,8 @@ function moodScene(pick: Pick, mood: Mood, ask: string[]): string[] {
 
 /** The trip's first tee: Kyle walks in on his own introduction. The full exchange is heard once. */
 function hostReveal(c: Ctx, pick: Pick, builder: string, daypart: string): string[] {
-  const heard = c.mem.spent.has('host-reveal')
-  c.mem.fired.push('host-reveal')
+  const heard = c.mem.spent.has(HOST_REVEAL_KEY)
+  c.mem.fired.push(HOST_REVEAL_KEY)
   if (heard)
     return scene(pick, [
       `[teasing] And ${builder}, who has never finished better than third. || K: [laughs] We covered this. || [warm] Joining us again in the booth, Kyle. || K: [deadpan] Host and color commentator.`,
@@ -2792,8 +2895,13 @@ function hostLive(c: Ctx, pick: Pick, holes: number[], swing: string | null, los
     const after = board(c, h)
     const soleBefore = before.leaders.length === 1 && before.leaders[0].id === me.id
     const soleAfter = after.leaders.length === 1 && after.leaders[0].id === me.id
-    if (soleAfter && !soleBefore && hostMay(c, 1)) return go('lead', moodScene(pick, 'leading', ['[upbeat] Kyle, any thoughts?', "[curious] Kyle, you're out in front. Anything to add?", "[curious] Kyle, you're leading. Your analysis?", "[upbeat] Kyle, let's hear it."]))
-    if (soleBefore && !soleAfter && hostMay(c, 1))
+    // As things stand now, not as they stood on a hole he has since given back (or got back).
+    const nowMine = (() => {
+      const b = board(c, c.complete)
+      return b.leaders.length === 1 && b.leaders[0].id === me.id
+    })()
+    if (soleAfter && !soleBefore && nowMine && hostMay(c, 1)) return go('lead', moodScene(pick, 'leading', ['[upbeat] Kyle, any thoughts?', "[curious] Kyle, you're out in front. Anything to add?", "[curious] Kyle, you're leading. Your analysis?", "[upbeat] Kyle, let's hear it."]))
+    if (soleBefore && !soleAfter && !nowMine && hostMay(c, 1))
       return go(
         'lost',
         scene(pick, [
@@ -2808,7 +2916,8 @@ function hostLive(c: Ctx, pick: Pick, holes: number[], swing: string | null, los
   if (lastRound && left <= 3 && hostMay(c, 0.6)) {
     const st = buildStandings(c.db).rows
     const i = st.findIndex((r) => r.playerId === me.id)
-    if (i === 0 || i === 1)
+    // Second place alone doesn't put him in it: about two points a hole is a real chance.
+    if (i === 0 || (i === 1 && st[0].total - st[1].total <= Math.max(2, 2 * left)))
       return go(
         'title',
         i === 0 && st[1].total < st[0].total
@@ -3204,7 +3313,7 @@ function forSpeech(s: string): string {
     .replace(/\bCTPs?\b/g, 'closest to the pin')
     .replace(/–/g, ' to ')
     // "one holes to settle it": a count of one reads singular, whatever the template assumed.
-    .replace(/\b(one|1) (hole|round|point|stroke|shot)s\b/g, '$1 $2')
+    .replace(/(^|[^-\w])(one|1) (hole|round|point|stroke|shot)s\b/g, '$1$2 $3')
     .replace(/\.\./g, '.')
     .replace(/\s+/g, ' ')
     .trim()

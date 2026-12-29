@@ -144,6 +144,12 @@ export function courseShortName(name: string): string {
   return name.replace(/^Streamsong\s+/i, '')
 }
 
+/** "the Red" / "the Black", but plain "Bone Valley": the article only suits the colours. */
+export function courseWithArticle(name: string): string {
+  const short = courseShortName(name)
+  return /^(Red|Blue|Black)$/i.test(short) ? `the ${short}` : short
+}
+
 export function courseSlug(courseName: string): 'red' | 'black' | 'blue' | 'bone' | null {
   const n = courseName.toLowerCase()
   if (n.includes('red')) return 'red'

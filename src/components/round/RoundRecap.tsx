@@ -22,14 +22,14 @@ export function RoundRecap({ vm }: { vm: RoundRecapVM }) {
   const colorOf = new Map(vm.players.map((p) => [p.playerId, PLAYER_COLORS[p.colorIndex % PLAYER_COLORS.length]]))
   const leader = vm.standing[0]
 
-  // Ribbon: leader per hole, and where the lead flipped.
-  let prev: string | null = null
-  const cells = vm.holeLeaders.map((h) => {
-    const lead = h.inPlay ? h.order[0] : null
-    const flip = h.inPlay && prev !== null && lead !== prev
-    if (h.inPlay) prev = lead
-    return { holeNumber: h.holeNumber, inPlay: h.inPlay, color: lead ? colorOf.get(lead) : undefined, flip }
-  })
+  // Ribbon: the sole leader per hole, neutral where the lead was shared, and where it flipped.
+  const cells = vm.holeLeaders.map((h) => ({
+    holeNumber: h.holeNumber,
+    inPlay: h.inPlay,
+    color: h.leader ? colorOf.get(h.leader) : 'var(--hair-strong)',
+    flip: h.flip,
+  }))
+  const anyLevel = vm.holeLeaders.some((h) => h.inPlay && h.leader === null)
   const total = vm.holeLeaders.length
   const ribbonRight = ribbonCaption(vm.act, vm.leadChangeCount, vm.roundThru, total)
 
@@ -124,6 +124,12 @@ export function RoundRecap({ vm }: { vm: RoundRecapVM }) {
               {p.short}
             </span>
           ))}
+          {anyLevel ? (
+            <span className="inline-flex items-center gap-1.5">
+              <i className="inline-block h-2.5 w-2.5 rounded-[2px]" style={{ background: 'var(--hair-strong)' }} aria-hidden />
+              level
+            </span>
+          ) : null}
           <span className="text-gold-bright">▏ lead flip</span>
         </div>
       </div>
@@ -133,8 +139,8 @@ export function RoundRecap({ vm }: { vm: RoundRecapVM }) {
         This round
       </p>
       <ol>
-        {vm.standing.map((p, i) => {
-          const isLead = i === 0
+        {vm.standing.map((p) => {
+          const isLead = p.position === 1
           return (
             <li
               key={p.playerId}
@@ -143,7 +149,7 @@ export function RoundRecap({ vm }: { vm: RoundRecapVM }) {
               }`}
             >
               <span className={`tnum fx-serif-sm font-display text-[0.9rem] font-semibold ${isLead ? 'text-gold' : 'text-paper-faint'}`}>
-                {i + 1}
+                {p.position}
               </span>
               <span className="flex flex-col">
                 <span className="text-paper">{p.name}</span>

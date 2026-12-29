@@ -99,8 +99,12 @@ export function playCall(key: string, lines: string[], onDone: () => void): void
   }
   const me = { ctrl: new AbortController(), stopped: false, done }
   current = me
+  // Once only: a clip that won't play reports it twice (onerror, and play() rejecting), and a
+  // second start cancelled the first and marked the call finished while the phone kept talking.
+  let fellBack = false
   const fallback = () => {
-    if (me.stopped || finished) return
+    if (me.stopped || finished || fellBack) return
+    fellBack = true
     if (speechAvailable()) speakLines(lines, done)
     else done()
   }

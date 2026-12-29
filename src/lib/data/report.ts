@@ -7,7 +7,7 @@ import {
 } from './compute'
 import type { Db, RoundDetailVM, PlayerRoundVM } from './compute'
 import { standingsThroughRound } from '@/lib/scoring'
-import { courseShortName, formatDay, formatDayLong, ordinalOf } from '@/lib/format'
+import { courseWithArticle as theShortOf, formatDay, formatDayLong, ordinalOf } from '@/lib/format'
 
 /**
  * The round report: the round's story as a short narrative, once every score is in. Pure and
@@ -64,10 +64,6 @@ const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'sev
 
 function firstName(name: string): string {
   return name.split(/\s+/)[0] || name
-}
-function theShortOf(name: string): string {
-  const short = courseShortName(name)
-  return /^(Red|Blue|Black)$/i.test(short) ? `the ${short}` : short
 }
 function words(n: number): string {
   return NUMBER_WORDS[n] ?? String(n)
@@ -286,6 +282,7 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
   let kind: StoryKind
   if (shared) kind = 'shared'
   else if (deficit >= 3 && deficitHole >= 6 && chased) kind = forGood !== null && forGood >= n - 2 ? 'late' : 'comeback'
+  else if (!R) kind = 'steady' // one player: nobody to run away from or hold off
   else if (margin >= 6) kind = 'runaway'
   else if (margin <= 2) kind = 'close'
   else kind = 'steady'
@@ -309,7 +306,10 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
       if (g >= 4) {
         p1.push(s(W.first), t(` was already ${g} up on `), s(rival.first), t(` after the ${after}.`))
       } else {
-        p1.push(t(`It was close for ${stretch.from - 1 === 1 ? 'one hole' : `${words(stretch.from - 1)} holes`}. `))
+        // Close all the way there, not merely close when the stretch began.
+        let widest = 0
+        for (let h = 1; h < stretch.from; h++) widest = Math.max(widest, Math.abs(cumAt(W, h) - cumAt(rival, h)))
+        if (widest <= 4) p1.push(t(`It was close for ${stretch.from - 1 === 1 ? 'one hole' : `${words(stretch.from - 1)} holes`}. `))
         if (g > 0) p1.push(s(W.first), t(` led `), s(rival.first), t(` by ${g} after the ${after}.`))
         else if (g === 0) p1.push(s(W.first), t(` and `), s(rival.first), t(` were level after the ${after}.`))
         else p1.push(s(rival.first), t(` led `), s(W.first), t(` by ${-g} after the ${after}.`))
@@ -347,14 +347,18 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
     if (recap.onCountback && R && stretch) p1.push(t(` ${W.first} and ${R.first} finished level on ${W.total}, and ${W.first} took it on countback.`))
   }
 
+  if (!shared && !R) p1.push(s(W.first), t(` was the only one out and made `), s(`${W.total} points`), t('.'))
+
   // ── Paragraph 2: what happened after ──
   const p2: ReportSeg[] = []
   if (!shared && R) {
     const bits: ReportSeg[] = []
+    let bestBack: Line | null = null
     if (n === 18) {
       const backs = lines.map((l) => ({ l, back: sumRange(l, 10, 18) })).sort((a, b) => b.back - a.back)
       const best = backs[0]
       const tied = backs.filter((b) => b.back === best.back).length > 1
+      if (!tied && best.l.id !== W.id) bestBack = best.l
       if (!tied && best.l.id !== W.id) bits.push(s(best.l.first), t(` had the best back nine in the group, `), s(`${best.back} points`))
     }
     // A late blank by the winner, and the run it ended.
@@ -365,7 +369,7 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
       bits.push(
         t(bits.length ? `, and ` : ''),
         s(W.first),
-        t(` ${bits.length ? 'finally ' : ''}blanked the ${ordinalOf(lateZero.holeNumber)}`),
+        t(` ${bits.length && run >= 8 && run === lateZero.holeNumber - 1 ? 'finally ' : ''}blanked the ${ordinalOf(lateZero.holeNumber)}`),
         t(run >= 8 ? ` after ${run} straight holes with points` : ''),
       )
     }
@@ -374,7 +378,8 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
       // Did the late damage matter? Only say so when the lead actually shrank a lot.
       let peak = 0
       for (let h = 1; h <= n; h++) peak = Math.max(peak, cumAt(W, h) - cumAt(R, h))
-      if (peak - margin >= 3 && margin >= 3) p2.push(t(` It only brought the final margin down to ${margin}.`))
+      // And only of the runner-up's nine: a third player's good back nine never touched the margin.
+      if (peak - margin >= 3 && margin >= 3 && (bestBack === null || bestBack.id === R.id)) p2.push(t(` It only brought the final margin down to ${margin}.`))
     } else if (kind === 'close' && margin > 0) {
       // Close finish: how near the chaser got late on.
       let near: { h: number; g: number } | null = null
@@ -385,8 +390,14 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
       if (near && near.g <= 1) {
         p2.push(
           s(R.first),
-          t(near.g <= 0 ? ` was level with ${words(n - near.h)} to play` : ` was within a point with ${words(n - near.h)} to play`),
-          t(`, and ${W.first} held on by ${margin}.`),
+          t(
+            near.g < 0
+              ? ` led by ${-near.g} with ${words(n - near.h)} to play`
+              : near.g === 0
+                ? ` was level with ${words(n - near.h)} to play`
+                : ` was within a point with ${words(n - near.h)} to play`,
+          ),
+          t(near.g > 0 ? `, and ${W.first} held on by ${margin}.` : `, but ${W.first} won by ${margin}.`),
         )
       }
     }
@@ -447,13 +458,14 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
     // The closest-to-pin hook ends in its own aside, so it always goes last.
     const chosen = (fresh.length ? fresh : hooks).slice(0, 2).sort((a, b) => Number(a.kind === 'ctp') - Number(b.kind === 'ctp'))
     chosen.forEach((h) => usedHooks.add(h.kind))
-    const place = lines.findIndex((q) => q.total === l.total) + 1
+    // Level with the winner but beaten on the countback is second, not first.
+    const place = Math.max(winners.length, lines.filter((q) => q.total > l.total).length) + 1
     if (pField.length) pField.push(t(' '))
     if (chosen.length) {
       pField.push(s(l.first), t(` ${chosen.map((h) => h.text).join(' and ')}.`))
     } else {
       const back2 = W.total - l.total
-      pField.push(s(l.first), t(` finished ${ordinalOf(place)} with ${l.total} points${back2 > 0 ? `, ${back2} back` : ''}.`))
+      pField.push(s(l.first), t(` finished ${ordinalOf(place)} with ${plural(l.total, 'point')}${back2 > 0 ? `, ${back2} back` : ''}.`))
     }
   }
   for (const p of detail.players) {
@@ -489,14 +501,19 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
     const lf = nameOfId(L.playerId)
     const gap = S ? L.total - S.total : 0
     const sf = S ? nameOfId(S.playerId) : ''
-    if (remaining.length === 0) {
+    const level = S !== null && S.position === L.position // not even the tiebreak splits them
+    if (remaining.length === 0 && level) {
+      p4.push(s(lf), t(` and `), s(sf), t(` share the week on ${L.total}.`))
+    } else if (remaining.length === 0) {
       p4.push(s(lf), t(gap > 0 ? ` wins the week by ${gap}.` : ` wins the week on the tiebreak, level with ${sf}.`))
     } else if (S && gap === 0) {
-      p4.push(s(lf), t(` and `), s(sf), t(` are level for the week on ${L.total}, ${lf} ahead on the tiebreak.`))
+      p4.push(s(lf), t(` and `), s(sf), t(` are level for the week on ${L.total}${level ? '' : `, ${lf} ahead on the tiebreak`}.`))
     } else if (before.length === 0) {
       p4.push(s(lf), t(` leads the week by `), s(String(gap)), t('.'))
     } else if (before[0]?.playerId === L.playerId) {
       p4.push(s(lf), t(` still leads the week, `), s(`${gap} clear`), t(` of ${sf}.`))
+    } else if (before.find((r) => r.playerId === L.playerId)?.position === 1) {
+      p4.push(s(lf), t(` now leads the week alone, `), s(`${gap} clear`), t(` of ${sf}.`))
     } else {
       p4.push(s(lf), t(` takes over the week lead, `), s(`${gap} clear`), t(` of ${sf}.`))
     }
@@ -510,13 +527,16 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
   }
 
   // ── Headline: the story in a line ──
+  // Who the winner actually passed on the last hole: whoever led on the 18th tee.
+  const lastTee = n > 1 ? leaderAt(n - 1) : []
+  const passed = lastTee.length && !lastTee.some((l) => l.id === W.id) ? lastTee[0] : null
   let headline: string
   switch (kind) {
     case 'shared':
       headline = `${listOf(winners.map((w) => w.first))} share ${theShort}.`
       break
     case 'late':
-      headline = forGood === n ? `${W.first} catches ${rival!.first} on the last.` : `${W.first} catches ${rival!.first} late on ${theShort}.`
+      headline = forGood === n ? (passed ? `${W.first} catches ${passed.first} on the last.` : `${W.first} wins ${theShort} on the last.`) : `${W.first} catches ${rival!.first} late on ${theShort}.`
       break
     case 'comeback':
       headline = `${W.first} comes from ${deficit} back to take ${theShort}.`
@@ -525,10 +545,14 @@ export function buildRoundReport(roundNumber: number, dbData: Db): ReportVM | nu
       headline = `${W.first} runs away with ${theShort}.`
       break
     case 'close':
-      headline = recap.onCountback ? `${W.first} edges ${R!.first} on countback.` : `${W.first} holds off ${R!.first} by ${margin}.`
+      headline = recap.onCountback
+        ? `${W.first} edges ${R!.first} on countback.`
+        : passed
+          ? `${W.first} catches ${passed.first} on the last.`
+          : `${W.first} holds off ${R!.first} by ${margin}.`
       break
     default:
-      headline = `${W.first} takes ${theShort} by ${margin}.`
+      headline = R ? `${W.first} takes ${theShort} by ${margin}.` : `${W.first} takes ${theShort}.`
   }
 
   // A hole in one always makes the report, whoever made it and wherever the story went.

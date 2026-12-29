@@ -21,7 +21,7 @@ import { buildMoney } from './money'
 import { buildPlayerForm } from './form'
 import type { ReportSeg } from './report'
 import { standingsThroughRound } from '@/lib/scoring'
-import { courseShortName, courseSlug, formatMoney, ordinalOf } from '@/lib/format'
+import { courseShortName, courseWithArticle as theShortOf, courseSlug, formatMoney, ordinalOf } from '@/lib/format'
 
 export interface AnnualStandingVM {
   playerId: string
@@ -101,11 +101,6 @@ function plural(n: number, one: string, many = `${one}s`): string {
 function countWord(n: number): string {
   const w = COUNT_WORDS[n]
   return w ? w[0].toUpperCase() + w.slice(1) : String(n)
-}
-/** "the Black" / "the Red" / "Bone Valley" — matches report.ts's voice. */
-function theShortOf(name: string): string {
-  const short = courseShortName(name)
-  return /^(Red|Blue|Black)$/i.test(short) ? `the ${short}` : short
 }
 /** Weekday for an ISO date, read as a plain calendar date (no timezone drift). */
 function weekdayOf(iso: string): string {
@@ -358,7 +353,8 @@ function buildSuperlatives(
 
   // Closest to pin: the count (paid outside the app, $0 in the ledger). Ties → the first recorded winner.
   const ctp = new Map<string, number>()
-  for (const c of dbData.ctp_results) if (c.player_id) ctp.set(c.player_id, (ctp.get(c.player_id) ?? 0) + 1)
+  const finalIds = new Set(dbData.rounds.filter((r) => r.status === 'final').map((r) => r.id))
+  for (const c of dbData.ctp_results) if (c.player_id && finalIds.has(c.round_id)) ctp.set(c.player_id, (ctp.get(c.player_id) ?? 0) + 1)
   let mostCtp: { count: number; playerId: string } | null = null
   for (const [playerId, count] of ctp) if (!mostCtp || count > mostCtp.count) mostCtp = { count, playerId }
   if (mostCtp && mostCtp.count > 0) {
@@ -459,7 +455,7 @@ function buildLetter(input: LetterInput): ReportSeg[][] {
   const low = superlatives.find((x) => x.key === 'low-round')
   const rough = superlatives.find((x) => x.key === 'roughest')
   if (low) {
-    p3.push(t(`The low round of the week was `), s(`${low.value} at ${low.detail.split(' · ')[0]}`), t(`, `), s(firstName(nameOf(low.playerId))), t(`.`))
+    p3.push(t(`The low round of the week was `), s(`${low.value} on ${theShortOf(low.detail.split(' · ')[0])}`), t(`, `), s(firstName(nameOf(low.playerId))), t(`.`))
   }
   if (rough) {
     if (p3.length) p3.push(t(` `))
@@ -474,7 +470,7 @@ function buildLetter(input: LetterInput): ReportSeg[][] {
   const hookFor = (id: string): string | null => {
     const mine = superlatives.find((x) => x.playerId === id)
     if (!mine) return null
-    if (mine.key === 'ctp') return `${mine.value} closest-to-pins, paid outside the app`
+    if (mine.key === 'ctp') return `${mine.value} ${mine.value === '1' ? 'closest-to-pin' : 'closest-to-pins'}, paid outside the app`
     if (mine.key === 'net-birdies') return `the field's most net birdies (${mine.value})`
     if (mine.key === 'streak') return `a ${mine.value}-hole run of scoring holes`
     if (mine.key === 'holes-won') return `${mine.value} holes won outright`

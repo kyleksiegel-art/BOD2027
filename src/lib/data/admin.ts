@@ -36,6 +36,8 @@ export class AdminError extends Error {
 export interface CheckedResult {
   ok: boolean
   errors: string[]
+  /** Succeeded, but the plain success line would overclaim: say this instead. */
+  note?: string
 }
 
 /** Refill Dexie from the server through the one existing network→Dexie path. */
@@ -229,6 +231,14 @@ export async function saveRoundPlayersQueued(entries: RoundPlayerInput[]): Promi
     // cleared the dead session, so the gate re-prompts on the next admin action.
     return { ok: false, errors: [report.message ?? 'Your session has expired — unlock to send this change.'] }
   }
+  // Kept, but only here so far. "Tees saved." used to cover both of these, and a change made
+  // on an offline unlock then never went anywhere.
+  if (report?.deferred) {
+    return { ok: true, errors: [], note: 'Saved on this phone only. Enter the PIN again with a signal to send it.' }
+  }
+  if (!report || report.status === 'offline') {
+    return { ok: true, errors: [], note: 'Saved on this phone. It will send when you have a signal.' }
+  }
   return { ok: true, errors: [] }
 }
 
@@ -261,6 +271,16 @@ export async function startRound(roundId: string): Promise<CheckedResult> {
     p_round_id: roundId,
   })
   return { ok: r.started, errors: r.errors ?? [] }
+}
+
+/**
+ * Call a round off: it pays no winner, counts for nothing in the standings, and stops
+ * holding up settle-up and the Annual Report. For a round that was never played, or that is
+ * not going to count; a round merely cut short is finalized over fewer holes instead. Scores
+ * are kept on the server. Undo it with resetRound (back to upcoming).
+ */
+export function abandonRound(roundId: string) {
+  return call<unknown>('rpc_abandon_round', { p_round_id: roundId })
 }
 
 export async function finalizeRound(roundId: string, holesCounted: number | null): Promise<CheckedResult> {

@@ -28,6 +28,9 @@ export interface LoggedCall {
   lead?: { leaderId: string; gap: number } | null
   /** Callback keys the call used, so none is used twice. */
   spent?: string[]
+  /** False until the call plays to its end. One stopped early (or still loading) was never
+   *  heard, so it uses nothing up. Absent on older entries, which count. */
+  heard?: boolean
 }
 
 /** Calls older than this belong to another day (or a test run): never part of what was heard. */
@@ -55,6 +58,7 @@ export function lastHeardHole(calls: LoggedCall[], round: number, through: numbe
  */
 export function radioMemory(calls: LoggedCall[], round: number, through: number, now = Date.now()): CallMemory {
   const recent = calls.filter((c) => {
+    if (c.heard === false) return false
     const t = Date.parse(c.at)
     return Number.isFinite(t) && now - t <= MEMORY_WINDOW_MS && now - t >= -60_000
   })
@@ -97,6 +101,16 @@ export async function logCall(call: LoggedCall, used: string[]): Promise<void> {
     ])
   } catch {
     // Best effort: the call already played.
+  }
+}
+
+/** The call played to its end: from here on it counts as heard. */
+export async function markCallHeard(at: string): Promise<void> {
+  try {
+    const log = await readCallLog()
+    await db.sync_meta.put({ key: CALL_LOG_KEY, value: log.map((c) => (c.at === at ? { ...c, heard: true } : c)) })
+  } catch {
+    // Best effort.
   }
 }
 

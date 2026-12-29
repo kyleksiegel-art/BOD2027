@@ -107,6 +107,24 @@ export class OfflineError extends Error {
   }
 }
 
+/**
+ * Thrown when something answered but the database behind it did not (a 5xx, a 429). An
+ * outage is no more a verdict on the scores than a dead zone is, so it costs no attempt
+ * either: before this, eight failed flushes during a Supabase outage moved a whole round's
+ * scores to dead letter and off the board.
+ */
+export class OutageError extends Error {
+  constructor(message = 'server unavailable') {
+    super(message)
+    this.name = 'OutageError'
+  }
+}
+
+/** HTTP statuses that mean "try later", never "no". */
+export function isOutageStatus(status: number): boolean {
+  return status >= 500 || status === 429 || status === 408
+}
+
 /** Thrown when the server answered, badly. Costs an attempt. */
 export class TransportError extends Error {
   constructor(message: string) {
@@ -158,13 +176,14 @@ export const supabaseTransport: Transport = {
       if (res.error) {
         // supabase-js catches fetch failures and hands them back as an error object rather
         // than throwing, so the offline case has to be recognised from here too.
-        throw looksOffline(res.error.message)
-          ? new OfflineError(res.error.message)
+        if (looksOffline(res.error.message)) throw new OfflineError(res.error.message)
+        throw isOutageStatus(res.status)
+          ? new OutageError(res.error.message)
           : new TransportError(res.error.message)
       }
       data = res.data
     } catch (e) {
-      if (e instanceof OfflineError || e instanceof TransportError) throw e
+      if (e instanceof OfflineError || e instanceof OutageError || e instanceof TransportError) throw e
       const message = e instanceof Error ? e.message : String(e)
       throw looksOffline(message) ? new OfflineError(message) : new TransportError(message)
     }
@@ -381,6 +400,8 @@ export interface FlushReport {
    *  were rolled back to that winner. The scorer needs to be told, not left with a silent
    *  revert under a "Saved" label (audit F-013). */
   superseded: number
+  /** Tee changes held back because this phone has no server session (unlocked offline). */
+  deferred?: number
 }
 
 let inFlight: Promise<FlushReport> | null = null
@@ -457,6 +478,7 @@ async function drain(): Promise<FlushReport> {
   let deadLettered = 0
   let supersededCount = 0
   let offline = false
+  let outage = false
   let authExpired = false
   let message: string | null = null
 
@@ -486,6 +508,12 @@ async function drain(): Promise<FlushReport> {
           message = e.message
           return
         }
+        if (e instanceof OutageError) {
+          // The server is down, not saying no. Everything stays queued at no cost; the
+          // other batches still get their try, in case only one endpoint is struggling.
+          outage = true
+          continue
+        }
         if (batch.kind === 'round_player' && e instanceof TransportError && isAuthRefusal(e.message)) {
           // The token is dead, the change is fine. Cost no attempt, drop the dead session
           // locally so the PIN gate re-prompts, and let the next unlock's flush send it —
@@ -505,16 +533,30 @@ async function drain(): Promise<FlushReport> {
   if (sent > 0) await db.sync_meta.put({ key: LAST_SYNC_KEY, value: new Date().toISOString() })
 
   // Status reflects real outcomes only; a deferred tee change is neither offline nor error.
-  const status: FlushReport['status'] = offline ? 'offline' : message !== null ? 'error' : 'idle'
+  // An outage reads as offline: nothing was refused, everything is still queued.
+  const status: FlushReport['status'] = offline || outage ? 'offline' : message !== null ? 'error' : 'idle'
 
   // A tee change queued on an offline-only session couldn't be sent — surface it plainly
   // rather than as silence, but it is not an error: it goes out on the next online unlock.
-  if (!offline && message === null && deferredRoundPlayer > 0) {
+  if (!offline && !outage && message === null && deferredRoundPlayer > 0) {
     message = 'A tee change is waiting to sync — unlock on wifi to send it.'
   }
 
   const remaining = await db.outbox.count()
-  return { status, sent, deadLettered, remaining, message, authExpired, superseded: supersededCount }
+  // A refused cell now counts as unsynced locally (releaseLocalRow); fetch the server's
+  // value so this phone goes back to showing what everyone else sees.
+  if (deadLettered > 0) onRefused()
+  return {
+    status, sent, deadLettered, remaining, message, authExpired, superseded: supersededCount,
+    deferred: token ? 0 : deferredRoundPlayer,
+  }
+}
+
+/** Told after a flush in which something was refused. The sync engine points it at the
+ *  hydrate query; a hook rather than an import because hydrate already imports this file. */
+let onRefused: () => void = () => {}
+export function setOnRefused(fn: () => void): void {
+  onRefused = fn
 }
 
 function rpcFor(kind: OutboxKind): RpcFn {
@@ -623,7 +665,10 @@ async function penalise(
   reason: DeadLetterEntry['reason'],
 ): Promise<number> {
   let moved = 0
-  await db.transaction('rw', [db.outbox, db.dead_letter], async () => {
+  await db.transaction(
+    'rw',
+    [db.outbox, db.dead_letter, db.scores, db.ctp_results, db.round_players],
+    async () => {
     for (const entry of entries) {
       const attempts = entry.attempts + 1
       if (attempts >= MAX_ATTEMPTS) {
@@ -656,6 +701,34 @@ async function transferToDeadLetter(
     reason,
   })
   if (seq !== undefined) await db.outbox.delete(seq)
+  await releaseLocalRow(entry)
+}
+
+/**
+ * Take the stamp off the local row a refused write left behind. The server never took this
+ * value, but its stamp is newer than the server's, so with the stamp on it wins the
+ * comparator on every refetch and this phone shows a different score (and maybe a different
+ * winner) from everyone else for good. Unstamped, it loses to whatever the server holds.
+ * Only this exact write is released: a newer edit to the same cell keeps its own stamp. The
+ * refused value itself stays in dead_letter.
+ */
+async function releaseLocalRow(entry: OutboxEntry): Promise<void> {
+  const mine = (row: { client_id?: string | null; client_updated_at_raw?: string | null } | undefined) =>
+    isOwnOptimistic(row, { client_id: entry.client_id, client_updated_at_raw: entry.ts })
+  const bare = { client_updated_at_raw: undefined, client_updated_at_effective: undefined, client_id: undefined }
+  if (entry.kind === 'score') {
+    const p = entry.payload as ScorePayload
+    const row = await db.scores.get([p.round_id, p.player_id, p.hole_number])
+    if (row && mine(row)) await db.scores.put({ ...row, ...bare })
+  } else if (entry.kind === 'ctp') {
+    const p = entry.payload as CtpPayload
+    const row = await db.ctp_results.get([p.round_id, p.hole_number])
+    if (row && mine(row)) await db.ctp_results.put({ ...row, ...bare })
+  } else {
+    const p = entry.payload as RoundPlayerPayload
+    const row = await db.round_players.get([p.round_id, p.player_id])
+    if (row && mine(row)) await db.round_players.put({ ...row, ...bare })
+  }
 }
 
 /**

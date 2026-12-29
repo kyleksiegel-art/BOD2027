@@ -18,6 +18,7 @@ import {
   strokeIndexOrder,
   compareBestRounds,
   DEFAULT_COUNTBACK_ROUND_ORDER,
+  allocateEvenCents,
 } from '@/lib/scoring'
 import type {
   HoleInfo,
@@ -48,7 +49,8 @@ import type {
   LodgingAssignmentRow,
   ItinCategory,
 } from './types'
-import { formatDay, formatDayLong, formatTeeTime, etDateString, courseShortName, ordinalOf } from '@/lib/format'
+import { currentLiveRoundNumber } from './currentRound'
+import { formatDay, formatDayLong, formatTeeTime, etDateString, courseWithArticle, ordinalOf } from '@/lib/format'
 
 // ── Shared lookups ───────────────────────────────────────────────────────────
 export interface Db {
@@ -286,6 +288,34 @@ export function resolveRoundWinnerIds(detail: RoundDetailVM): { ids: string[]; o
   return { ids, onCountback: ids.length < tied.length }
 }
 
+/**
+ * What each round's winner is paid, by round number. An abandoned round pays nobody, and its
+ * share is spread evenly over the rounds that do count (brief §Money: "an abandoned round's
+ * share redistributes evenly across the remaining counting rounds"); left where it was, the
+ * payouts would never add up to the buy-ins and nothing could be settled. Only money the pot
+ * actually holds moves, so a misconfigured amount is still flagged rather than papered over.
+ */
+export function roundPurses(dbData: Pick<Db, 'rounds' | 'settings' | 'players'>): Map<number, number> {
+  const a = settingValue<{
+    buy_in_per_player_cents?: number
+    champ_first_cents?: number
+    champ_second_cents?: number
+    round_winner_cents?: number
+  }>(dbData.settings, 'purse_amounts', {})
+  const each = a.round_winner_cents ?? 0
+  const rounds = dbData.rounds.slice().sort((x, y) => x.round_number - y.round_number)
+  const counting = rounds.filter((r) => r.status !== 'abandoned')
+  const out = new Map<number, number>(rounds.map((r) => [r.round_number, r.status === 'abandoned' ? 0 : each]))
+  const lost = rounds.length - counting.length
+  if (lost === 0 || counting.length === 0) return out
+  const pot = (a.buy_in_per_player_cents ?? 0) * dbData.players.length
+  const unspent = pot - (a.champ_first_cents ?? 0) - (a.champ_second_cents ?? 0) - each * counting.length
+  const share = Math.max(0, Math.min(unspent, each * lost))
+  const parts = allocateEvenCents(share, counting.length)
+  counting.forEach((r, i) => out.set(r.round_number, each + (parts[i] ?? 0)))
+  return out
+}
+
 // ── Championship standings ───────────────────────────────────────────────────
 /** A player's state in the round currently in progress. Null when no round is live. */
 export interface StandingLive {
@@ -473,15 +503,18 @@ export function buildStandings(dbData: Db): StandingsVM {
   let previousPositions: Map<string, number> | undefined
   if (countingRoundNumbers.length >= 2) {
     const prevThrough = countingRoundNumbers[countingRoundNumbers.length - 2]
-    const prev = standingsThroughRound(champs, prevThrough)
+    // On the real tiebreak chain, over the rounds up to that point: ranked on raw points, two
+    // players level after the last round both showed as 1st and an arrow appeared from nowhere.
+    const prevTie = buildOverallTiebreak(champs, detailByRound, countingRoundNumbers.slice(0, -1)).breakTie
+    const prev = standingsThroughRound(champs, prevThrough, prevTie)
     previousPositions = new Map(prev.map((r) => [r.playerId, r.position]))
   }
 
   // ── Live round context: per-player "today" points + thru, and the round summary ──
-  // The lowest-numbered in-progress round is "the round in play". Its per-player figures
+  // The latest in-progress round is "the round in play" (currentRound.ts). Its per-player figures
   // come straight from the detail already built above — no re-scoring — so the standings
   // row and the round screen never disagree.
-  const liveRoundNumber = liveRoundNumbers.length > 0 ? liveRoundNumbers[0] : null
+  const liveRoundNumber = currentLiveRoundNumber(orderedRounds)
   const liveDetail = liveRoundNumber !== null ? detailByRound.get(liveRoundNumber) ?? null : null
   const liveByPlayer = new Map<string, PlayerRoundVM>()
   let liveRound: StandingsLiveRound | null = null
@@ -583,14 +616,14 @@ export function buildRoundsList(dbData: Db): RoundListItemVM[] {
         round.status === 'final' || round.status === 'in_progress'
           ? buildRoundDetail(round.round_number, dbData)
           : null
-      // Name the winner/leader, not just leaderboard[0]: a final round uses the round countback
+      // Name the winner/leader, not just leaderboard[0]: a finished round uses the round countback
       // (so a points tie names its actual winner), and a still-tied round names everyone at the
       // top rather than one arbitrary player (audit F-007).
       let leaderName: string | null = null
       if (detail && detail.leaderboard.length > 0 && detail.leaderboard[0].totalPoints > 0) {
         const nameById = new Map(detail.leaderboard.map((p) => [p.playerId, p.name]))
         let ids: string[]
-        if (round.status === 'final') {
+        if (round.status === 'final' || roundScoresIn(detail)) {
           ids = resolveRoundWinnerIds(detail).ids
         } else {
           const top = detail.leaderboard[0].totalPoints
@@ -1495,6 +1528,7 @@ export interface RecapWinner {
 }
 export interface RecapStanding {
   playerId: string
+  position: number // place in the round; a countback loser sits behind the winner
   name: string
   points: number
   thru: number
@@ -1517,6 +1551,8 @@ export interface RecapHoleLeaders {
   holeNumber: number
   order: string[] // playing playerIds ranked by cumulative points through this hole, desc
   inPlay: boolean // at least one player has completed this hole
+  leader: string | null // the SOLE leader, or null when the lead is shared (or the hole is unplayed)
+  flip: boolean // a different player stands alone in front than the last one who did
 }
 export interface RecapPlayer {
   playerId: string
@@ -1617,9 +1653,9 @@ function pickDispatch(x: {
     case 'opening':
       return `${leadLabel} away first. A long way to go on ${theShort}.`
     case 'moving':
-      return multi ? 'Still everything to play for.' : `${leadLabel} edging clear.`
+      return multi ? 'Still everything to play for.' : `${leadLabel} ${margin >= 6 ? 'well' : 'edging'} clear.`
     case 'closing':
-      return `${remaining} to play${margin > 0 ? `, ${margin} in hand` : ', all square'}.`
+      return `${remaining === 0 ? 'The last hole' : `${remaining} to play`}${margin > 0 ? `, ${margin} in hand` : ', all square'}.`
     default:
       return multi ? `Honours shared on ${theShort}.` : `${leadLabel} closes out ${theShort}.`
   }
@@ -1783,7 +1819,7 @@ function buildHighlights(a: {
   // Time in front — holes spent leading (from the ribbon).
   {
     const led = new Map<string, number>()
-    for (const h of holeLeaders) if (h.inPlay) led.set(h.order[0], (led.get(h.order[0]) ?? 0) + 1)
+    for (const h of holeLeaders) if (h.leader) led.set(h.leader, (led.get(h.leader) ?? 0) + 1)
     let best: { p: PlayerRoundVM; n: number } | null = null
     for (const p of playing) {
       const n = led.get(p.playerId) ?? 0
@@ -1843,8 +1879,17 @@ export function buildRoundRecap(roundNumber: number, dbData: Db): RoundRecapVM |
   const firstLoser = playing.find((p) => !winnerIds.has(p.playerId)) ?? null
   const margin = firstLoser ? top - firstLoser.totalPoints : 0
   const runnerUp = firstLoser ? { name: firstLoser.name, points: firstLoser.totalPoints } : null
-  const standing: RecapStanding[] = playing.map((p) => ({
+  // Winners first, then everyone else in points order. The card used to list by points alone,
+  // so a countback win put the player who LOST it on top, in gold, under a headline naming the
+  // other one. The place says it too: level on points but beaten on countback is behind.
+  const ranked = [...playing.filter((p) => winnerIds.has(p.playerId)), ...playing.filter((p) => !winnerIds.has(p.playerId))]
+  const placeOf = (p: PlayerRoundVM): number =>
+    winnerIds.has(p.playerId)
+      ? 1
+      : Math.max(winnerIds.size, playing.filter((x) => x.totalPoints > p.totalPoints).length) + 1
+  const standing: RecapStanding[] = ranked.map((p) => ({
     playerId: p.playerId,
+    position: placeOf(p),
     name: p.name,
     points: p.totalPoints,
     thru: p.thru,
@@ -1852,11 +1897,7 @@ export function buildRoundRecap(roundNumber: number, dbData: Db): RoundRecapVM |
     gapToLeader: top - p.totalPoints,
   }))
 
-  const roundWinnerCents = settingValue<{ round_winner_cents?: number }>(
-    dbData.settings,
-    'purse_amounts',
-    {},
-  ).round_winner_cents ?? 0
+  const roundWinnerCents = roundPurses(dbData).get(roundNumber) ?? 0
 
   // The overall championship as of this round, the biggest mover, and the best single round
   // posted before this one (for the "low round of the trip" highlight) — all from the SAME
@@ -1989,20 +2030,21 @@ export function buildRoundRecap(roundNumber: number, dbData: Db): RoundRecapVM |
           (running.get(b.playerId) ?? 0) - (running.get(a.playerId) ?? 0) || a.sortOrder - b.sortOrder,
       )
       .map((p) => p.playerId)
-    holeLeaders.push({ holeNumber: hole, order, inPlay })
-    if (inPlay) {
-      const leader = order[0]
-      if (prevLeader !== null && leader !== prevLeader) leadChangeCount++
-      prevLeader = leader
-    }
+    // Only a sole leader holds the lead. Drawing level is not a change; the count moves when
+    // the next player to stand alone in front is a different one.
+    const best = running.get(order[0]) ?? 0
+    const level = order.length > 1 && (running.get(order[1]) ?? 0) === best
+    const leader = inPlay && !level ? order[0] : null
+    const flip = leader !== null && prevLeader !== null && leader !== prevLeader
+    if (flip) leadChangeCount++
+    if (leader !== null) prevLeader = leader
+    holeLeaders.push({ holeNumber: hole, order, inPlay, leader, flip })
   }
 
   // ── Headline + narrative, templated per act (deterministic, no AI) ──
   const leadLabel = winners.map((w) => firstName(w.name)).join(' & ')
   const runnerFirst = runnerUp ? firstName(runnerUp.name) : null
-  const short = courseShortName(course.name)
-  // "the Red / the Black" reads right; "the Bone Valley" doesn't — article only for the colours.
-  const theShort = /^(Red|Blue|Black)$/i.test(short) ? `the ${short}` : short
+  const theShort = courseWithArticle(course.name)
   const winPoints = winners[0]?.points ?? 0
 
   let headline: RecapHeadlineSeg[]
@@ -2021,8 +2063,8 @@ export function buildRoundRecap(roundNumber: number, dbData: Db): RoundRecapVM |
     case 'closing':
       headline =
         margin > 0
-          ? [{ text: `${margin} to hold, ${remaining} to play.` }]
-          : [{ text: `All square, ${remaining} to play.` }]
+          ? [{ text: remaining === 0 ? `${margin} to hold on the last.` : `${margin} to hold, ${remaining} to play.` }]
+          : [{ text: remaining === 0 ? 'All square on the last.' : `All square, ${remaining} to play.` }]
       break
     default: // final
       headline = [
@@ -2055,7 +2097,7 @@ export function buildRoundRecap(roundNumber: number, dbData: Db): RoundRecapVM |
           ? `${leadLabel} ${multi ? 'carry' : 'carries'} a ${margin}-point lead into the closing stretch${
               nextPar3 ? `; the par-3 ${ordinalOf(nextPar3)} still to come` : ''
             }.`
-          : `Nothing between them with ${remaining} to play${
+          : `Nothing between them ${remaining === 0 ? 'on the last' : `with ${remaining} to play`}${
               nextPar3 ? `; the par-3 ${ordinalOf(nextPar3)} could decide it` : ''
             }.`
       break

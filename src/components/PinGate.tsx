@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { unlock, unlockOffline, hasOfflineHash, UnlockError } from '@/lib/auth/session'
+import { flushOutbox } from '@/lib/sync/outbox'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 
 /**
@@ -61,6 +62,8 @@ export function PinGate({ purpose }: { purpose: string }) {
         await unlockOffline(pin)
       }
       setPin('')
+      // A tee change queued before this unlock was waiting for exactly this session.
+      void flushOutbox().catch(() => null)
     } catch (err) {
       const message = err instanceof UnlockError ? err.message : 'Could not unlock.'
       const retry = err instanceof UnlockError ? err.retryAfter : undefined

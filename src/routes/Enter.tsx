@@ -7,6 +7,7 @@ import { canClaimCtp, useEnterHole, usePendingHoles, useRoundChoices } from '@/l
 import type { EnterDraft } from '@/lib/data/compute'
 import { saveCells, saveCtp, subscribeWriteState, getWriteState } from '@/lib/data/mutations'
 import { draftMatchesStored, loadEnterDrafts, putEnterDraft } from '@/lib/data/drafts'
+import { currentLiveRoundNumber } from '@/lib/data/currentRound'
 import { courseShortName } from '@/lib/format'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 
@@ -66,9 +67,9 @@ export default function Enter() {
   // Default to the round actually being played; failing that, the first one not yet final.
   useEffect(() => {
     if (roundNumber !== null || !rounds || rounds.length === 0) return
-    const live = rounds.find((r) => r.status === 'in_progress')
+    const live = currentLiveRoundNumber(rounds.map((r) => ({ round_number: r.roundNumber, status: r.status })))
     const next = rounds.find((r) => r.status === 'upcoming')
-    setRoundNumber((live ?? next ?? rounds[0]).roundNumber)
+    setRoundNumber(live ?? (next ?? rounds[0]).roundNumber)
   }, [rounds, roundNumber])
 
   const holeShown = hole ?? 1
