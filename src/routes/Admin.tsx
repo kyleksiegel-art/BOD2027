@@ -71,7 +71,7 @@ export default function Admin() {
     )
   }
 
-  const disabled = !online
+  const disabled = !online || session.offline
 
   // Sensible date defaults for new itinerary/lodging rows: the trip's first and last round
   // dates. The user edits from there; this just avoids an empty date picker.
@@ -100,6 +100,15 @@ export default function Admin() {
           handicaps</strong>, which queues like scores do — set a tee at the first tee with no
           signal and it syncs later.
         </p>
+      ) : null}
+
+      {/* An offline unlock opens the screen but holds no server session, so nothing here could
+          send. Once there is a signal, ask for the PIN again; the editors stay up underneath so
+          a half-made change is not lost. */}
+      {online && session.offline ? (
+        <div className="mt-5">
+          <PinGate purpose="You unlocked without a signal. Now that there is one, enter the PIN again so changes can reach the other phones. Anything saved on this phone goes with it." />
+        </div>
       ) : null}
 
       {/* Works offline: it's the phone's own voice, not a server write. */}

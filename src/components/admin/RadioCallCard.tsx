@@ -111,7 +111,7 @@ function PlayIcon({ playing }: { playing: boolean }) {
  * for word. The phone's own voice, so it works offline.
  */
 export function RadioCallCard() {
-  const player = useRadioPlayer()
+  const player = useRadioPlayer({ rehearsal: true })
   const [showEarlier, setShowEarlier] = useState(false)
   if (!player.call || !player.available) return null
   const nowPlaying = player.playing === 'now'

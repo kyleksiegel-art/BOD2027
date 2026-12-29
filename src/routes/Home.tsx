@@ -4,6 +4,7 @@ import { COUNTDOWN_TARGET_ISO, TRIP, PLAYERS, ROUNDS } from '@/config/trip'
 import { useRoundsList, useStandings, useRoundDetail } from '@/lib/data/selectors'
 import { courseSlug, formatStandingBack, formatPosition, formatLiveLine, formatTeeTime } from '@/lib/format'
 import type { StandingsVM, StandingsLiveRound } from '@/lib/data/compute'
+import { currentLiveRoundNumber } from '@/lib/data/currentRound'
 import { useSyncSnapshot } from '@/lib/sync/engine'
 
 const TARGET = new Date(COUNTDOWN_TARGET_ISO).getTime()
@@ -190,7 +191,8 @@ function LivePanel({ standings }: { standings: StandingsVM | undefined }) {
     )
   }
 
-  const inProgress = roundsList.find((r) => r.round.status === 'in_progress')
+  const liveNo = currentLiveRoundNumber(roundsList.map((r) => r.round))
+  const inProgress = roundsList.find((r) => r.round.round_number === liveNo)
   const nextUp = roundsList.find((r) => r.round.status === 'upcoming')
   const allDone =
     roundsList.length > 0 &&
@@ -439,7 +441,7 @@ function Complete({
           </p>
         </>
       ) : (
-        <p className="mt-6 text-center text-paper-dim">All four rounds are in the books.</p>
+        <p className="mt-6 text-center text-paper-dim">Every round is in the books.</p>
       )}
     </>
   )

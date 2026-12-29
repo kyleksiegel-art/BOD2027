@@ -16,6 +16,7 @@ import {
   buildRoundDetail,
   buildStandings,
   resolveRoundWinnerIds,
+  roundPurses,
   roundScoresIn,
   type Db,
   type RoundDetailVM,
@@ -217,11 +218,12 @@ export function buildMoney(dbData: Db): MoneyVM {
   let pendingCents = 0
 
   // ── Per-round money view + round-winner payouts ──
+  const purses = roundPurses(dbData)
   const rounds: RoundMoneyVM[] = orderedRounds.map((round) => {
     const course = coursesById.get(round.course_id)
     const status = round.status as RoundStatus
     const counts = status !== 'abandoned'
-    const roundPurse = counts ? purse.roundWinnerCents : 0
+    const roundPurse = purses.get(round.round_number) ?? 0
     const detail = details.get(round.round_number)
 
     let roundWinner: WinnerVM | null = null

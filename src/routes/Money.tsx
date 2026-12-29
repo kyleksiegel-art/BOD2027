@@ -157,12 +157,12 @@ function RoundCard({ r }: { r: RoundMoneyVM }) {
           Round {r.roundNumber} · {r.courseName}
         </span>
         {r.frozen ? (
-          <span className="text-[0.72rem] uppercase tracking-[0.14em] text-paper-faint">Frozen</span>
+          <span className="text-[0.72rem] uppercase tracking-[0.14em] text-paper-faint">Final</span>
         ) : null}
       </div>
 
       {abandoned ? (
-        <p className="mt-2 text-[0.85rem] text-paper-dim">Abandoned — no round winner paid.</p>
+        <p className="mt-2 text-[0.85rem] text-paper-dim">Abandoned. Its winner’s money is shared across the other rounds.</p>
       ) : (
         <div className="mt-3 flex items-baseline justify-between gap-3 text-[0.9rem]">
           <span className="text-paper-dim">

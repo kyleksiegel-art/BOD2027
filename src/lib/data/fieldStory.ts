@@ -158,6 +158,8 @@ export function buildFieldStory(dbData: Db): StoryVM | null {
     const next = scores.find((x) => x.c < top)
     return { leaders, gap: leaders.length > 1 || !next ? 0 : top - next.c }
   }
+  /** Who is in front, as a set: {Jon, Kyle} level is not the same news as {Jon, Adam} level. */
+  const leadKey = (l: Lead) => l.leaders.map((p) => p.id).sort().join()
   const soleId = (l: Lead) => (l.leaders.length === 1 ? l.leaders[0].id : null)
 
   // The hole that broke it open: the biggest one-hole growth in a sole leader's margin (4+).
@@ -185,7 +187,7 @@ export function buildFieldStory(dbData: Db): StoryVM | null {
     if (h === 1 || h === n) return true
     const a = leadAt(h - 1)
     const b = leadAt(h)
-    if (soleId(a) !== soleId(b) || (a.leaders.length > 1) !== (b.leaders.length > 1)) return true
+    if (leadKey(a) !== leadKey(b)) return true
     if (Math.abs(b.gap - a.gap) >= 3) return true
     if (ctpByHole.has(h)) return true
     return players.some((p) => isEagleish(shotOf(p.holes.get(h))))
@@ -221,11 +223,22 @@ export function buildFieldStory(dbData: Db): StoryVM | null {
         if (shots.length) bits.push(shotsClause(shots, h === end ? undefined : q))
       }
       const after = leadAt(end)
-      const lead = bits.length ? `${cap(listOf(bits.slice(0, 3)))}. ` : `${allPars(h, end) ? 'Pars all round.' : 'No change at the top.'} `
+      // "No change at the top" only when the gap stayed put too; otherwise say how it moved.
+      const moved = bits.length === 0 && prev !== null && after.gap !== prev.gap && after.leaders.length === 1
+      const lead = bits.length
+        ? `${cap(listOf(bits.slice(0, 3)))}. `
+        : moved
+          ? ''
+          : `${allPars(h, end) ? 'Pars all round.' : 'No change at the top.'} `
+      const closing = moved
+        ? after.gap > prev.gap
+          ? `${after.leaders[0].first}'s lead goes from ${prev.gap} to ${after.gap}.`
+          : `${after.leaders[0].first}'s lead is cut to ${after.gap}.`
+        : tail(after, end, prev)
       entries.push({
         key: `q${h}`,
         label: h === end ? ordinalOf(h) : `${ordinalOf(h)}–${ordinalOf(end)}`,
-        segs: [t(lead), s(tail(after, end, prev))],
+        segs: lead ? [t(lead), s(closing)] : [s(closing)],
         scoreline: null,
         emphasis: false,
         kind: 'quiet',
@@ -238,7 +251,7 @@ export function buildFieldStory(dbData: Db): StoryVM | null {
         .map((p) => ({ p, kind: shotOf(p.holes.get(h)) }))
         .filter((x): x is { p: P; kind: string } => x.kind !== null)
       const changed =
-        h === 1 || !prev || soleId(prev) !== soleId(now) || (prev.leaders.length > 1) !== (now.leaders.length > 1)
+        h === 1 || !prev || leadKey(prev) !== leadKey(now)
       let used = new Set<string>()
 
       if (breaker?.h === h) segs.push(t('The hole that broke it open: '))
@@ -284,7 +297,7 @@ export function buildFieldStory(dbData: Db): StoryVM | null {
           if (scorers[0].p.id === sole.id && now.gap > prev.gap && breaker?.h !== h) {
             clause += ` to lead by ${now.gap}${biggest(h)}`
             gapSaid = true
-          } else if (scorers[0].p.id !== sole.id && now.gap < prev.gap) {
+          } else if (scorers[0].p.id !== sole.id && now.gap < prev.gap && cum(sole, h) - cum(scorers[0].p, h) === now.gap) {
             clause += ` and cuts the lead to ${now.gap}`
             gapSaid = true
           }

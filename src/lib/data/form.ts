@@ -1,6 +1,6 @@
-import { buildRoundDetail, buildChampionships, buildOverallTiebreak, resolveRoundWinnerIds } from './compute'
+import { buildRoundDetail, buildChampionships, buildOverallTiebreak, resolveRoundWinnerIds, roundScoresIn } from './compute'
 import type { Db, RoundDetailVM, PlayerRoundVM } from './compute'
-import { courseShortName, ordinalOf } from '@/lib/format'
+import { courseWithArticle, ordinalOf } from '@/lib/format'
 
 /**
  * Player form — what the stored gross scores say about how each player has actually played the
@@ -205,7 +205,7 @@ function formFor(playerId: string, details: RoundDetailVM[], holesWon: number): 
     holesPlayed,
     points,
     roundsPlayed,
-    throughLabel: `${holesPlayed} holes · ${roundsPlayed} round${roundsPlayed === 1 ? '' : 's'}`,
+    throughLabel: `${holesPlayed} hole${holesPlayed === 1 ? '' : 's'} · ${roundsPlayed} round${roundsPlayed === 1 ? '' : 's'}`,
     bestRun,
     vsIndex: vsIndexFor(holesPlayed, points, strips),
     zeros,
@@ -228,7 +228,8 @@ function resultFor(d: RoundDetailVM, p: PlayerRoundVM): FormResult {
   let place = ahead + 1
   let tie = level > 1
 
-  if (d.round.status === 'final') {
+  // Every score in reads as a result here too, the same as the recap card and Money.
+  if (d.round.status === 'final' || roundScoresIn(d)) {
     const { ids, onCountback } = resolveRoundWinnerIds(d)
     if (ids.includes(p.playerId)) {
       return { place: 1, tie: ids.length > 1, won: true, onCountback, label: ids.length > 1 ? 'Shared' : 'Won' }
@@ -265,7 +266,7 @@ function vsIndexFor(holesPlayed: number, points: number, strips: FormStrip[]): F
   }
   const verdict = `${fmt(Math.abs(perRound))} ${lean} net par a round.`
   let note = '36 points is net par'
-  if (lean === 'over' && low) note += `; the low round was ${low.points} on the ${courseShortName(low.courseName)}`
-  if (lean === 'under' && high) note += `; the best round was ${high.points} on the ${courseShortName(high.courseName)}`
+  if (lean === 'over' && low) note += `; the low round was ${low.points} on ${courseWithArticle(low.courseName)}`
+  if (lean === 'under' && high) note += `; the best round was ${high.points} on ${courseWithArticle(high.courseName)}`
   return { pointsPerRound, perRound, lean, verdict, note: `${note}.` }
 }

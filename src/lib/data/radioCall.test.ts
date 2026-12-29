@@ -85,7 +85,8 @@ describe('buildRadioCall', () => {
     // The last two holes are called, not read out: the quiet 15th is skipped, the 16th had a winner.
     expect(lines).toContain('Chris wins the 16th outright with a net birdie. The lead grows to 11. Kyle wins closest to the pin there.')
     expect(lines.join(' ')).not.toMatch(/On the 15th:/)
-    expect(lines).toContain('Then the 18th, a par 5, to finish.')
+    // The quiet 17th isn't announced on its own, so the finish names both.
+    expect(lines).toContain('Still to come: the 17th, a par 4 and the 18th, a par 5, to finish.')
     // The last nine is reviewed once a round, on the call that covers the 14th.
     expect(call(live(14)).lines.some((l) => l.startsWith('Over the last nine holes'))).toBe(true)
     expect(lines.some((l) => l.startsWith('Over the last nine holes'))).toBe(false)
@@ -425,7 +426,7 @@ describe('live updates lead with the news (2026-12-03)', () => {
     const { lines } = vm.compose(first, new Set(), 4)
     expect(lines).toEqual([
       'Through 5 on the Red.',
-      'Nothing changes on the 5th. Chris still leads by 2.',
+      'Quiet on the 5th. Chris leads by 2, up from 1.',
       'Up next, the 6th: a par 3, one of the easiest on the card.',
       'Closest to the pin is up for grabs.',
     ])

@@ -102,8 +102,9 @@ export function PlayersEditor({ players, disabled }: { players: PlayerRow[]; dis
   return (
     <>
       <p className="mt-4 text-[0.88rem] leading-relaxed text-paper-dim">
-        A player's index applies live to every round in play — scoring reads it here plus the
-        tee. Finalized rounds keep their frozen money.
+        A player's index applies to every round, finished ones included: changing it re-scores
+        them all, and a past round's winner and money can change with it. Lock indexes before
+        the first tee.
       </p>
       {players.map((p) => (
         <PlayerCard key={p.id} player={p} disabled={disabled} />

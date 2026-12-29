@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  abandonRound,
   clearRoundScores,
   finalizeRound,
   reopenRound,
@@ -90,6 +91,7 @@ function RoundPanel({
   const [confirmClear, setConfirmClear] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmReopen, setConfirmReopen] = useState(false)
+  const [confirmAbandon, setConfirmAbandon] = useState(false)
 
   const unassigned = vm.participants.filter((p) => p.row === null)
   const canSave = vm.tees.length > 0 && vm.participants.every((p) => teeById[p.playerId])
@@ -301,7 +303,7 @@ function RoundPanel({
                 tone="primary"
                 disabled={disabled || life.busy}
                 onClick={() =>
-                  void life.run('Round final — money frozen.', () =>
+                  void life.run('Round final. Scoring is closed.', () =>
                     finalizeRound(vm.round.id, num(holesCounted)),
                   )
                 }
@@ -310,8 +312,8 @@ function RoundPanel({
               </Button>
             </div>
             <p className="mt-2 text-[0.78rem] leading-relaxed text-paper-faint">
-              Finalizing freezes this round's money. Every playing player needs a score or a
-              picked-up flag on every counted hole first.
+              Finalizing closes scoring and settles the round winner. Every playing player needs a
+              score or a picked-up flag on every counted hole first.
             </p>
           </div>
         ) : null}
@@ -320,7 +322,8 @@ function RoundPanel({
           <div className="mt-4">
             <p className="text-[0.85rem] text-paper-dim">
               Final{vm.round.holes_counted !== null ? ` over ${vm.round.holes_counted} holes` : ''}.
-              Score entry is closed and the round winner is settled.
+              Score entry is closed. Changing a player's index on the Players tab still
+              re-scores this round, so its winner can change.
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
               {confirmReopen ? (
@@ -349,6 +352,44 @@ function RoundPanel({
               Reopening keeps every score and tee, puts the round back in progress so a hole can
               be corrected on the Enter screen, and un-settles its money until it is finalized
               again.
+            </p>
+          </div>
+        ) : null}
+
+        {vm.round.status === 'abandoned' ? (
+          <p className="mt-4 text-[0.85rem] text-paper-dim">
+            Abandoned. It pays no winner and counts for nothing in the standings. To play it after
+            all, reset it to upcoming below.
+          </p>
+        ) : null}
+
+        {vm.round.status === 'upcoming' || vm.round.status === 'in_progress' ? (
+          <div className="mt-4 border-t border-hair pt-4">
+            <div className="flex flex-wrap gap-3">
+              {confirmAbandon ? (
+                <>
+                  <Button
+                    tone="danger"
+                    disabled={disabled || life.busy}
+                    onClick={() => {
+                      setConfirmAbandon(false)
+                      void life.run('Round abandoned. It no longer counts.', () => abandonRound(vm.round.id))
+                    }}
+                  >
+                    Yes, abandon this round
+                  </Button>
+                  <Button onClick={() => setConfirmAbandon(false)}>Cancel</Button>
+                </>
+              ) : (
+                <Button tone="danger" disabled={disabled} onClick={() => setConfirmAbandon(true)}>
+                  Abandon round
+                </Button>
+              )}
+            </div>
+            <p className="mt-2 text-[0.78rem] leading-relaxed text-paper-faint">
+              For a round that is rained out or won't count. It leaves the standings, and its winner's
+              money is shared across the other rounds' winners. If it was only cut short, finalize it
+              over the holes you played instead.
             </p>
           </div>
         ) : null}
@@ -406,7 +447,7 @@ function RoundPanel({
               )}
             </div>
             <p className="mt-2 text-[0.78rem] leading-relaxed text-paper-faint">
-              Deletes every score, CTP result and frozen money for this round and puts it back to
+              Deletes every score, CTP result for this round and puts it back to
               Upcoming, as if it had never started. Tees and handicaps are kept. Use this to undo
               testing before the trip. This cannot be undone.
             </p>

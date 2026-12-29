@@ -150,7 +150,7 @@ export function useAdminAction() {
       if (isCheckedResult(result) && !result.ok) {
         setReport({ tone: 'bad', lines: result.errors.length ? result.errors : ['Refused.'] })
       } else {
-        setReport({ tone: 'ok', lines: [successLine] })
+        setReport({ tone: 'ok', lines: [(isCheckedResult(result) && result.note) || successLine] })
         onSuccess?.()
       }
     } catch (e) {

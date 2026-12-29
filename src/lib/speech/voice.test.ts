@@ -69,6 +69,18 @@ describe('playCall', () => {
     expect(done).toHaveBeenCalledOnce()
   })
 
+  it('a clip that will not play starts the phone voice once, not twice', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob(['mp3']))))
+    const { playCall } = await import('./voice')
+    speakLines.mockImplementationOnce(() => {}) // still talking
+    playCall('a', ['Through 9.'], vi.fn())
+    FakeAudio.last.play = () => Promise.reject(new Error('NotSupported'))
+    await flush()
+    await flush()
+    FakeAudio.last.onerror?.()
+    expect(speakLines).toHaveBeenCalledOnce()
+  })
+
   it('offline, speaks at once without asking the network', async () => {
     reach = 'offline'
     const fetchMock = vi.fn()

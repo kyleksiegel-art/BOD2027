@@ -11,7 +11,8 @@
 import { useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/lib/db'
-import { flushOutbox } from './outbox'
+import { queryClient } from '@/lib/data/queryClient'
+import { flushOutbox, setOnRefused } from './outbox'
 import { startRealtime } from './realtime'
 import { noteFlushOutcome, probe } from './reachability'
 
@@ -35,6 +36,7 @@ export async function syncNow(): Promise<void> {
  */
 export function startSync(): () => void {
   const stopRealtime = startRealtime()
+  setOnRefused(() => void queryClient.invalidateQueries({ queryKey: ['hydrate'] }))
 
   const onOnline = () => void syncNow()
   const onVisible = () => {

@@ -1,13 +1,14 @@
 // The strokes card — "how many do I get tomorrow, and on which holes" — as a shareable
 // picture. Pure, same rule as every builder: rows in, view model out, no React, no network.
 //
-// The card follows the NEXT round: the lowest-numbered round that is `in_progress` or
+// The card follows the NEXT round: the latest round that is `in_progress`, else the lowest
 // `upcoming` (in progress first — the morning of, the round may already be started and the
 // strokes are still the thing to know). Once every round is final there is no card. Strokes
 // come from `buildRoundDetail`, so the figure and the hole allocation are exactly what the
 // scorecard will use: own playing handicap minus the field's low man, then by stroke index.
 import { allocateStrokes } from '@/lib/scoring'
 import { buildRoundDetail, buildStandings } from './compute'
+import { currentLiveRoundNumber } from './currentRound'
 import type { Db, RoundDetailVM } from './compute'
 import { courseSlug, formatDay, formatPosition, formatStandingBack, formatTeeTime } from '@/lib/format'
 
@@ -41,8 +42,8 @@ export interface StrokesCardVM {
 }
 
 export function nextRoundNumber(dbData: Db): number | null {
-  const live = dbData.rounds.filter((r) => r.status === 'in_progress').sort((a, b) => a.round_number - b.round_number)
-  if (live.length > 0) return live[0].round_number
+  const live = currentLiveRoundNumber(dbData.rounds)
+  if (live !== null) return live
   const up = dbData.rounds.filter((r) => r.status === 'upcoming').sort((a, b) => a.round_number - b.round_number)
   return up.length > 0 ? up[0].round_number : null
 }

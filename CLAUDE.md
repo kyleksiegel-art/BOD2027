@@ -1357,3 +1357,34 @@ just saved) is set in `saveHole` beside `justSaved` and cleared by a 2.5 s timer
 clears. Right-hand text is "on this phone · syncing", or "syncs when online" off
 `useOnlineStatus`. Colour is the new `--olive-deep` token (`#5a5f0d`, light text 6:1); `--olive`
 is too pale for light text. The slot grows ~20px while the bar is up; nothing below is tappable.
+
+## December audit fixes (2026-12-29, branch `audit-fixes`) — don't regress
+
+From the full read-through of 2026-12-28. No migration; `rpc_abandon_round` already existed.
+
+- **The live round is the LATEST in-progress one.** `src/lib/data/currentRound.ts`
+  `currentLiveRoundNumber` is the only place that decides; Home, Standings, Enter, the strokes card
+  and the radio call use it. Never `.find(status === 'in_progress')`: with Thursday not finalized,
+  that opened Enter on Thursday.
+- **Abandon round** is back in the Rounds editor (upcoming or live; undo with Reset to upcoming).
+  Its winner money is spread over the counting rounds (`compute.ts roundPurses`, the brief's rule),
+  capped at what the pot holds so a misconfigured purse is still flagged. Read a round's prize from
+  `roundPurses`, not from `purse_amounts.round_winner_cents`. The server's `round_money` mirror
+  still freezes the flat amount; the client never reads it.
+- **Outbox**: a 5xx/429/408 is an `OutageError`: no attempt used, reported as offline. Anything that
+  dead-letters has its local row's stamp removed (`releaseLocalRow`) and triggers a hydrate
+  (`setOnRefused`), so a refused score can't out-rank the server on that phone.
+- **An offline unlock** shows a second PinGate in Admin once there is a signal, and Save tees says
+  "Saved on this phone only" (`CheckedResult.note`). PinGate flushes the outbox after any unlock.
+- **Scores in = result everywhere**: the rounds list, form strips, recap and Money all use
+  `resolveRoundWinnerIds` once every score is in. `RecapStanding.position` puts a countback loser
+  2nd. `RecapHoleLeaders.leader` is the SOLE leader (null when level, drawn neutral on the ribbon);
+  drawing level is not a lead change. Standings arrows rank the earlier rounds on the real tiebreak.
+- **Rounding** snaps to nine decimals first (index 11.3 on the Black's Black/Silver tee is exactly
+  10.5 and floats to 10.4999).
+- **Radio call**: a quiet stretch says "nothing changes" only if the leaders AND the gap are the
+  same as before it; a news line from an older hole is followed by where the lead is now; the finale
+  never says who led the day. A call counts as heard only when it plays to the end
+  (`LoggedCall.heard`), and Admin plays never use up Kyle's opener reveal (`rehearsal`).
+- **No regex lookbehind in `src/`**: Safari before 16.4 fails to parse the whole bundle.
+- Tests: `audit-2026-12.test.ts`, `refused.test.ts`. Full run → **335**.
