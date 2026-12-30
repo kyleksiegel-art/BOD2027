@@ -1305,6 +1305,12 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   "collectible" sports card in the trip opener only, just a "sports card" in each wrap (`sportsCard`,
   right after the round prize) and in the finale (after "Round by round"). Radio call only; the
   Money and Rules pages don't mention it.
+- **Room between the announcer's lines** (Kyle 2026-12-30, "the transitions feel rushed"):
+  `voiceSegments` (`voice.ts`) opens a play-by-play line with `[pause]` when the line before it was
+  also play-by-play (~0.4 s → ~0.75 s between lines in the wrap). Added on the way to ElevenLabs only, so the
+  log, template memory and phone voice never see it. Exchanges with Kyle keep their own timing.
+- **The announcer is BOD v9** (`4VhmXF7PQYsKNrUWUWdp`, `ELEVENLABS_VOICE_ID`, live since
+  2026-12-30; before it BOD 1, `HHW8SbOteYCloFldGA9m`). Kyle is still KKS 3.
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 
