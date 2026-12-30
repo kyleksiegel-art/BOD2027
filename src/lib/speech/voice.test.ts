@@ -38,6 +38,21 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
+describe('voiceSegments', () => {
+  it("adds a pause between the announcer's own lines only", async () => {
+    const { voiceSegments } = await import('./voice')
+    const lines = ['[warm] One.', '[dry] Two.', '[long pause] Three.', '[Kyle] [laughs] Four.', 'Five.', 'Six.']
+    expect(voiceSegments(lines).map((s) => s.text)).toEqual([
+      '[warm] One.',
+      '[pause] [dry] Two.',
+      '[long pause] Three.',
+      '[laughs] Four.',
+      'Five.',
+      '[pause] Six.',
+    ])
+  })
+})
+
 describe('playCall', () => {
   it('plays the clip from the Edge Function, unlocking with silence first', async () => {
     const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(new Blob(['mp3']), { status: 200 }))

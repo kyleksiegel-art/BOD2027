@@ -28,11 +28,19 @@ export function voiceAvailable(): boolean {
   return typeof window !== 'undefined' && typeof Audio !== 'undefined'
 }
 
-/** What the Edge Function is sent: each line with who says it, the speaker mark taken off. */
+/**
+ * What the Edge Function is sent: each line with who says it, the speaker mark taken off.
+ * When the announcer reads two lines in a row, the second opens with `[pause]`: left alone the
+ * model puts ~0.4 s between every line, which sounded rushed; this makes it ~0.75 s. Hand-offs
+ * to and from Kyle keep the timing written into the scenes.
+ */
 export function voiceSegments(lines: string[]): { voice: 'pbp' | 'host'; text: string }[] {
+  let prevPbp = false
   return lines.map((l) => {
     const { host, text } = splitSpeaker(l)
-    return { voice: host ? 'host' : 'pbp', text }
+    const room = !host && prevPbp && !/^\[(long )?pause\]/.test(text)
+    prevPbp = !host
+    return { voice: host ? 'host' : 'pbp', text: room ? `[pause] ${text}` : text }
   })
 }
 
