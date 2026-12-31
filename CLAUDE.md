@@ -1309,6 +1309,16 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   `voiceSegments` (`voice.ts`) opens a play-by-play line with `[pause]` when the line before it was
   also play-by-play (~0.4 s → ~0.75 s between lines in the wrap). Added on the way to ElevenLabs only, so the
   log, template memory and phone voice never see it. Exchanges with Kyle keep their own timing.
+- **The trip opens like the Masters** (Kyle 2026-12-30, after hearing The Hush and seven others):
+  `mastersOpener`, one fixed script, quiet and sincere, until Kyle's entrance has been heard
+  (`host-reveal`); after that a replay gets the longer pooled opener. Kyle's edits: no pace-of-play
+  joke, no green jacket, **emphasize the trophy**, and the $75 a round plus the sports card with the
+  sponsor on a line of its own (it's Jon's company; the announcer never explains it, that's the
+  joke). It leaves out second-place money, closest to the pin and the shits. Kyle's line is "I was
+  standing right here the whole time"; the rest of the exchange is unchanged. The pretend trip uses
+  old seed handicaps (Adam 14.0), so its strokes don't match the live app (Adam 7.0, off scratch).
+  If Kyle wins, the finale line pays it off: "I finally did it! Never better than third? Say it again!
+  Say it now!" ("the man who built the app" was "dumb", Kyle; no app jokes in the ending).
 - **Everyday lines are read with energy** (Kyle 2026-12-30: the app sounded flat next to the
   samples). About 250 play-by-play lines tagged `[measured]` / `[matter-of-fact]` are now
   `[energetic]` / `[upbeat]` / `[excited]`, and the next-hole and "gets a shot there" lines carry a
@@ -1316,7 +1326,8 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   calm, and tense/serious lines and Kyle's own are unchanged. Give new announcer lines a lively tag
   unless the moment is grim or tense. Tags only, no words changed.
 - **The announcer is BOD v9** (`4VhmXF7PQYsKNrUWUWdp`, `ELEVENLABS_VOICE_ID`, live since
-  2026-12-30; before it BOD 1, `HHW8SbOteYCloFldGA9m`). Kyle is still KKS 3.
+  2026-12-30; before it BOD 1, `HHW8SbOteYCloFldGA9m`). **Kyle is KKS 4** (`HD5aSxGnMA66bPh6VFza`,
+  `ELEVENLABS_HOST_VOICE_ID`, same day; before it KKS 3, `wBizz3o1lhawI9OoAG5n`).
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 

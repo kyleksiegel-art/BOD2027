@@ -1823,7 +1823,10 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
   ]
   const fieldLines: string[] = []
   if (field.length > 0) fieldLines.push(`[grand] Let's meet the field. ${intro.join(' ')}`)
-  if (reveal && builder) fieldLines.push(...hostReveal(c, pick, builder, daypart))
+  if (reveal && builder) {
+    if (!c.mem.spent.has(HOST_REVEAL_KEY)) return mastersOpener(c, builder, returning, inaugural, rest, rounds, daypart)
+    fieldLines.push(...hostReveal(c, pick, builder, daypart))
+  }
 
   const weekday = (iso: string) => new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`))
   const stops = rounds.map((r, i) => {
@@ -1869,6 +1872,43 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
   }
   out.push(...fieldLines)
   return out
+}
+
+/**
+ * The Masters opener (Kyle 2026-12-30): how the trip opens until Kyle's entrance has been heard.
+ * Quiet and completely sincere, about men who don't deserve it; the trophy gets the emphasis, the
+ * sponsor its own line. One script, not a pool; a replay after that gets the longer opener above.
+ */
+function mastersOpener(c: Ctx, builder: string, returning: string[], inaugural: string[], rest: string[], rounds: Db['rounds'], daypart: string): string[] {
+  const purse = pursesFor(c)
+  const stops = rounds.map((r) => {
+    const course = c.db.courses.find((x) => x.id === r.course_id)
+    return course ? courseRef(course.name) : `round ${r.round_number}`
+  })
+  const lastDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${rounds[rounds.length - 1].date}T12:00:00Z`))
+  const field = [
+    returning.length > 1 ? `${listOf(returning)}, who return as co-champions.` : returning.length === 1 ? `${returning[0]}, who returns as champion.` : '',
+    ...inaugural.map((n) => `${n}, the inaugural champion.`),
+    returning.length + inaugural.length > 1 ? '[reverent] Their names are part of the history of this event.' : '',
+    ...rest.map((n) => `[warm] ${n}.`),
+  ].filter(Boolean)
+  return [
+    `[gentle] Good ${daypart}, friends.`,
+    '[gentle] There are places in golf where time seems to stand still. This is one of them.',
+    `[reverent] The ${daypart} light on the dunes. The wind in the tall grass. The quiet belief, in the heart of every man here, that this is the year.`,
+    '[grand] Welcome to the Board of Directors Classic, twenty twenty-seven. [pause] [wry] A tradition like several others.',
+    `[warm] Over the next ${words(rounds.length)} days, ${listOf(stops)} will ask their questions. [dry] ${cap(words(c.players.length))} men will answer most of them incorrectly.`,
+    '[reverent] And at the end of it all, there is a trophy.',
+    `[awestruck] A brand-new trophy. [pause] [grand] No man has ever lifted it. [pause] On ${lastDay}, that changes.`,
+    ...(purse.champFirstCents > 0 ? [`[warm] The champion will also receive ${dollars(purse.champFirstCents)}. [pause] [reverent] But it's about the trophy.`] : []),
+    purse.roundWinnerCents > 0
+      ? `[warm] Each day, the winner of the round receives ${dollars(purse.roundWinnerCents)}. [pause] [reverent] And, on top of that, a collectible sports card.`
+      : '[warm] Each day, the winner of the round receives a collectible sports card.',
+    `[grand] Presented by ${CARD_SPONSOR}.`,
+    ...(field.length > 0 ? [`[warm] ${field.join(' ')}`] : []),
+    `[gentle] And then, there is ${builder}. [pause] [sympathetic] The only member of the field yet to win this championship. [whispering] Never finished better than third.`,
+    ...hostReveal(c, () => '', builder, daypart),
+  ]
 }
 
 function previewCall(c: Ctx, pick: Pick): string[] {
@@ -1920,7 +1960,7 @@ function previewCall(c: Ctx, pick: Pick): string[] {
       ]),
     )
   if (!opener) out.push(...hostPreview(c, pick, after === 0))
-  out.push(...upNext(c, 1, pick).map((l, i) => (i === 0 ? l.replace(/^[^,]+, the 1st/, 'First up, the 1st') : l)))
+  out.push(...upNext(c, 1, pick).map((l, i) => (i === 0 ? l.replace(/^[^,]+, the 1st/, '[excited] First up, the 1st') : l)))
   // On the trip's first tee the host, now in the booth, sends them off.
   const sendOff = opener && opener.some((l) => l.startsWith(HOST)) ? HOST : ''
   out.push(
@@ -2845,7 +2885,7 @@ function moodScene(pick: Pick, mood: Mood, ask: string[]): string[] {
   ]
 }
 
-/** The trip's first tee: Kyle walks in on his own introduction. The full exchange is heard once. */
+/** The trip's first tee: Kyle walks in on the announcer's introduction. The full exchange is heard once. */
 function hostReveal(c: Ctx, pick: Pick, builder: string, daypart: string): string[] {
   const heard = c.mem.spent.has(HOST_REVEAL_KEY)
   c.mem.fired.push(HOST_REVEAL_KEY)
@@ -2855,12 +2895,11 @@ function hostReveal(c: Ctx, pick: Pick, builder: string, daypart: string): strin
       `[teasing] And ${builder}, still looking for a first title. || K: [laughs] Okay, moving on. || [warm] Kyle, back in the booth. || K: [proud] Host and color commentator. As decided by the host.`,
     ])
   return [
-    `[grand] And ${builder}. The only member of the field yet to win this championship. [teasing] In fact, ${surname(builder)} has never finished better than third.`,
     k("[laughs] Alright, I don't know that we needed to include that."),
     `[warm] Well, good ${daypart}, Kyle.`,
     k('[pause] [cheerful] Hey, how are you?'),
     `[wry] Joining us in the booth this week, somewhat unexpectedly, is ${builder} himself.`,
-    k('[pause] [cheerful] Yeah, happy to be here. [dry] Big fan of your work up until about ten seconds ago.'),
+    k('[pause] [cheerful] Yeah, happy to be here. [dry] I was standing right here the whole time.'),
     "[curious] And what's your role this week, Kyle?",
     k('[pause] [proud] Host and color commentator.'),
     '[skeptical] Who decided that?',
@@ -3297,10 +3336,10 @@ function hostFinale(c: Ctx, pick: Pick, rows: ReturnType<typeof buildStandings>[
   const trophy = declined
     ? []
     : row.position === 1
-      ? [k("[excited] I finally did it! The man who built the app wins the trophy! [laughs] I swear I didn't touch the code.")]
+      ? [k("[excited] I finally did it! [laughs] Never better than third? Say it again! Say it now!")]
       : [
           k(`[excited] ${champNames}! Congratulations! [laughs] Enjoy it. Don't get too attached.`),
-          `[teasing] ${me.first}, you've hosted, called the action and built the app. You have not lifted a trophy.`,
+          `[teasing] ${me.first}, you've hosted and called the action. You have not lifted a trophy.`,
           k('[laughs] Yet!'),
         ]
   return { lines, credit, trophy }
