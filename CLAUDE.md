@@ -1309,11 +1309,14 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   `voiceSegments` (`voice.ts`) opens a play-by-play line with `[pause]` when the line before it was
   also play-by-play (~0.4 s → ~0.75 s between lines in the wrap). Added on the way to ElevenLabs only, so the
   log, template memory and phone voice never see it. Exchanges with Kyle keep their own timing.
-- **The trip opens with The Hush** (Kyle 2026-12-30, picked off four scripts): `hushOpener`, one
-  fixed script, whisper to shout, until Kyle's entrance has been heard (`host-reveal`); after that a
-  replay gets the longer pooled opener. The Hush leaves out the day-by-day schedule, round prizes,
-  sports card, closest to the pin and the shits. Kyle's line is now "I was standing right here the
-  whole time" ("big fan of your work" is gone, Kyle's call); the rest of the exchange is unchanged.
+- **The trip opens like the Masters** (Kyle 2026-12-30, after hearing The Hush and seven others):
+  `mastersOpener`, one fixed script, quiet and sincere, until Kyle's entrance has been heard
+  (`host-reveal`); after that a replay gets the longer pooled opener. Kyle's edits: no pace-of-play
+  joke, no green jacket, **emphasize the trophy**, and the $75 a round plus the sports card with the
+  sponsor on a line of its own (it's Jon's company; the announcer never explains it, that's the
+  joke). It leaves out second-place money, closest to the pin and the shits. Kyle's line is "I was
+  standing right here the whole time"; the rest of the exchange is unchanged. The pretend trip uses
+  old seed handicaps (Adam 14.0), so its strokes don't match the live app (Adam 7.0, off scratch).
   If Kyle wins, the finale line pays it off: "I finally did it! Never better than third? Say it again!
   Say it now!" ("the man who built the app" was "dumb", Kyle; no app jokes in the ending).
 - **Everyday lines are read with energy** (Kyle 2026-12-30: the app sounded flat next to the

@@ -1824,7 +1824,7 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
   const fieldLines: string[] = []
   if (field.length > 0) fieldLines.push(`[grand] Let's meet the field. ${intro.join(' ')}`)
   if (reveal && builder) {
-    if (!c.mem.spent.has(HOST_REVEAL_KEY)) return hushOpener(c, builder, returning, inaugural, rest, rounds, daypart)
+    if (!c.mem.spent.has(HOST_REVEAL_KEY)) return mastersOpener(c, builder, returning, inaugural, rest, rounds, daypart)
     fieldLines.push(...hostReveal(c, pick, builder, daypart))
   }
 
@@ -1875,32 +1875,38 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
 }
 
 /**
- * The Hush (Kyle 2026-12-30): how the trip opens until Kyle's entrance has been heard. A whisper
- * that can't hold it together, the short version of the stakes, and Kyle walking in on his own
- * introduction. One script, not a pool; a replay after that gets the longer opener above.
+ * The Masters opener (Kyle 2026-12-30): how the trip opens until Kyle's entrance has been heard.
+ * Quiet and completely sincere, about men who don't deserve it; the trophy gets the emphasis, the
+ * sponsor its own line. One script, not a pool; a replay after that gets the longer opener above.
  */
-function hushOpener(c: Ctx, builder: string, returning: string[], inaugural: string[], rest: string[], rounds: Db['rounds'], daypart: string): string[] {
+function mastersOpener(c: Ctx, builder: string, returning: string[], inaugural: string[], rest: string[], rounds: Db['rounds'], daypart: string): string[] {
   const purse = pursesFor(c)
-  const pot = purse.buyInPerPlayerCents * c.players.length
   const stops = rounds.map((r) => {
     const course = c.db.courses.find((x) => x.id === r.course_id)
     return course ? courseRef(course.name) : `round ${r.round_number}`
   })
-  const money = pot > 0 && purse.champFirstCents > 0 ? `${dollars(pot)} on the line, ${dollars(purse.champFirstCents)} of it to the champion, plus a brand-new trophy.` : 'And a brand-new trophy for the champion.'
+  const lastDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${rounds[rounds.length - 1].date}T12:00:00Z`))
   const field = [
-    returning.length > 0 ? `${listOf(returning)}, returning ${returning.length > 1 ? 'co-champions' : 'champion'}.` : '',
-    ...inaugural.map((n) => `${n}, inaugural champion.`),
-    ...rest.map((n) => `${n}.`),
-    `And ${builder}, the only member of the field yet to win this championship.`,
+    returning.length > 1 ? `${listOf(returning)}, who return as co-champions.` : returning.length === 1 ? `${returning[0]}, who returns as champion.` : '',
+    ...inaugural.map((n) => `${n}, the inaugural champion.`),
+    returning.length + inaugural.length > 1 ? '[reverent] Their names are part of the history of this event.' : '',
+    ...rest.map((n) => `[warm] ${n}.`),
   ].filter(Boolean)
   return [
-    `[whispering] Good ${daypart}, friends. The dunes are still. The greens are perfect.`,
-    `[excited] And in a few minutes, ${words(c.players.length)} men are going to ruin all of it!`,
-    '[excited] Welcome to the Board of Directors Classic, twenty twenty-seven!',
-    `[energetic] ${cap(words(rounds.length))} rounds: ${listOf(stops)}. ${money}`,
-    '[whispering] Now, the field.',
-    `[whispering] ${field.join(' ')}`,
-    `[matter-of-fact] In fact, ${surname(builder)} has never finished better than third.`,
+    `[gentle] Good ${daypart}, friends.`,
+    '[gentle] There are places in golf where time seems to stand still. This is one of them.',
+    `[reverent] The ${daypart} light on the dunes. The wind in the tall grass. The quiet belief, in the heart of every man here, that this is the year.`,
+    '[grand] Welcome to the Board of Directors Classic, twenty twenty-seven. [pause] [wry] A tradition like several others.',
+    `[warm] Over the next ${words(rounds.length)} days, ${listOf(stops)} will ask their questions. [dry] ${cap(words(c.players.length))} men will answer most of them incorrectly.`,
+    '[reverent] And at the end of it all, there is a trophy.',
+    `[awestruck] A brand-new trophy. [pause] [grand] No man has ever lifted it. [pause] On ${lastDay}, that changes.`,
+    ...(purse.champFirstCents > 0 ? [`[warm] The champion will also receive ${dollars(purse.champFirstCents)}. [pause] [reverent] But it's about the trophy.`] : []),
+    purse.roundWinnerCents > 0
+      ? `[warm] Each day, the winner of the round receives ${dollars(purse.roundWinnerCents)}. [pause] [reverent] And, on top of that, a collectible sports card.`
+      : '[warm] Each day, the winner of the round receives a collectible sports card.',
+    `[grand] Presented by ${CARD_SPONSOR}.`,
+    ...(field.length > 0 ? [`[warm] ${field.join(' ')}`] : []),
+    `[gentle] And then, there is ${builder}. [pause] [sympathetic] The only member of the field yet to win this championship. [whispering] Never finished better than third.`,
     ...hostReveal(c, () => '', builder, daypart),
   ]
 }

@@ -55,14 +55,19 @@ describe('buildRadioCall', () => {
     const db = live(0)
     db.settings = [{ key: 'purse_amounts', value: { buy_in_per_player_cents: 25000, champ_first_cents: 60000, champ_second_cents: 20000, round_winner_cents: 5000 } }]
     const vm = buildRadioCall(db, '2027-02-04')!
-    expect(vm.compose(first).lines.slice(0, 9)).toEqual([
-      'Good afternoon, friends. The dunes are still. The greens are perfect.',
-      'And in a few minutes, four men are going to ruin all of it!',
-      'Welcome to the Board of Directors Classic, twenty twenty-seven!',
-      'Four rounds: the Red, the Blue, the Black and Bone Valley. $1000 on the line, $600 of it to the champion, plus a brand-new trophy.',
-      'Now, the field.',
-      'Jon Aronson and Chris Denove, returning co-champions. Adam Hersh, inaugural champion. And Kyle Siegel, the only member of the field yet to win this championship.',
-      'In fact, Siegel has never finished better than third.',
+    expect(vm.compose(first).lines.slice(0, 14)).toEqual([
+      'Good afternoon, friends.',
+      'There are places in golf where time seems to stand still. This is one of them.',
+      'The afternoon light on the dunes. The wind in the tall grass. The quiet belief, in the heart of every man here, that this is the year.',
+      'Welcome to the Board of Directors Classic, twenty twenty-seven. A tradition like several others.',
+      'Over the next four days, the Red, the Blue, the Black and Bone Valley will ask their questions. Four men will answer most of them incorrectly.',
+      'And at the end of it all, there is a trophy.',
+      'A brand-new trophy. No man has ever lifted it. On Sunday, that changes.',
+      "The champion will also receive $600. But it's about the trophy.",
+      'Each day, the winner of the round receives $50. And, on top of that, a collectible sports card.',
+      'Presented by Foundation Point Holdings, LLC.',
+      'Jon Aronson and Chris Denove, who return as co-champions. Adam Hersh, the inaugural champion. Their names are part of the history of this event.',
+      'And then, there is Kyle Siegel. The only member of the field yet to win this championship. Never finished better than third.',
       "[Kyle] Alright, I don't know that we needed to include that.",
       'Well, good afternoon, Kyle.',
     ])
@@ -384,7 +389,7 @@ describe('variety', () => {
 
   it('labels the champions when the field is introduced, and nowhere else', () => {
     const vm = buildRadioCall(live(0), '2027-02-04')!
-    expect(vm.script(() => 0).join(' ')).toMatch(/Jon Aronson and Chris Denove, returning co-champions\. Adam Hersh, inaugural champion\./)
+    expect(vm.script(() => 0).join(' ')).toMatch(/Jon Aronson and Chris Denove, who return as co-champions\. Adam Hersh, the inaugural champion\./)
     const lines = vm.compose(() => 0, new Set(), { spent: ['host-reveal'] }).lines
     expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Denove. Adam Hersh, inaugural champion.")
     const db = reportDb(ROUND_ONE)
