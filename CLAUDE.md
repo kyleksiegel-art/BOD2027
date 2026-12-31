@@ -1309,6 +1309,11 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   `voiceSegments` (`voice.ts`) opens a play-by-play line with `[pause]` when the line before it was
   also play-by-play (~0.4 s → ~0.75 s between lines in the wrap). Added on the way to ElevenLabs only, so the
   log, template memory and phone voice never see it. Exchanges with Kyle keep their own timing.
+- **The trip opens with The Hush** (Kyle 2026-12-30, picked off four scripts): `hushOpener`, one
+  fixed script, whisper to shout, until Kyle's entrance has been heard (`host-reveal`); after that a
+  replay gets the longer pooled opener. The Hush leaves out the day-by-day schedule, round prizes,
+  sports card, closest to the pin and the shits. Kyle's line is now "I was standing right here the
+  whole time" ("big fan of your work" is gone, Kyle's call); the rest of the exchange is unchanged.
 - **Everyday lines are read with energy** (Kyle 2026-12-30: the app sounded flat next to the
   samples). About 250 play-by-play lines tagged `[measured]` / `[matter-of-fact]` are now
   `[energetic]` / `[upbeat]` / `[excited]`, and the next-hole and "gets a shot there" lines carry a
@@ -1316,7 +1321,8 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   calm, and tense/serious lines and Kyle's own are unchanged. Give new announcer lines a lively tag
   unless the moment is grim or tense. Tags only, no words changed.
 - **The announcer is BOD v9** (`4VhmXF7PQYsKNrUWUWdp`, `ELEVENLABS_VOICE_ID`, live since
-  2026-12-30; before it BOD 1, `HHW8SbOteYCloFldGA9m`). Kyle is still KKS 3.
+  2026-12-30; before it BOD 1, `HHW8SbOteYCloFldGA9m`). **Kyle is KKS 4** (`HD5aSxGnMA66bPh6VFza`,
+  `ELEVENLABS_HOST_VOICE_ID`, same day; before it KKS 3, `wBizz3o1lhawI9OoAG5n`).
 
 ## Enter drafts have an eraser (2026-11-11, branch `enter-discard-drafts`) — don't regress
 

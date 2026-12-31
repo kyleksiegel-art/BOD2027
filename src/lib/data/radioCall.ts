@@ -1823,7 +1823,10 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
   ]
   const fieldLines: string[] = []
   if (field.length > 0) fieldLines.push(`[grand] Let's meet the field. ${intro.join(' ')}`)
-  if (reveal && builder) fieldLines.push(...hostReveal(c, pick, builder, daypart))
+  if (reveal && builder) {
+    if (!c.mem.spent.has(HOST_REVEAL_KEY)) return hushOpener(c, builder, returning, inaugural, rest, rounds, daypart)
+    fieldLines.push(...hostReveal(c, pick, builder, daypart))
+  }
 
   const weekday = (iso: string) => new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`))
   const stops = rounds.map((r, i) => {
@@ -1869,6 +1872,37 @@ function tournamentOpener(c: Ctx, pick: Pick, daypart: string): string[] | null 
   }
   out.push(...fieldLines)
   return out
+}
+
+/**
+ * The Hush (Kyle 2026-12-30): how the trip opens until Kyle's entrance has been heard. A whisper
+ * that can't hold it together, the short version of the stakes, and Kyle walking in on his own
+ * introduction. One script, not a pool; a replay after that gets the longer opener above.
+ */
+function hushOpener(c: Ctx, builder: string, returning: string[], inaugural: string[], rest: string[], rounds: Db['rounds'], daypart: string): string[] {
+  const purse = pursesFor(c)
+  const pot = purse.buyInPerPlayerCents * c.players.length
+  const stops = rounds.map((r) => {
+    const course = c.db.courses.find((x) => x.id === r.course_id)
+    return course ? courseRef(course.name) : `round ${r.round_number}`
+  })
+  const money = pot > 0 && purse.champFirstCents > 0 ? `${dollars(pot)} on the line, ${dollars(purse.champFirstCents)} of it to the champion, plus a brand-new trophy.` : 'And a brand-new trophy for the champion.'
+  const field = [
+    returning.length > 0 ? `${listOf(returning)}, returning ${returning.length > 1 ? 'co-champions' : 'champion'}.` : '',
+    ...inaugural.map((n) => `${n}, inaugural champion.`),
+    ...rest.map((n) => `${n}.`),
+    `And ${builder}, the only member of the field yet to win this championship.`,
+  ].filter(Boolean)
+  return [
+    `[whispering] Good ${daypart}, friends. The dunes are still. The greens are perfect.`,
+    `[excited] And in a few minutes, ${words(c.players.length)} men are going to ruin all of it!`,
+    '[excited] Welcome to the Board of Directors Classic, twenty twenty-seven!',
+    `[energetic] ${cap(words(rounds.length))} rounds: ${listOf(stops)}. ${money}`,
+    '[whispering] Now, the field.',
+    `[whispering] ${field.join(' ')}`,
+    `[matter-of-fact] In fact, ${surname(builder)} has never finished better than third.`,
+    ...hostReveal(c, () => '', builder, daypart),
+  ]
 }
 
 function previewCall(c: Ctx, pick: Pick): string[] {
@@ -1920,7 +1954,7 @@ function previewCall(c: Ctx, pick: Pick): string[] {
       ]),
     )
   if (!opener) out.push(...hostPreview(c, pick, after === 0))
-  out.push(...upNext(c, 1, pick).map((l, i) => (i === 0 ? l.replace(/^[^,]+, the 1st/, 'First up, the 1st') : l)))
+  out.push(...upNext(c, 1, pick).map((l, i) => (i === 0 ? l.replace(/^[^,]+, the 1st/, '[excited] First up, the 1st') : l)))
   // On the trip's first tee the host, now in the booth, sends them off.
   const sendOff = opener && opener.some((l) => l.startsWith(HOST)) ? HOST : ''
   out.push(
@@ -2845,7 +2879,7 @@ function moodScene(pick: Pick, mood: Mood, ask: string[]): string[] {
   ]
 }
 
-/** The trip's first tee: Kyle walks in on his own introduction. The full exchange is heard once. */
+/** The trip's first tee: Kyle walks in on the announcer's introduction. The full exchange is heard once. */
 function hostReveal(c: Ctx, pick: Pick, builder: string, daypart: string): string[] {
   const heard = c.mem.spent.has(HOST_REVEAL_KEY)
   c.mem.fired.push(HOST_REVEAL_KEY)
@@ -2855,12 +2889,11 @@ function hostReveal(c: Ctx, pick: Pick, builder: string, daypart: string): strin
       `[teasing] And ${builder}, still looking for a first title. || K: [laughs] Okay, moving on. || [warm] Kyle, back in the booth. || K: [proud] Host and color commentator. As decided by the host.`,
     ])
   return [
-    `[grand] And ${builder}. The only member of the field yet to win this championship. [teasing] In fact, ${surname(builder)} has never finished better than third.`,
     k("[laughs] Alright, I don't know that we needed to include that."),
     `[warm] Well, good ${daypart}, Kyle.`,
     k('[pause] [cheerful] Hey, how are you?'),
     `[wry] Joining us in the booth this week, somewhat unexpectedly, is ${builder} himself.`,
-    k('[pause] [cheerful] Yeah, happy to be here. [dry] Big fan of your work up until about ten seconds ago.'),
+    k('[pause] [cheerful] Yeah, happy to be here. [dry] I was standing right here the whole time.'),
     "[curious] And what's your role this week, Kyle?",
     k('[pause] [proud] Host and color commentator.'),
     '[skeptical] Who decided that?',

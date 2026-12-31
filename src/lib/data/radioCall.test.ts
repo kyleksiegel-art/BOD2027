@@ -54,12 +54,23 @@ describe('buildRadioCall', () => {
   it('opens the whole trip on the first tee of round 1', () => {
     const db = live(0)
     db.settings = [{ key: 'purse_amounts', value: { buy_in_per_player_cents: 25000, champ_first_cents: 60000, champ_second_cents: 20000, round_winner_cents: 5000 } }]
-    const { lines } = call(db)
+    const vm = buildRadioCall(db, '2027-02-04')!
+    expect(vm.compose(first).lines.slice(0, 9)).toEqual([
+      'Good afternoon, friends. The dunes are still. The greens are perfect.',
+      'And in a few minutes, four men are going to ruin all of it!',
+      'Welcome to the Board of Directors Classic, twenty twenty-seven!',
+      'Four rounds: the Red, the Blue, the Black and Bone Valley. $1000 on the line, $600 of it to the champion, plus a brand-new trophy.',
+      'Now, the field.',
+      'Jon Aronson and Chris Denove, returning co-champions. Adam Hersh, inaugural champion. And Kyle Siegel, the only member of the field yet to win this championship.',
+      'In fact, Siegel has never finished better than third.',
+      "[Kyle] Alright, I don't know that we needed to include that.",
+      'Well, good afternoon, Kyle.',
+    ])
+    expect(vm.compose(first).lines).toContain('[Kyle] Hi, Kyle Siegel. Nice to meet you.')
+    // Once Kyle's entrance has been heard, a replay gets the longer opener.
+    const { lines } = vm.compose(first, new Set(), { spent: ['host-reveal'] })
     expect(lines[0]).toMatch(/welcome to the Board of Directors Classic/)
     expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Denove. Adam Hersh, inaugural champion.")
-    expect(lines).toContain('And Kyle Siegel. The only member of the field yet to win this championship. In fact, Siegel has never finished better than third.')
-    expect(lines).toContain("[Kyle] Alright, I don't know that we needed to include that.")
-    expect(lines).toContain('[Kyle] Hi, Kyle Siegel. Nice to meet you.')
     expect(lines).toContain("Here's the road ahead: the Red today, the Blue on Friday, the Black on Saturday and Bone Valley on Sunday.")
     expect(lines).toContain('$1000 on the line. $600 for the champion, $200 for second, and $50 to whoever wins each round. And on top of the money, every round winner gets a collectible sports card, presented by Foundation Point Holdings, LLC. And for the first time, a brand-new trophy goes to the champion. Plus closest to the pin, settled at the nineteenth hole, like gentlemen. And yes, the shits are on. All week.')
     // Round 2's preview is not the trip opener.
@@ -372,7 +383,9 @@ describe('variety', () => {
   })
 
   it('labels the champions when the field is introduced, and nowhere else', () => {
-    const lines = buildRadioCall(live(0), '2027-02-04')!.script(() => 0)
+    const vm = buildRadioCall(live(0), '2027-02-04')!
+    expect(vm.script(() => 0).join(' ')).toMatch(/Jon Aronson and Chris Denove, returning co-champions\. Adam Hersh, inaugural champion\./)
+    const lines = vm.compose(() => 0, new Set(), { spent: ['host-reveal'] }).lines
     expect(lines).toContain("Let's meet the field. Returning co-champions, Jon Aronson and Chris Denove. Adam Hersh, inaugural champion.")
     const db = reportDb(ROUND_ONE)
     db.rounds = db.rounds.map((r) => (r.round_number === 1 ? r : { ...r, status: 'abandoned' as const }))
@@ -588,10 +601,10 @@ describe('Kyle in the booth (2026-12-06)', () => {
     const vm = buildRadioCall(live(0), '2027-02-04')!
     const a = vm.compose(first)
     expect(a.spent).toContain('host-reveal')
-    expect(a.lines).toContain('[Kyle] Yeah, happy to be here. Big fan of your work up until about ten seconds ago.')
+    expect(a.lines).toContain('[Kyle] Yeah, happy to be here. I was standing right here the whole time.')
     const b = vm.compose(first, new Set(), { spent: a.spent })
     expect(b.lines).toContain('[Kyle] We covered this.')
-    expect(b.lines.join(' ')).not.toMatch(/ten seconds ago/)
+    expect(b.lines.join(' ')).not.toMatch(/standing right here/)
   })
 
   it('sits out the call after one he was in, and twice a round is the most off the live calls', () => {
