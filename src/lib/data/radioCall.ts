@@ -3330,10 +3330,10 @@ function hostFinale(c: Ctx, pick: Pick, rows: ReturnType<typeof buildStandings>[
   const trophy = declined
     ? []
     : row.position === 1
-      ? [k("[excited] I finally did it! The man who built the app wins the trophy! [laughs] I swear I didn't touch the code.")]
+      ? [k("[excited] I finally did it! [laughs] Never better than third? Say it again! Say it now!")]
       : [
           k(`[excited] ${champNames}! Congratulations! [laughs] Enjoy it. Don't get too attached.`),
-          `[teasing] ${me.first}, you've hosted, called the action and built the app. You have not lifted a trophy.`,
+          `[teasing] ${me.first}, you've hosted and called the action. You have not lifted a trophy.`,
           k('[laughs] Yet!'),
         ]
   return { lines, credit, trophy }

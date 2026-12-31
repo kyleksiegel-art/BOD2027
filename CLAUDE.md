@@ -1314,6 +1314,8 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   replay gets the longer pooled opener. The Hush leaves out the day-by-day schedule, round prizes,
   sports card, closest to the pin and the shits. Kyle's line is now "I was standing right here the
   whole time" ("big fan of your work" is gone, Kyle's call); the rest of the exchange is unchanged.
+  If Kyle wins, the finale line pays it off: "I finally did it! Never better than third? Say it again!
+  Say it now!" ("the man who built the app" was "dumb", Kyle; no app jokes in the ending).
 - **Everyday lines are read with energy** (Kyle 2026-12-30: the app sounded flat next to the
   samples). About 250 play-by-play lines tagged `[measured]` / `[matter-of-fact]` are now
   `[energetic]` / `[upbeat]` / `[excited]`, and the next-hole and "gets a shot there" lines carry a

@@ -920,7 +920,7 @@ PBP:  [serious] The next test, the 18th: a 545-yard par 5, the last hole of the 
 PBP:  [energetic] Chris gets a shot there.
 PBP:  [tense] The whole trip comes down to this. Strap in.
 
-──── 76. Trip finale  (371 words, ~143s) ────
+──── 76. Trip finale  (368 words, ~142s) ────
 [Hole 18 in, round finalized.]
 [Today: Adam 29, Kyle 28, Chris 28, Jon 26]
 [Week: 1. Jon 108, 2. Adam 107, 3. Kyle 106, 4. Chris 106]
@@ -943,7 +943,7 @@ PBP:  [teasing] And the hole nobody will let Adam forget: a 10 on the 4th at the
 PBP:  [chuckles] And the shits. We'll just say it was a big week for the shits.
 PBP:  [grand] And now, for the first time, the new Board of Directors Classic trophy. Jon Aronson, come get it.
 KYLE: [excited] Jon! Congratulations! [laughs] Enjoy it. Don't get too attached.
-PBP:  [teasing] Kyle, you've hosted, called the action and built the app. You have not lifted a trophy.
+PBP:  [teasing] Kyle, you've hosted and called the action. You have not lifted a trophy.
 KYLE: [laughs] Yet!
 PBP:  [warm] Four days. Four courses. 72 holes. [grand] Thank you, Streamsong.
 PBP:  [grand] This has been the Board of Directors Classic, twenty twenty-seven, presented by your host…
