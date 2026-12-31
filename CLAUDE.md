@@ -1309,6 +1309,12 @@ on the Field Report's title** starts it, another stops it (`useSecretCall` in `F
   `voiceSegments` (`voice.ts`) opens a play-by-play line with `[pause]` when the line before it was
   also play-by-play (~0.4 s → ~0.75 s between lines in the wrap). Added on the way to ElevenLabs only, so the
   log, template memory and phone voice never see it. Exchanges with Kyle keep their own timing.
+- **Everyday lines are read with energy** (Kyle 2026-12-30: the app sounded flat next to the
+  samples). About 250 play-by-play lines tagged `[measured]` / `[matter-of-fact]` are now
+  `[energetic]` / `[upbeat]` / `[excited]`, and the next-hole and "gets a shot there" lines carry a
+  tag (an untagged line reads flat). Bad news (zeros, pick-ups, last place, a blown lead) stays
+  calm, and tense/serious lines and Kyle's own are unchanged. Give new announcer lines a lively tag
+  unless the moment is grim or tense. Tags only, no words changed.
 - **The announcer is BOD v9** (`4VhmXF7PQYsKNrUWUWdp`, `ELEVENLABS_VOICE_ID`, live since
   2026-12-30; before it BOD 1, `HHW8SbOteYCloFldGA9m`). Kyle is still KKS 3.
 
